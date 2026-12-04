@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event Plan Maker</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/planner.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">SaraApp</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="planner.html">Plan Maker</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="planner">
+    <section class="event-head">
+      <div class="date-circle" id="dateCircle"><span id="dcMonth">---</span><b id="dcDay">--</b></div>
+      <div class="event-fields">
+        <input id="evName" class="title-input" placeholder="Event name" aria-label="Event name">
+        <div class="row">
+          <label>Date <input type="date" id="evDate"></label>
+          <label>Start <input type="time" id="evStart"></label>
+          <label>Length (min) <input type="number" id="evLen" min="10" step="5"></label>
+          <label>Buffer (min) <input type="number" id="evBuf" min="0" step="5"></label>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn secondary" onclick="window.print()">🖨 Print</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="timeline">🕒 Timeline</button>
+      <button class="tab" data-tab="checklist">✅ Checklist</button>
+      <button class="tab" data-tab="emcee">🎤 Emcee Script</button>
+      <button class="tab" data-tab="deco">🎨 Deco</button>
+      <button class="tab" data-tab="feedback">📝 Feedback</button>
+    </div>
+
+    <section class="panel" id="tab-timeline">
+      <div class="panel-title">
+        <h2>Timeline</h2>
+        <button class="info" data-info="timeline" title="What might we forget?">ℹ️ Suggestions</button>
+      </div>
+      <div class="meter" id="meter"></div>
+      <div id="timeline" class="timeline"></div>
+      <form id="addForm" class="add-form">
+        <input id="aTitle" placeholder="What? e.g. Impromptu dance" required>
+        <input id="aMin" type="number" min="1" value="10" title="Minutes" required>
+        <input id="aPic" placeholder="Person in charge (PIC)">
+        <input id="aDesc" placeholder="Description / remark">
+        <button class="btn">+ Add</button>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="tab-checklist">
+      <div class="panel-title">
+        <h2>Checklist</h2>
+        <button class="info" data-info="checklist" title="What might we forget?">ℹ️ Suggestions</button>
+      </div>
+      <div id="todoProgress" class="progress"></div>
+      <ul id="todoList" class="todo"></ul>
+      <form id="todoForm" class="add-form">
+        <input id="tText" placeholder="e.g. Book the hall" required>
+        <input id="tPic" placeholder="PIC">
+        <button class="btn">+ Add</button>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="tab-emcee">
+      <div class="panel-title">
+        <h2>Emcee Script</h2>
+        <button class="btn" id="genBtn">✨ Generate from timeline</button>
+      </div>
+      <p class="hint">Builds what the emcee says for each item using your timeline. Edit freely — it is saved.</p>
+      <textarea id="script" rows="22" placeholder="Press Generate…"></textarea>
+      <button class="btn secondary" id="copyScript">Copy script</button>
+    </section>
+
+    <section class="panel hidden" id="tab-deco">
+      <div class="panel-title">
+        <h2>Deco</h2>
+        <button class="info" data-info="deco" title="What might we forget?">ℹ️ Suggestions</button>
+      </div>
+      <div id="decoList" class="deco"></div>
+      <form id="decoForm" class="add-form">
+        <input id="dItem" placeholder="Item e.g. Kain Sari" required>
+        <input id="dPic" placeholder="PIC e.g. Mimie">
+        <input id="dNote" placeholder="Notes">
+        <button class="btn">+ Add</button>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="tab-feedback">
+      <div class="panel-title">
+        <h2>Feedback (Microsoft Forms)</h2>
+        <button class="info" data-info="feedback" title="What might we forget?">ℹ️ Suggestions</button>
+      </div>
+      <label class="form-link">Form link <input id="formLink" placeholder="https://forms.office.com/…"></label>
+      <h3>Form to-do</h3>
+      <ul id="fbList" class="todo"></ul>
+      <form id="fbForm" class="add-form">
+        <input id="fText" placeholder="Add a feedback task" required>
+        <button class="btn">+ Add</button>
+      </form>
+      <h3>Suggested questions</h3>
+      <ul class="plain" id="fbQs"></ul>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-x" id="modalX" aria-label="Close">×</button>
+      <h3 id="modalTitle"></h3>
+      <ul id="modalList"></ul>
+    </div>
+  </div>
+
+  <footer><p>© SaraApp</p></footer>
+  <script src="js/planner.js"></script>
+</body>
+</html>
