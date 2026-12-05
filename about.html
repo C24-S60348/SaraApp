@@ -4,28 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · SaraApp</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html">SaraApp</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="games/tanam/index.html">Tanam Tanam</a>
-      <a href="games/pets/index.html">Pet Battle</a>
-      <a href="games/zuma/index.html">Zuma Duo</a>
-      <a href="apps/elements/index.html">Elements</a>
-      <a href="about.html">About</a>
-    </nav>
-  </header>
-  <main>
-    <h1>About Us</h1>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">SaraApp</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="planner.html">Planner</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/tanam/index.html">Tanam Tanam</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/pets/index.html">Pet Battle</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/zuma/index.html">Zuma Duo</a></li>
+          <li class="nav-item"><a class="nav-link" href="apps/elements/index.html">Elements</a></li>
+          <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4" style="max-width:760px">
+    <h1 class="page-title h2">About Us</h1>
 
-    <h2>Our Mission</h2>
+    <h2 class="h5 mt-4">Our Mission</h2>
     <p>We built SaraApp to solve a simple problem.</p>
     <p>We believe that technology should make your life easier, not more complicated. That is why we created a tool that helps you to solve your typical problem!</p>
 
-    <h2>Why Choose Us?</h2>
+    <h2 class="h5 mt-4">Why Choose Us?</h2>
     <ul>
       <li><strong>Designed for simplicity:</strong> No steep learning curves, just clean and intuitive features.</li>
       <li><strong>Privacy first:</strong> We value your data security as much as you do.</li>
@@ -35,5 +42,6 @@
     <p>Got feedback or ideas? We would love to hear from you at <a href="mailto:af1gaming01@gmail.com">af1gaming01@gmail.com</a>!</p>
   </main>
   <footer>Built with HTML, CSS and JavaScript · dummy site</footer>
+  <script src="vendor/bootstrap.bundle.min.js"></script>
 </body>
 </html>

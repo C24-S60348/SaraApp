@@ -3,6 +3,24 @@
 // done: true  = finished,  done: false = still to do
 window.APPS = [
   {
+    id: "planner",
+    title: "Event Plan Maker",
+    desc: "Plan a committee event: timeline with buffer, checklist, emcee script, deco notes and feedback form.",
+    link: "planner.html",
+    linkLabel: "Open",
+    items: [
+      { t: "Timeline with auto start/end times, buffer, PIC and description", done: true },
+      { t: "Checklist (book place, food, goodies) with progress bar", done: true },
+      { t: "Emcee script generated from the timeline", done: true },
+      { t: "Deco items with PIC and notes", done: true },
+      { t: "Feedback tab: Microsoft Form link, to-do and suggested questions", done: true },
+      { t: "Info (suggestion) buttons for things we might forget", done: true },
+      { t: "Bootstrap light design", done: true },
+      { t: "Share one plan between phones (now saved per browser only)", done: false },
+      { t: "Export the timeline as PDF or image", done: false }
+    ]
+  },
+  {
     id: "tanam",
     title: "Tanam Tanam",
     desc: "A planting game. Pick a plant and learn how to grow it, from seed to harvest.",

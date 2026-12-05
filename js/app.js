@@ -13,7 +13,7 @@ const keyOf = (app, i) => app.id + ":" + i;
 const isDone = (app, i) => (keyOf(app, i) in saved ? saved[keyOf(app, i)] : app.items[i].done);
 
 const listEl = document.getElementById("todo-list");
-const dlg = document.getElementById("todo-dialog");
+const modal = new bootstrap.Modal(document.getElementById("todo-modal"));
 let openApp = null;
 
 function el(tag, cls, text) {
@@ -32,35 +32,41 @@ function render() {
   listEl.replaceChildren();
   window.APPS.forEach(app => {
     const { done, total } = counts(app);
-    const card = el("article", "app-card");
-    card.append(el("h3", null, app.title), el("p", "app-desc", app.desc));
+    const col = el("div", "col-12 col-md-6 col-lg-4");
+    const card = el("article", "card app-card h-100");
+    const body = el("div", "card-body d-flex flex-column");
+    body.append(el("h3", "h5 fw-bold", app.title), el("p", "text-secondary small flex-grow-1", app.desc));
 
-    const bar = el("div", "bar");
-    const fill = el("span");
+    const bar = el("div", "progress");
+    bar.style.height = "8px";
+    const fill = el("div", "progress-bar");
     fill.style.width = (total ? (done / total) * 100 : 0) + "%";
     bar.append(fill);
-    card.append(bar, el("p", "progress", done + " of " + total + " done"));
+    body.append(bar, el("p", "small text-secondary mt-1 mb-3", done + " of " + total + " done"));
 
-    const row = el("div", "card-actions");
-    const more = el("button", "btn small", "Read more");
+    const row = el("div", "d-flex gap-2");
+    const more = el("button", "btn btn-primary btn-sm", "Read more");
     more.type = "button";
     more.addEventListener("click", () => openDialog(app));
     row.append(more);
     if (app.link) {
-      const play = el("a", "btn small secondary", app.linkLabel || "Play");
+      const play = el("a", "btn btn-outline-primary btn-sm", app.linkLabel || "Play");
       play.href = app.link;
       row.append(play);
     }
-    card.append(row);
-    listEl.append(card);
+    body.append(row);
+    card.append(body);
+    col.append(card);
+    listEl.append(col);
   });
 }
 
 function checkItem(app, i, done) {
   const li = el("li");
-  const label = el("label");
+  const label = el("label", "d-flex gap-2");
   const box = el("input");
   box.type = "checkbox";
+  box.className = "form-check-input flex-shrink-0";
   box.checked = done;
   box.addEventListener("change", () => {
     saved[keyOf(app, i)] = box.checked;
@@ -92,10 +98,9 @@ function openDialog(app) {
   link.hidden = !app.link;
   if (app.link) link.href = app.link;
   renderDialog();
-  dlg.showModal();
+  modal.show();
 }
 
-dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 render();
 
 // Copy the update prompt

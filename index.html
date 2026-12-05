@@ -4,60 +4,78 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SaraApp</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html">SaraApp</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="games/tanam/index.html">Tanam Tanam</a>
-      <a href="games/pets/index.html">Pet Battle</a>
-      <a href="games/zuma/index.html">Zuma Duo</a>
-      <a href="apps/elements/index.html">Elements</a>
-      <a href="about.html">About</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="intro">
-      <h1>Our Apps</h1>
-      <p>Each card is an app. Press <strong>Read more</strong> to see what is still to do inside it.</p>
-    </section>
-
-    <section class="prompt-box" aria-labelledby="pb-title">
-      <h2 id="pb-title">Prompt to update this to-do list</h2>
-      <p>Copy this, change the parts in [brackets], and send it to Claude:</p>
-      <div class="prompt-text" id="prompt-text">Update the SaraApp to-do list: in the app "[app name]", [add / tick as done / remove] the item "[item]". Then push it and give me the live link.</div>
-      <button class="btn small" id="copy-prompt" type="button">Copy prompt</button>
-      <details>
-        <summary>For example</summary>
-        <ul class="examples">
-          <li>Update the SaraApp to-do list: in the app "Tanam Tanam", add the item "Add timun as a new plant".</li>
-          <li>Update the SaraApp to-do list: in the app "Zuma Duo", tick "More levels with different paths" as done.</li>
-          <li>Update the SaraApp to-do list: add a new app "Quiz Time" with the description "A quick quiz for two players".</li>
-          <li>Update the SaraApp to-do list: in the app "Pet Puzzle Battle", remove the item "Sound effects".</li>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">SaraApp</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="planner.html">Planner</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/tanam/index.html">Tanam Tanam</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/pets/index.html">Pet Battle</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/zuma/index.html">Zuma Duo</a></li>
+          <li class="nav-item"><a class="nav-link" href="apps/elements/index.html">Elements</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
         </ul>
-      </details>
-    </section>
+      </div>
+    </div>
+  </nav>
 
-    <div class="todo-grid" id="todo-list"></div>
+  <main class="container py-4">
+    <div class="mb-4">
+      <h1 class="page-title h2">Our Apps</h1>
+      <p class="text-secondary mb-0">Each card is an app. Press <strong>Read more</strong> to see what is still to do inside it.</p>
+    </div>
+
+    <div class="card mb-4" aria-labelledby="pb-title">
+      <div class="card-body">
+        <h2 id="pb-title" class="h6 fw-bold">Prompt to update this to-do list</h2>
+        <p class="small text-secondary">Copy this, change the parts in [brackets], and send it to Claude:</p>
+        <div class="prompt-text mb-2" id="prompt-text">Update the SaraApp to-do list: in the app "[app name]", [add / tick as done / remove] the item "[item]". Then push it and give me the live link.</div>
+        <button class="btn btn-primary btn-sm" id="copy-prompt" type="button">Copy prompt</button>
+        <details class="mt-3">
+          <summary class="text-primary fw-semibold">For example</summary>
+          <ul class="small mt-2 mb-0">
+            <li>Update the SaraApp to-do list: in the app "Tanam Tanam", add the item "Add timun as a new plant".</li>
+            <li>Update the SaraApp to-do list: in the app "Zuma Duo", tick "More levels with different paths" as done.</li>
+            <li>Update the SaraApp to-do list: add a new app "Quiz Time" with the description "A quick quiz for two players".</li>
+            <li>Update the SaraApp to-do list: in the app "Pet Puzzle Battle", remove the item "Sound effects".</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <div class="row g-3" id="todo-list"></div>
   </main>
 
-  <dialog id="todo-dialog">
-    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-    <h2 id="d-title"></h2>
-    <p id="d-desc"></p>
-    <h3>Still to do</h3>
-    <ul id="d-todo" class="checks"></ul>
-    <details id="d-done-box">
-      <summary id="d-done-count"></summary>
-      <ul id="d-done" class="checks"></ul>
-    </details>
-    <a id="d-link" class="btn" hidden>Play / Open</a>
-  </dialog>
+  <div class="modal fade" id="todo-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="d-title"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="d-desc" class="text-secondary"></p>
+          <h3 class="h6 fw-bold">Still to do</h3>
+          <ul id="d-todo" class="checks"></ul>
+          <details id="d-done-box">
+            <summary id="d-done-count" class="text-primary fw-semibold"></summary>
+            <ul id="d-done" class="checks mt-2"></ul>
+          </details>
+        </div>
+        <div class="modal-footer"><a id="d-link" class="btn btn-primary" hidden>Play / Open</a></div>
+      </div>
+    </div>
+  </div>
 
   <footer>Built with HTML, CSS and JavaScript</footer>
+  <script src="vendor/bootstrap.bundle.min.js"></script>
   <script src="data/todos.js"></script>
   <script src="js/app.js"></script>
 </body>

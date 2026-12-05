@@ -4,26 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Event Plan Maker</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/planner.css">
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html">SaraApp</a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="planner.html">Plan Maker</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-    </nav>
-  </header>
-
-  <main class="planner">
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">SaraApp</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="planner.html">Planner</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/tanam/index.html">Tanam Tanam</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/pets/index.html">Pet Battle</a></li>
+          <li class="nav-item"><a class="nav-link" href="games/zuma/index.html">Zuma Duo</a></li>
+          <li class="nav-item"><a class="nav-link" href="apps/elements/index.html">Elements</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="planner container py-4">
     <section class="event-head">
       <div class="date-circle" id="dateCircle"><span id="dcMonth">---</span><b id="dcDay">--</b></div>
       <div class="event-fields">
         <input id="evName" class="title-input" placeholder="Event name" aria-label="Event name">
-        <div class="row">
+        <div class="erow">
           <label>Date <input type="date" id="evDate"></label>
           <label>Start <input type="time" id="evStart"></label>
           <label>Length (min) <input type="number" id="evLen" min="10" step="5"></label>
@@ -31,17 +39,17 @@
         </div>
       </div>
       <div class="head-actions">
-        <button class="btn secondary" onclick="window.print()">🖨 Print</button>
-        <button class="btn secondary" id="resetBtn">Reset</button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">🖨 Print</button>
+        <button class="btn btn-outline-secondary btn-sm" id="resetBtn">Reset</button>
       </div>
     </section>
 
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="timeline">🕒 Timeline</button>
-      <button class="tab" data-tab="checklist">✅ Checklist</button>
-      <button class="tab" data-tab="emcee">🎤 Emcee Script</button>
-      <button class="tab" data-tab="deco">🎨 Deco</button>
-      <button class="tab" data-tab="feedback">📝 Feedback</button>
+    <div class="tabs nav nav-pills" role="tablist">
+      <button class="tab nav-link active" data-tab="timeline">🕒 Timeline</button>
+      <button class="tab nav-link" data-tab="checklist">✅ Checklist</button>
+      <button class="tab nav-link" data-tab="emcee">🎤 Emcee Script</button>
+      <button class="tab nav-link" data-tab="deco">🎨 Deco</button>
+      <button class="tab nav-link" data-tab="feedback">📝 Feedback</button>
     </div>
 
     <section class="panel" id="tab-timeline">
@@ -56,7 +64,7 @@
         <input id="aMin" type="number" min="1" value="10" title="Minutes" required>
         <input id="aPic" placeholder="Person in charge (PIC)">
         <input id="aDesc" placeholder="Description / remark">
-        <button class="btn">+ Add</button>
+        <button class="btn btn-primary">+ Add</button>
       </form>
     </section>
 
@@ -65,23 +73,23 @@
         <h2>Checklist</h2>
         <button class="info" data-info="checklist" title="What might we forget?">ℹ️ Suggestions</button>
       </div>
-      <div id="todoProgress" class="progress"></div>
+      <div id="todoProgress" class="tprogress"></div>
       <ul id="todoList" class="todo"></ul>
       <form id="todoForm" class="add-form">
         <input id="tText" placeholder="e.g. Book the hall" required>
         <input id="tPic" placeholder="PIC">
-        <button class="btn">+ Add</button>
+        <button class="btn btn-primary">+ Add</button>
       </form>
     </section>
 
     <section class="panel hidden" id="tab-emcee">
       <div class="panel-title">
         <h2>Emcee Script</h2>
-        <button class="btn" id="genBtn">✨ Generate from timeline</button>
+        <button class="btn btn-primary" id="genBtn">✨ Generate from timeline</button>
       </div>
       <p class="hint">Builds what the emcee says for each item using your timeline. Edit freely — it is saved.</p>
       <textarea id="script" rows="22" placeholder="Press Generate…"></textarea>
-      <button class="btn secondary" id="copyScript">Copy script</button>
+      <button class="btn btn-outline-secondary btn-sm" id="copyScript">Copy script</button>
     </section>
 
     <section class="panel hidden" id="tab-deco">
@@ -94,7 +102,7 @@
         <input id="dItem" placeholder="Item e.g. Kain Sari" required>
         <input id="dPic" placeholder="PIC e.g. Mimie">
         <input id="dNote" placeholder="Notes">
-        <button class="btn">+ Add</button>
+        <button class="btn btn-primary">+ Add</button>
       </form>
     </section>
 
@@ -108,14 +116,14 @@
       <ul id="fbList" class="todo"></ul>
       <form id="fbForm" class="add-form">
         <input id="fText" placeholder="Add a feedback task" required>
-        <button class="btn">+ Add</button>
+        <button class="btn btn-primary">+ Add</button>
       </form>
       <h3>Suggested questions</h3>
       <ul class="plain" id="fbQs"></ul>
     </section>
   </main>
 
-  <div id="modal" class="modal hidden">
+  <div id="modal" class="pmodal hidden">
     <div class="modal-box">
       <button class="modal-x" id="modalX" aria-label="Close">×</button>
       <h3 id="modalTitle"></h3>
@@ -124,6 +132,7 @@
   </div>
 
   <footer><p>© SaraApp</p></footer>
+  <script src="vendor/bootstrap.bundle.min.js"></script>
   <script src="js/planner.js"></script>
 </body>
 </html>
