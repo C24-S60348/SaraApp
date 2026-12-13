@@ -12,6 +12,7 @@ const saved = loadSaved();
 const keyOf = (app, i) => app.id + ":" + i;
 const isDone = (app, i) => (keyOf(app, i) in saved ? saved[keyOf(app, i)] : app.items[i].done);
 
+let images = {};
 const listEl = document.getElementById("todo-list");
 const modal = new bootstrap.Modal(document.getElementById("todo-modal"));
 let openApp = null;
@@ -34,6 +35,12 @@ function render() {
     const { done, total } = counts(app);
     const col = el("div", "col-12 col-md-6 col-lg-4");
     const card = el("article", "card app-card h-100");
+    if (images[app.id]) {
+      const pic = el("img", "card-img-top");
+      pic.src = images[app.id]; pic.alt = "";
+      pic.style.cssText = "aspect-ratio:16/9;object-fit:cover";
+      card.append(pic);
+    }
     const body = el("div", "card-body d-flex flex-column");
     body.append(el("h3", "h5 fw-bold", app.title), el("p", "text-secondary small flex-grow-1", app.desc));
 
@@ -102,6 +109,9 @@ function openDialog(app) {
 }
 
 render();
+
+// Card images come from Firebase (set in apps-settings.html). If it fails, the cards simply have no picture.
+try { AppImages.load().then(v => { images = v; render(); }).catch(() => {}); } catch (e) { /* offline */ }
 
 // Copy the update prompt
 const copyBtn = document.getElementById("copy-prompt");
