@@ -118,20 +118,6 @@ window.APPS = [
     ]
   },
   {
-    id: "online",
-    title: "Online multiplayer plan",
-    desc: "What we need to play Pet Puzzle Battle and Zuma Duo on two different devices.",
-    link: "online.html",
-    items: [
-      { t: "Write the plan and requirements", done: true },
-      { t: "Create a free Firebase project (saraapp) and set up the database", done: true },
-      { t: "Build online Pet Puzzle Battle (room code, shared board seed, send moves)", done: true },
-      { t: "Build online Zuma Duo (host runs the game, guest sends touches)", done: true },
-      { t: "Database rules so only room data can be used", done: true },
-      { t: "Test Pet Puzzle and Zuma Duo online with two real devices (phone + computer)", done: true }
-    ]
-  },
-  {
     id: "elements",
     title: "Elements",
     desc: "A glowing card carousel inspired by your video. Fire, lotus bloom, sun rays and swirling wind.",
