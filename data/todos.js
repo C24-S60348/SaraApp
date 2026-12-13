@@ -3,6 +3,19 @@
 // done: true  = finished,  done: false = still to do
 window.APPS = [
   {
+    id: "mainpage",
+    title: "Main Page",
+    desc: "A page of tiles (image, title, link) that you edit yourself in Settings. Shared for everyone through Firebase.",
+    link: "main.html",
+    linkLabel: "Open",
+    items: [
+      { t: "Main page showing tiles with image, title and link", done: true },
+      { t: "Settings page with password: add, edit, reorder, delete tiles, upload image", done: true },
+      { t: "Publish firebase.rules.json in the Firebase console (mainpage rule)", done: false },
+      { t: "Change the temporary password (saraapp-main)", done: false }
+    ]
+  },
+  {
     id: "planner",
     title: "Event Plan Maker",
     desc: "Plan a committee event: timeline with buffer, checklist, emcee script, deco notes and feedback form.",

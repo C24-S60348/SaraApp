@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Main Page · SaraApp</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">SaraApp</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link" href="index.html">Apps to-do</a>
+        <a class="nav-link" href="main-settings.html" title="Edit this page">⚙ Settings</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <h1 class="page-title h2 mb-4">Main Page</h1>
+    <div id="status" class="text-secondary">Loading…</div>
+    <div class="row g-3" id="tiles"></div>
+  </main>
+
+  <footer>Built with HTML, CSS and JavaScript</footer>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="js/mainpage-db.js"></script>
+  <script>
+    const status = document.getElementById("status"), grid = document.getElementById("tiles");
+    MainDB.load().then(tiles => {
+      if (!tiles.length) { status.innerHTML = 'Nothing here yet. Add tiles in <a href="main-settings.html">Settings</a>.'; return; }
+      status.remove();
+      tiles.forEach(t => {
+        const col = document.createElement("div"); col.className = "col-12 col-sm-6 col-lg-4";
+        const a = document.createElement("a"); a.className = "card app-card h-100 text-decoration-none text-reset overflow-hidden";
+        a.href = t.link || "#";
+        if (t.img) { const im = document.createElement("img"); im.src = t.img; im.alt = ""; im.className = "card-img-top"; im.style.cssText = "aspect-ratio:16/10;object-fit:cover"; a.append(im); }
+        const b = document.createElement("div"); b.className = "card-body";
+        const h = document.createElement("h2"); h.className = "h5 mb-0"; h.textContent = t.title;
+        b.append(h); a.append(b); col.append(a); grid.append(col);
+      });
+    }).catch(e => { status.textContent = "Could not load: " + e.message; });
+  </script>
+</body>
+</html>

@@ -16,6 +16,11 @@
         ".validate": "$code.matches(/^[A-Z0-9]{4}$/) && newData.hasChildren()"
       }
     },
+    "mainpage": {
+      "tiles": { ".read": true },
+      ".write": "newData.child('key').val() === 'fc06c9c1466439be74add5c9b1cdc3b9d953814a37104310993c3ad03fc12ffb'",
+      ".validate": "newData.hasChildren(['key'])"
+    },
     "tanamRooms": {
       "$code": {
         ".read": true,
