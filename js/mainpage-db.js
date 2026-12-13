@@ -1,5 +1,5 @@
 // Shared storage for the Main Page tiles (Firebase Realtime Database).
-// Tiles are read from mainpage/tiles. Saving writes mainpage = { key, tiles }, and the
+// Tiles are read from adminMainpage/public/tiles. Saving writes adminMainpage = { key, public: { tiles } }, and the
 // database rules only accept the write if key equals the SHA-256 of the admin password.
 const MainDB = (() => {
   const URL = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -14,12 +14,12 @@ const MainDB = (() => {
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
   async function load() {
-    const snap = await init().ref("mainpage/tiles").get();
+    const snap = await init().ref("adminMainpage/public/tiles").get();
     const v = snap.val();
     return Array.isArray(v) ? v.filter(Boolean) : [];
   }
   async function save(password, tiles) {
-    await init().ref("mainpage").set({ key: await sha256(password), tiles });
+    await init().ref("adminMainpage").set({ key: await sha256(password), public: { tiles } });
   }
   return { load, save, sha256 };
 })();

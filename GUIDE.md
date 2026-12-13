@@ -56,3 +56,8 @@ Press "Play online" in the game. The player who creates the room is the host: th
 
 ## Belajar Menanam (learning path)
 `games/tanam/belajar.html`, opened by the "Main" button on Tanam Tanam. Lessons and which questions belong to each tahap are in `games/tanam/belajar-data.js`. Stars are saved in the browser; the gear (Tetapan) has "Padam kemajuan belajar" to reset them.
+
+## Firebase rules (one set for every app)
+Publish `firebase.rules.json` once. New features need no rule changes if they follow the names:
+- A top-level path ending in `Rooms` (e.g. `chessRooms/ABCD`) is an open game room with a 4-letter code.
+- A top-level path starting with `admin` (e.g. `adminMainpage`) is locked: saving needs `key` = SHA-256 of the admin password, and only the `public` child can be read by everyone.

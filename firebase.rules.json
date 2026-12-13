@@ -2,30 +2,12 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "petRooms": {
-      "$code": {
-        ".read": true,
-        ".write": true,
-        ".validate": "$code.matches(/^[A-Z0-9]{4}$/) && newData.hasChildren()"
-      }
-    },
-    "zumaRooms": {
-      "$code": {
-        ".read": true,
-        ".write": true,
-        ".validate": "$code.matches(/^[A-Z0-9]{4}$/) && newData.hasChildren()"
-      }
-    },
-    "mainpage": {
-      "tiles": { ".read": true },
-      ".write": "newData.child('key').val() === 'fc06c9c1466439be74add5c9b1cdc3b9d953814a37104310993c3ad03fc12ffb'",
-      ".validate": "newData.hasChildren(['key'])"
-    },
-    "tanamRooms": {
-      "$code": {
-        ".read": true,
-        ".write": true,
-        ".validate": "$code.matches(/^[A-Z0-9]{4}$/) && newData.hasChildren()"
+    "$collection": {
+      ".read": "$collection.matches(/Rooms$/)",
+      ".write": "$collection.matches(/Rooms$/) || ($collection.matches(/^admin/) && newData.child('key').val() === 'fc06c9c1466439be74add5c9b1cdc3b9d953814a37104310993c3ad03fc12ffb')",
+      "$child": {
+        ".read": "$collection.matches(/^admin/) && $child === 'public'",
+        ".validate": "$collection.matches(/^admin/) || ($child.matches(/^[A-Z0-9]{4}$/) && newData.hasChildren())"
       }
     }
   }

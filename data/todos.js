@@ -11,7 +11,7 @@ window.APPS = [
     items: [
       { t: "Main page showing tiles with image, title and link", done: true },
       { t: "Settings page with password: add, edit, reorder, delete tiles, upload image", done: true },
-      { t: "Publish firebase.rules.json in the Firebase console (mainpage rule)", done: false },
+      { t: "Publish firebase.rules.json in the Firebase console (universal rules)", done: false },
       { t: "Change the temporary password (saraapp-main)", done: false }
     ]
   },
