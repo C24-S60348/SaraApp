@@ -47,9 +47,9 @@ Open the game, press "Play online", and create or join a room with a 4-letter co
 ## Online Zuma Duo
 Press "Play online" in the game. The player who creates the room is the host: they pick the level, play P1 (left) and their device runs the game. The friend joins with the 4-letter code and plays P2 (right). Online code: `games/zuma/zuma-online.js`.
 
-## Elements and Bingo
+## Elements and Online Bingo
 - `apps/elements/` : a glowing card carousel with live fire / lotus / sun / wind effects.
-- `bingo/` : the Festival of Lights Bingo card generator (your own file, unchanged). It has no link back to SaraApp, so you can share its link on its own: `/SaraApp/bingo/`.
+- `bingo/` : Online Bingo. The host makes a room (`bingoRooms/CODE`) and draws numbers; players join with the code and get their own card. Needs the Firebase rules published (see below).
 
 ## Kuiz Tanam (Tanam Tanam quiz)
 `games/tanam/kuiz.html` (button "Kuiz 2 Pemain" on the Tanam Tanam menu). Questions are in `games/tanam/kuiz-data.js` (one bank of 20 per plant): the first answer of each question is the right one (the game shuffles them). The admin list is `games/tanam/kuiz-admin.html`. Online rooms live under `tanamRooms` in Firebase, so the rules in `firebase.rules.json` must include it.

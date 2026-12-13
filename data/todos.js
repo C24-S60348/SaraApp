@@ -149,33 +149,18 @@ window.APPS = [
   },
   {
     id: "bingo",
-    title: "Festival of Lights Bingo",
-    desc: "Printable bingo cards (6 per A4 page) plus a caller sheet. The page opens on its own, with no link back to SaraApp.",
+    title: "Online Bingo",
+    desc: "Play bingo together on phones. The host draws numbers, everyone gets their own card, and BINGO is checked automatically.",
     link: "bingo/index.html",
-    linkLabel: "Open",
+    linkLabel: "Play",
     items: [
-      { t: "Card generator: 4x4 or 5x4 grid, every card different, A4 landscape or portrait", done: true },
-      { t: "Caller sheet and Print / Save as PDF", done: true },
-      { t: "For 400 players use the 4x4 grid and set Cards to 402 (67 A4 pages plus 1 caller page)", done: false },
-      { t: "Decide how to settle ties before the event (first to shout BINGO, or a lucky draw)", done: false },
-      { t: "Do a test print of one page before printing all 402 cards", done: false },
-      { t: "On-screen caller that picks a random picture each time", done: false }
-    ]
-  },
-  {
-    id: "bingo-cut",
-    title: "Bingo: cut-friendly version",
-    desc: "Same bingo cards, but the 6 cards on each A4 page touch each other with square corners, so you only make straight cuts. Two designs to choose from.",
-    link: "bingo/cut/index.html",
-    linkLabel: "Open",
-    items: [
-      { t: "No white gaps, square corners, optional cut guides", done: true },
-      { t: "Design A (royal purple) and Design B (teal and gold)", done: true },
-      { t: "Printer-safe edge option (4 mm white border) for printers that cannot print to the paper edge", done: true },
-      { t: "Title no longer cut off (\"Festival Of Light\" is now \"Festival Of Lights:\")", done: true },
-      { t: "Test print one page on the real printer, then cut it, before printing all 402 cards", done: false },
-      { t: "Choose the final design (A or B)", done: false },
-      { t: "Apply the title fix to the first bingo page too", done: false }
+      { t: "Host creates a room with a 4-letter code; players join with their name", done: true },
+      { t: "Host draws numbers 1-75 (button or auto every few seconds), optional read aloud", done: true },
+      { t: "Each player gets a random 5x5 card with a free centre and taps to mark", done: true },
+      { t: "BINGO button checks rows, columns and diagonals and shows the winner to everyone", done: true },
+      { t: "New game button for another round in the same room", done: true },
+      { t: "Test with two real phones", done: false },
+      { t: "Picture bingo (festival pictures instead of numbers)", done: false }
     ]
   }
 ];
