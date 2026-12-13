@@ -29,9 +29,31 @@ function counts(app) {
   return { done, total: app.items.length };
 }
 
+// Card order, shared with everyone: appOrderRooms/MAIN/order (an open "Rooms" path, so no password)
+const ORDER_KEY = "saraapp-order";
+let order = [];
+try { order = JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch (e) { /* ignore */ }
+
+function sortedApps() {
+  const all = window.APPS, rank = id => { const i = order.indexOf(id); return i < 0 ? 1e6 : i; };
+  return all.map((a, i) => [a, i]).sort((x, y) => rank(x[0].id) - rank(y[0].id) || x[1] - y[1]).map(x => x[0]);
+}
+
+function move(app, dir) {
+  const ids = sortedApps().map(a => a.id);
+  const i = ids.indexOf(app.id), j = i + dir;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  order = ids;
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch (e) { /* ignore */ }
+  try { AppImages.saveOrder(order).catch(err => console.error("Order:", err)); } catch (e) { /* offline */ }
+  render();
+}
+
 function render() {
   listEl.replaceChildren();
-  window.APPS.forEach(app => {
+  const apps = sortedApps();
+  apps.forEach((app, idx) => {
     const { done, total } = counts(app);
     const col = el("div", "col-12 col-md-6 col-lg-4");
     const card = el("article", "card app-card h-100");
@@ -56,11 +78,20 @@ function render() {
     more.type = "button";
     more.addEventListener("click", () => openDialog(app));
     row.append(more);
+    const mv = el("div", "btn-group btn-group-sm ms-auto");
+    const up = el("button", "btn btn-outline-secondary", "\u2212"), down = el("button", "btn btn-outline-secondary", "+");
+    up.type = down.type = "button";
+    up.title = "Move up"; down.title = "Move down";
+    up.disabled = idx === 0; down.disabled = idx === apps.length - 1;
+    up.addEventListener("click", () => move(app, -1));
+    down.addEventListener("click", () => move(app, 1));
+    mv.append(up, down);
     if (app.link) {
       const play = el("a", "btn btn-outline-primary btn-sm", app.linkLabel || "Play");
       play.href = app.link;
       row.append(play);
     }
+    row.append(mv);
     body.append(row);
     card.append(body);
     col.append(card);
@@ -112,3 +143,8 @@ render();
 
 // Card images come from Firebase (set in apps-settings.html). If it fails, the cards simply have no picture.
 try { AppImages.load().then(v => { images = v; render(); }).catch(err => console.error('Card images:', err)); } catch (e) { /* offline */ }
+try {
+  AppImages.loadOrder().then(o => {
+    if (Array.isArray(o) && o.length) { order = o; try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } render(); }
+  }).catch(err => console.error("Order:", err));
+} catch (e) { /* offline */ }

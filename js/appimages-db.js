@@ -18,5 +18,8 @@ const AppImages = (() => {
   async function save(password, images) {
     await init().ref("adminApps").set({ key: await sha256(password), public: { images } });
   }
-  return { load, save };
+  const orderRef = () => init().ref("appOrderRooms/MAIN/order");
+  async function loadOrder() { return (await orderRef().get()).val(); }
+  async function saveOrder(ids) { await orderRef().set(ids); }
+  return { load, save, loadOrder, saveOrder };
 })();
