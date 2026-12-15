@@ -13,3 +13,11 @@
 .bcard button.free { font-size: .8rem; }
 .chip { background: #ebe7dd; border-radius: 99px; padding: 1px 9px; font-size: .85rem; }
 @media (max-width: 420px) { .board { grid-template-columns: repeat(10, 1fr); } }
+
+.ball.pic{width:150px;height:150px}
+.ball.pic b{font-size:3.6rem;line-height:1}
+.ball.pic small{font-size:.8rem;letter-spacing:0;text-align:center}
+.picmode .bcard button{font-size:1.8rem}
+.picmode .board span{font-size:1.1rem}
+.picmode .bcard .h{display:none}
+.picmode .bcard button.free{font-size:.8rem}

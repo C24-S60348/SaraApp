@@ -4,6 +4,87 @@
 const ONLINE_URL = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const LETTERS = "BINGO";
+// Picture mode: number n shows PICS[n-1] (picture, name) instead of the number
+const PICS = [
+  ["🌙", "Crescent"],
+  ["🕌", "Mosque"],
+  ["🌟", "Star"],
+  ["🥮", "Mooncake"],
+  ["🏮", "Lantern"],
+  ["🧧", "Red packet"],
+  ["🐉", "Dragon"],
+  ["🦁", "Lion dance"],
+  ["🧨", "Firecracker"],
+  ["🎆", "Fireworks"],
+  ["🎇", "Sparkler"],
+  ["🪔", "Diya lamp"],
+  ["🌼", "Marigold"],
+  ["🍬", "Sweets"],
+  ["🎄", "Christmas tree"],
+  ["🎅", "Santa"],
+  ["🤶", "Mrs Claus"],
+  ["🦌", "Reindeer"],
+  ["⛄", "Snowman"],
+  ["❄️", "Snowflake"],
+  ["🎁", "Present"],
+  ["🔔", "Bell"],
+  ["🕯️", "Candle"],
+  ["⭐", "Gold star"],
+  ["🧦", "Stocking"],
+  ["🍪", "Cookie"],
+  ["🥧", "Pie"],
+  ["🦃", "Turkey"],
+  ["🎃", "Pumpkin"],
+  ["👻", "Ghost"],
+  ["🦇", "Bat"],
+  ["🕸️", "Spider web"],
+  ["🌸", "Cherry blossom"],
+  ["🎎", "Dolls"],
+  ["🎏", "Carp streamer"],
+  ["🎋", "Tanabata"],
+  ["🍡", "Dango"],
+  ["🍵", "Tea"],
+  ["🥟", "Dumpling"],
+  ["🍊", "Orange"],
+  ["🍎", "Apple"],
+  ["🍯", "Honey"],
+  ["🥭", "Mango"],
+  ["🍉", "Watermelon"],
+  ["🍚", "Rice"],
+  ["🍢", "Satay"],
+  ["🥘", "Rendang"],
+  ["🍛", "Curry"],
+  ["🍘", "Rice cracker"],
+  ["🍰", "Cake"],
+  ["🎂", "Birthday cake"],
+  ["🎈", "Balloon"],
+  ["🎉", "Party popper"],
+  ["🎊", "Confetti"],
+  ["🎶", "Music"],
+  ["🥁", "Drum"],
+  ["🎺", "Trumpet"],
+  ["💃", "Dancer"],
+  ["🕺", "Dancing man"],
+  ["👗", "Dress"],
+  ["👘", "Kimono"],
+  ["🎭", "Masks"],
+  ["🎪", "Circus tent"],
+  ["🎠", "Carousel"],
+  ["🎡", "Ferris wheel"],
+  ["🌈", "Rainbow"],
+  ["🌻", "Sunflower"],
+  ["🌷", "Tulip"],
+  ["🌹", "Rose"],
+  ["🌺", "Hibiscus"],
+  ["🌴", "Palm tree"],
+  ["🏖️", "Beach"],
+  ["🚩", "Flag"],
+  ["🏆", "Trophy"],
+  ["❤️", "Heart"]
+];
+const picMode = () => !!(room && room.mode === "pic");
+const label = n => (picMode() ? PICS[n - 1][0] : String(n));
+const spoken = n => (picMode() ? PICS[n - 1][1] : letterOf(n) + " " + String(n).split("").join(" ") + ", " + n);
 const $ = id => document.getElementById(id);
 let db, code = "", room = null, isHost = false, name = "", card = null, marks = new Set(), cardRound = -1;
 let auto = null, voice = false, lastSpoken = 0, ref = null;
@@ -44,8 +125,9 @@ function winners() {
   return Object.values((room && room.claims) || {}).filter(c => c.round === round() && hasBingo(c.card || [], drawn)).map(c => c.name);
 }
 function ballHtml(drawn) {
-  if (!drawn.length) return '<p class="text-center text-secondary mb-0">No number yet.</p>';
+  if (!drawn.length) return '<p class="text-center text-secondary mb-0">' + (picMode() ? 'No picture yet.' : 'No number yet.') + '</p>';
   const n = drawn[drawn.length - 1];
+  if (picMode()) return '<div class="ball pic"><b>' + PICS[n - 1][0] + "</b><small>" + PICS[n - 1][1] + "</small></div>";
   return '<div class="ball"><small>' + letterOf(n) + "</small><b>" + n + "</b></div>";
 }
 function winHtml() {
@@ -56,22 +138,24 @@ function speak(drawn) {
   if (!voice || !drawn.length || drawn.length === lastSpoken || !window.speechSynthesis) return;
   lastSpoken = drawn.length;
   const n = drawn[drawn.length - 1];
-  speechSynthesis.speak(new SpeechSynthesisUtterance(letterOf(n) + " " + String(n).split("").join(" ") + ", " + n));
+  speechSynthesis.speak(new SpeechSynthesisUtterance(spoken(n)));
 }
 
 function renderHost() {
+  document.body.classList.toggle("picmode", picMode());
   const drawn = drawnOf();
   $("hostCode").textContent = code;
   $("playerCount").textContent = Object.keys((room && room.players) || {}).length;
   $("hostBall").innerHTML = ballHtml(drawn);
   $("hostWin").innerHTML = winHtml();
   $("hostCount").textContent = drawn.length;
-  $("hostBoard").innerHTML = Array.from({ length: 75 }, (_, i) => '<span class="' + (drawn.includes(i + 1) ? "on" : "") + '">' + (i + 1) + "</span>").join("");
+  $("hostBoard").innerHTML = Array.from({ length: 75 }, (_, i) => '<span class="' + (drawn.includes(i + 1) ? "on" : "") + '">' + label(i + 1) + "</span>").join("");
   $("btnDraw").disabled = drawn.length >= 75;
   speak(drawn);
 }
 
 function renderPlay() {
+  document.body.classList.toggle("picmode", picMode());
   const drawn = drawnOf();
   if (cardRound !== round() || !card) { card = makeCard(); marks = new Set(); cardRound = round(); $("bingoMsg").textContent = ""; }
   $("myName").textContent = name;
@@ -83,7 +167,7 @@ function renderPlay() {
   card.forEach((n, i) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = n || "FREE";
+    b.textContent = n ? label(n) : "FREE";
     if (!n) b.className = "free mark";
     else {
       if (marks.has(i)) b.classList.add("mark");
@@ -92,7 +176,7 @@ function renderPlay() {
     }
     box.append(b);
   });
-  $("history").innerHTML = drawn.slice(-12).reverse().map(n => '<span class="chip">' + letterOf(n) + n + "</span>").join("") || '<span class="text-secondary small">Waiting for the host…</span>';
+  $("history").innerHTML = drawn.slice(-12).reverse().map(n => '<span class="chip">' + (picMode() ? label(n) : letterOf(n) + n) + "</span>").join("") || '<span class="text-secondary small">Waiting for the host…</span>';
   speak(drawn);
 }
 
@@ -106,18 +190,20 @@ function listen() {
   });
 }
 
-$("btnHost").onclick = async () => {
+async function hostRoom(mode) {
   err();
   try {
     dbInit();
     for (let i = 0; i < 8; i++) {
       const c = makeCode();
-      const res = await db.ref("bingoRooms/" + c).transaction(cur => cur === null ? { round: 0, created: firebase.database.ServerValue.TIMESTAMP } : undefined);
+      const res = await db.ref("bingoRooms/" + c).transaction(cur => cur === null ? { round: 0, mode, created: firebase.database.ServerValue.TIMESTAMP } : undefined);
       if (res.committed) { code = c; isHost = true; show("v-host"); listen(); return; }
     }
     err("Could not make a free room code. Try again.");
   } catch (e) { err(e.message); }
-};
+}
+$("btnHost").onclick = () => hostRoom("num");
+$("btnHostPic").onclick = () => hostRoom("pic");
 
 $("btnJoin").onclick = async () => {
   err();
@@ -154,7 +240,7 @@ $("btnVoice").onclick = () => {
   $("btnVoice").textContent = "Read aloud: " + (voice ? "on" : "off");
 };
 $("btnNew").onclick = () => {
-  if (!confirm("Start a new game? Numbers are cleared and everyone gets a new card.")) return;
+  if (!confirm("Start a new game? Called items are cleared and everyone gets a new card.")) return;
   lastSpoken = 0;
   ref.update({ round: round() + 1, drawn: null, claims: null });
 };
