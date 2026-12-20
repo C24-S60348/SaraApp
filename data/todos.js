@@ -148,5 +148,19 @@ window.APPS = [
       { t: "Test with two real phones", done: false },
       { t: "Picture bingo (festival pictures instead of numbers)", done: false }
     ]
+  },
+  {
+    id: "battleship",
+    title: "Battleship",
+    desc: "Two players, two phones. Hide your fleet and take turns firing. Sink every ship to win.",
+    link: "games/battleship/index.html",
+    items: [
+      { t: "Online room with a 4-letter code (host and guest)", done: true },
+      { t: "Place your fleet by hand or with Random", done: true },
+      { t: "Take turns firing; a hit keeps your turn; sunk ships and a winner", done: true },
+      { t: "Test with two real devices", done: false },
+      { t: "Add the real game pictures (put them in games/battleship/assets.js)", done: false },
+      { t: "Sound effects", done: false }
+    ]
   }
 ];

@@ -1,0 +1,10 @@
+.grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; max-width: 380px; margin: 0 auto; }
+.grid button { aspect-ratio: 1; border: 0; border-radius: 6px; background: #cfe6ee; font-size: 1.3rem; padding: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.grid button img { width: 100%; height: 100%; object-fit: cover; }
+.grid button.ship { background: #8a949b; }
+.grid button.hit { background: #f3c5b8; }
+.grid button.sunk { background: #e07a5f; }
+.grid button.miss { background: #e3edf1; }
+.grid button.preview { outline: 3px solid #f2b84b; }
+.grid.enemy button:not(:disabled):hover { background: #b6d6e2; }
+.code { letter-spacing: .3em; color: #1f7a6d; }

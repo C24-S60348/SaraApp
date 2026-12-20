@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battleship · SaraApp</title>
+  <link href="../../vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="battleship.css">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a6d">
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="../../index.html">SaraApp</a>
+      <span class="text-secondary small" id="roomTag"></span>
+    </div>
+  </nav>
+  <main class="container py-4" style="max-width:620px">
+    <section id="v-start">
+      <h1 class="page-title h2">Battleship</h1>
+      <p class="text-secondary">Two players, two phones. Hide your fleet, then take turns firing at your friend's sea. Sink all their ships to win.</p>
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><div class="card h-100"><div class="card-body">
+          <h2 class="h5">Create a game</h2>
+          <button class="btn btn-primary" id="btnHost" type="button">Create room</button>
+        </div></div></div>
+        <div class="col-12 col-md-6"><div class="card h-100"><div class="card-body">
+          <h2 class="h5">Join a game</h2>
+          <input id="inCode" class="form-control mb-2 text-uppercase" placeholder="CODE" maxlength="4" autocomplete="off">
+          <button class="btn btn-primary" id="btnJoin" type="button">Join</button>
+        </div></div></div>
+      </div>
+      <p id="startErr" class="text-danger mt-3 mb-0" role="alert"></p>
+    </section>
+
+    <section id="v-game" hidden>
+      <div class="text-center mb-2">Room code <span class="fw-bold code" id="codeShow"></span></div>
+      <div id="status" class="alert alert-info text-center fw-semibold"></div>
+
+      <div id="placeBox">
+        <p class="small text-secondary text-center mb-2">Tap the sea to place: <b id="shipName"></b>. Tap a placed ship to remove it.</p>
+        <div class="d-flex gap-2 justify-content-center mb-2 flex-wrap">
+          <button class="btn btn-outline-primary btn-sm" id="btnRot" type="button">Direction: across</button>
+          <button class="btn btn-outline-secondary btn-sm" id="btnRand" type="button">Random</button>
+          <button class="btn btn-outline-danger btn-sm" id="btnClear" type="button">Clear</button>
+          <button class="btn btn-primary btn-sm" id="btnReady" type="button" disabled>Ready!</button>
+        </div>
+        <div id="myPlace" class="grid"></div>
+      </div>
+
+      <div id="fightBox" hidden>
+        <h2 class="h6 text-center">Enemy sea (tap to fire)</h2>
+        <div id="enemy" class="grid enemy mb-3"></div>
+        <h2 class="h6 text-center">Your fleet</h2>
+        <div id="mine" class="grid"></div>
+      </div>
+      <div class="text-center mt-3"><button class="btn btn-outline-danger btn-sm" id="btnAgain" type="button" hidden>Play again</button></div>
+    </section>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="assets.js"></script>
+  <script src="battleship.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
+</body>
+</html>
