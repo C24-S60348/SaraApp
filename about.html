@@ -6,6 +6,9 @@
   <title>About · SaraApp</title>
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a6d">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
   <nav class="navbar navbar-expand-lg sticky-top">
@@ -44,5 +47,6 @@
   </main>
   <footer>Built with HTML, CSS and JavaScript · dummy site</footer>
   <script src="vendor/bootstrap.bundle.min.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>

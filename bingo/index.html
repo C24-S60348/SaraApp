@@ -7,6 +7,9 @@
   <link href="../vendor/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="bingo.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a6d">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
 </head>
 <body>
   <nav class="navbar sticky-top">
@@ -76,5 +79,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="bingo.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});</script>
 </body>
 </html>
