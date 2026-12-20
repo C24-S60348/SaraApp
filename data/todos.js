@@ -162,5 +162,19 @@ window.APPS = [
       { t: "Add the real game pictures (put them in games/battleship/assets.js)", done: false },
       { t: "Sound effects", done: false }
     ]
+  },
+  {
+    id: "puzzlecar",
+    title: "Puzzle Car",
+    desc: "Slide the cars out of the way and free the red car. Play alone or race a friend on the same puzzle.",
+    link: "games/puzzlecar/index.html",
+    items: [
+      { t: "Sliding-car puzzles made from a seed, always solvable (Easy / Medium / Hard)", done: true },
+      { t: "Play alone with a 'best possible moves' hint", done: true },
+      { t: "Race a friend online with a 4-letter code (only move counts are sent)", done: true },
+      { t: "Test the race with two real devices", done: false },
+      { t: "Add the real car pictures (put them in games/puzzlecar/assets.js)", done: false },
+      { t: "Your own hand-made levels", done: false }
+    ]
   }
 ];

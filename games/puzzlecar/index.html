@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Puzzle Car · SaraApp</title>
+  <link href="../../vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="puzzlecar.css">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a6d">
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="../../index.html">SaraApp</a>
+      <span class="text-secondary small" id="roomTag"></span>
+    </div>
+  </nav>
+  <main class="container py-4" style="max-width:560px">
+    <section id="v-start">
+      <h1 class="page-title h2">Puzzle Car</h1>
+      <p class="text-secondary">Slide the cars out of the way and drive the <b class="text-danger">red car</b> to the exit. Play alone, or race a friend on the same puzzle.</p>
+      <div class="mb-3">
+        <label class="form-label small text-secondary mb-1">Difficulty</label>
+        <select id="level" class="form-select" style="max-width:200px">
+          <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+        </select>
+      </div>
+      <div class="row g-3">
+        <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body">
+          <h2 class="h5">Play alone</h2>
+          <button class="btn btn-primary" id="btnSolo" type="button">Start</button>
+        </div></div></div>
+        <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body">
+          <h2 class="h5">Race: create</h2>
+          <button class="btn btn-primary" id="btnHost" type="button">Create room</button>
+        </div></div></div>
+        <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body">
+          <h2 class="h5">Race: join</h2>
+          <input id="inCode" class="form-control mb-2 text-uppercase" placeholder="CODE" maxlength="4" autocomplete="off">
+          <button class="btn btn-primary" id="btnJoin" type="button">Join</button>
+        </div></div></div>
+      </div>
+      <p id="startErr" class="text-danger mt-3 mb-0" role="alert"></p>
+    </section>
+
+    <section id="v-game" hidden>
+      <div class="text-center mb-2" id="codeLine" hidden>Room code <span class="fw-bold code" id="codeShow"></span></div>
+      <div id="status" class="alert alert-info text-center fw-semibold py-2"></div>
+      <div class="d-flex justify-content-between small text-secondary mb-2 px-1">
+        <span>Your moves: <b id="myMoves">0</b> · Best possible: <b id="bestMoves">?</b></span>
+        <span id="foeLine"></span>
+      </div>
+      <div class="pe-5"><div id="board" class="pc-board"></div></div>
+      <div class="d-flex gap-2 justify-content-center mt-3">
+        <button class="btn btn-outline-secondary btn-sm" id="btnReset" type="button">Restart puzzle</button>
+        <button class="btn btn-outline-primary btn-sm" id="btnNext" type="button">New puzzle</button>
+        <a class="btn btn-outline-danger btn-sm" href="index.html">Leave</a>
+      </div>
+    </section>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="assets.js"></script>
+  <script src="engine.js"></script>
+  <script src="puzzlecar.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
+</body>
+</html>
