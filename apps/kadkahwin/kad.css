@@ -19,43 +19,76 @@ body {
   border-bottom: 1px solid #b8860b;
 }
 
-/* ── Toolbar ── */
-.kad-toolbar {
-  background: rgba(184,134,11,0.08);
-  border-bottom: 1px solid rgba(184,134,11,0.3);
-  padding: 10px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-}
-.kad-toolbar input {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(184,134,11,0.4);
-  border-radius: 4px;
-  padding: 6px 9px;
-  color: #f0d080;
-  font-family: 'Quicksand', sans-serif;
-  font-size: .82rem;
-  width: 110px;
-}
-.kad-toolbar input::placeholder { color: rgba(255,255,255,.25); }
-.kad-toolbar button, .kad-toolbar label {
+/* ── Hamburger menu (Save / Import) ── */
+.kad-hamburger {
+  margin-left: auto;
   background: rgba(184,134,11,0.16);
-  border: 1px solid rgba(184,134,11,0.45);
-  border-radius: 4px;
-  padding: 6px 11px;
+  border: 1px solid rgba(184,134,11,0.55);
+  border-radius: 5px;
+  padding: 6px 12px;
   color: #ffe066;
   font-family: 'Quicksand', sans-serif;
-  font-size: .78rem;
+  font-size: .82rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
-  margin: 0;
-  transition: background .15s;
 }
-.kad-toolbar button:hover, .kad-toolbar label:hover { background: rgba(184,134,11,0.32); }
-#kad-msg { width: 100%; text-align: center; font-family: 'Quicksand', sans-serif; font-size: .8rem; min-height: 18px; color: #9fe0a0; }
+.kad-hamburger:hover { background: rgba(184,134,11,0.3); }
+.kad-bars { font-size: 1.1rem; line-height: 1; }
+
+.kad-menu {
+  position: absolute;
+  right: max(12px, calc((100vw - 1140px) / 2));
+  top: 58px;
+  z-index: 2500;
+  width: min(330px, calc(100vw - 24px));
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  background: #1c1006;
+  border: 1px solid #b8860b;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.7);
+  padding: 14px;
+  font-family: 'Quicksand', sans-serif;
+}
+.kad-menu[hidden] { display: none; }
+.kad-menu-head {
+  display: flex; align-items: center; justify-content: space-between;
+  color: #ffe066; font-family: 'Playfair Display', serif; letter-spacing: 2px;
+  padding-bottom: 10px; border-bottom: 1px solid rgba(184,134,11,.35); margin-bottom: 12px;
+}
+.kad-menu-close {
+  background: none; border: none; color: #b8860b; font-size: 1.1rem; cursor: pointer; padding: 2px 6px;
+}
+.kad-menu-close:hover { color: #ffe066; }
+.kad-menu-group { margin-bottom: 14px; }
+.kad-group-title {
+  color: #b8860b; font-size: .68rem; letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 7px; font-weight: 700;
+}
+.kad-field-label { display: block; color: #9a855e; font-size: .72rem; margin: 6px 0 3px; }
+.kad-menu-input {
+  width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(184,134,11,.4);
+  border-radius: 5px; padding: 7px 9px; color: #f0d080; font-family: 'Quicksand', sans-serif; font-size: .84rem;
+}
+.kad-menu-input::placeholder { color: rgba(255,255,255,.25); }
+.kad-menu-input:focus { outline: none; border-color: #e8b84b; }
+.kad-menu-item {
+  display: block; width: 100%; text-align: left;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(184,134,11,.22);
+  border-radius: 5px; padding: 9px 10px; margin-bottom: 6px;
+  color: #f0d080; font-family: 'Quicksand', sans-serif; font-size: .82rem; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.kad-menu-item:hover { background: rgba(184,134,11,.18); border-color: rgba(184,134,11,.55); }
+.kad-menu-hint { color: #8a7550; font-size: .7rem; line-height: 1.5; margin-top: 4px; }
+#kad-msg {
+  max-width: 720px; margin: 0 auto; padding: 0 16px; text-align: center;
+  font-family: 'Quicksand', sans-serif; font-size: .82rem; color: #9fe0a0;
+}
+#kad-msg:empty { display: none; }
 #kad-msg.err { color: #ff9b9b; }
 
 /* ── Layout ── */
@@ -498,7 +531,7 @@ body {
 
 @media print {
   body { background: #fff; }
-  .app-header, .kad-toolbar, .controls-section, .section-label { display: none !important; }
+  .navbar, .app-header, .kad-menu, .kad-hamburger, #kad-msg, .controls-section, .section-label { display: none !important; }
   .app-container { display: block; padding: 0; }
   #card-preview { box-shadow: none; border: 3px solid #b8860b; }
 }

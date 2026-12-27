@@ -7,6 +7,19 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const $ = id => document.getElementById(id);
 const msg = (t, err) => { const e = $("kad-msg"); e.textContent = t || ""; e.className = err ? "err" : ""; };
 
+// hamburger menu toggle
+function setMenu(open) {
+  $("kadMenu").hidden = !open;
+  $("btnMenuToggle").setAttribute("aria-expanded", open ? "true" : "false");
+}
+$("btnMenuToggle").onclick = () => setMenu($("kadMenu").hidden);
+$("btnMenuClose").onclick = () => setMenu(false);
+$("kadMenu").addEventListener("click", e => { if (e.target.closest("[data-close-menu]")) setMenu(false); });
+document.addEventListener("click", e => {
+  if (!$("kadMenu").hidden && !e.target.closest("#kadMenu") && !e.target.closest("#btnMenuToggle")) setMenu(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
 const fieldMap = [
   { field: 'f-guest',      card: 'card-guest',       fallback: '' },
   { field: 'f-groom',      card: 'card-groom',       fallback: 'Afwan Haziq' },

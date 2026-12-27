@@ -13,29 +13,51 @@
 </head>
 <body>
 
-<nav class="navbar navbar-dark" style="background:#110800;border-bottom:1px solid rgba(184,134,11,.3)">
+<nav class="navbar navbar-dark" style="background:#110800;border-bottom:1px solid rgba(184,134,11,.3);position:relative">
     <div class="container">
         <a class="navbar-brand" href="../../index.html">SaraApp</a>
         <span class="text-warning small">Kad Kahwin Designer</span>
+        <button class="kad-hamburger" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="kadMenu" aria-label="Save and import menu">
+            <span class="kad-bars" aria-hidden="true">☰</span><span>Save / Import</span>
+        </button>
     </div>
 </nav>
 
-<div class="app-header">❖ Kad Kahwin Designer ❖</div>
+<div class="kad-menu" id="kadMenu" hidden>
+    <div class="kad-menu-head">
+        <strong>Save &amp; Import</strong>
+        <button class="kad-menu-close" id="btnMenuClose" type="button" aria-label="Close">✕</button>
+    </div>
 
-<div class="kad-toolbar">
-    <span class="section-label" style="color:#b8860b;font-size:.7rem">Save / Share:</span>
-    <button id="btnGuest" type="button">Guest (shared)</button>
-    <button id="btnLocal" type="button">Save local (JSON)</button>
-    <label for="localFile" style="cursor:pointer">Import local JSON</label>
-    <input id="localFile" type="file" accept="application/json,.json" hidden>
-    <button id="btnPublic" type="button">Save as Public</button>
-    <button id="btnSecret" type="button">Save as Secret</button>
-    <input id="saveCode" maxlength="4" placeholder="CODE (4)" aria-label="4-character code">
-    <input id="saveName" maxlength="40" placeholder="Name (for list)" aria-label="Card name">
-    <button id="btnImportCode" type="button">Import by code</button>
-    <button id="btnPublicList" type="button">Public list</button>
-    <div id="kad-msg"></div>
+    <div class="kad-menu-group">
+        <p class="kad-group-title">Sharing details</p>
+        <label class="kad-field-label" for="saveCode">Code (4 letters / numbers)</label>
+        <input id="saveCode" class="kad-menu-input" maxlength="4" placeholder="e.g. ABCD" aria-label="4-character code">
+        <label class="kad-field-label" for="saveName">Name (for Public list)</label>
+        <input id="saveName" class="kad-menu-input" maxlength="40" placeholder="e.g. Afwan & Umi" aria-label="Card name">
+    </div>
+
+    <div class="kad-menu-group">
+        <p class="kad-group-title">Save</p>
+        <button class="kad-menu-item" id="btnGuest" type="button" data-close-menu>❖ Guest (shared) — anyone can change</button>
+        <button class="kad-menu-item" id="btnLocal" type="button" data-close-menu>⬇ Save local (JSON)</button>
+        <button class="kad-menu-item" id="btnPublic" type="button" data-close-menu>🌐 Save as Public</button>
+        <button class="kad-menu-item" id="btnSecret" type="button" data-close-menu>🔒 Save as Secret code</button>
+    </div>
+
+    <div class="kad-menu-group">
+        <p class="kad-group-title">Import / Load</p>
+        <button class="kad-menu-item" id="btnImportCode" type="button" data-close-menu>🔑 Import by code</button>
+        <button class="kad-menu-item" id="btnPublicList" type="button" data-close-menu>📋 Public list</button>
+        <label class="kad-menu-item" for="localFile">📂 Import local JSON</label>
+        <input id="localFile" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <p class="kad-menu-hint">Public = listed for everyone. Secret = code (+ optional password). Guest = one shared card everyone can edit.</p>
 </div>
+
+<div class="app-header">❖ Kad Kahwin Designer ❖</div>
+<div id="kad-msg" role="status"></div>
 
 <div class="app-container">
 
