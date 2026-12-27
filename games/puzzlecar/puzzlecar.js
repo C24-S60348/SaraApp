@@ -4,7 +4,7 @@ const URL_DB = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatab
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const $ = id => document.getElementById(id);
 const AS = window.PC_ASSETS, N = PC.N;
-let db, ref, code = "", me = "", room = null, mode = "solo", cars = [], start = [], moves = 0, best = 0, finished = false, level = "medium", seedShown = -1;
+let db, ref, code = "", me = "", room = null, mode = "solo", cars = [], start = [], moves = 0, best = 0, finished = false, level = "medium", seedShown = -1, animToken = 0;
 
 const err = m => { $("startErr").textContent = m || ""; };
 function dbInit() {
@@ -20,6 +20,7 @@ function loadPuzzle(seed, lv) {
   resetPuzzle();
 }
 function resetPuzzle() {
+  animToken++;
   cars = start.map(c => Object.assign({}, c)); moves = 0; finished = false;
   $("bestMoves").textContent = best; $("myMoves").textContent = 0;
   drawBoard(); status();
@@ -75,13 +76,34 @@ function startDrag(e, i, d) {
   d.addEventListener("pointermove", mv); d.addEventListener("pointerup", up); d.addEventListener("pointercancel", up);
 }
 
+function animateExit(cb) {
+  const el = $("board").querySelectorAll(".pc-car")[0];
+  const red = cars[0];
+  if (!el || !red) { cb && cb(); return; }
+  const tok = animToken;
+  // slide the red car step by step until fully out of the board
+  const step = () => {
+    if (tok !== animToken) return;
+    if (red.c >= PC.N) { cb && cb(); return; }
+    red.c += 1;
+    place(el, red);
+    setTimeout(step, 180);
+  };
+  el.classList.add("exit-anim");
+  setTimeout(step, 150);
+}
+
 function afterMove() {
   $("myMoves").textContent = moves;
   if (mode === "race" && ref) ref.child(me + "/moves").set(moves);
   if (PC.solved(cars)) {
     finished = true;
-    // slide the red car out of the board
-    if (mode === "race" && ref) ref.child(me + "/done").set(firebase.database.ServerValue.TIMESTAMP);
+    status();
+    animateExit(() => {
+      if (mode === "race" && ref) ref.child(me + "/done").set(firebase.database.ServerValue.TIMESTAMP);
+      status();
+    });
+    return;
   }
   status();
 }
@@ -102,7 +124,7 @@ function status() {
   $("foeLine").textContent = room && room.joined ? "Friend's moves: " + foeMoves : "";
   const w = winnerRole();
   if (!room || !room.joined) s.textContent = "Share the code. Waiting for your friend…";
-  else if (w) s.textContent = w === me ? "🎉 You won the race!" : "Your friend finished first.";
+  else if (w) s.textContent = w === me ? "🎉 You won the race in " + moves + " moves!" : "Your friend finished first.";
   else s.textContent = "Go! First to free the red car wins.";
 }
 

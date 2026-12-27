@@ -6,7 +6,7 @@ const URL_DB = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatab
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const N = 8, A = window.BS_ASSETS, FLEET = A.fleet;
 const $ = id => document.getElementById(id);
-let db, ref, code = "", me = "", room = null, placed = [], horiz = true, hover = -1, sent = false;
+let db, ref, code = "", me = "", room = null, placed = [], horiz = true, hover = -1, sent = false, drag = null;
 const other = r => (r === "A" ? "B" : "A");
 const err = m => { $("startErr").textContent = m || ""; };
 
@@ -62,26 +62,91 @@ function draw(box, fn, onClick) {
   }
 }
 
+function canPlace(k, i, h) {
+  const cs = cellsFor(i, FLEET[k].len, h);
+  if (!cs) return null;
+  const others = placed.filter(p => p.k !== k).map(p => p.cells);
+  return free(cs, others) ? cs : null;
+}
 function renderPlace() {
-  const next = FLEET[placed.length];
-  $("shipName").textContent = next ? next.name + " (" + next.len + ")" : "all placed";
   $("btnReady").disabled = placed.length !== FLEET.length || sent;
-  const prev = next && hover >= 0 ? cellsFor(hover, next.len, horiz) : null;
-  draw($("myPlace"), i => {
-    const on = placed.some(s => s.includes(i));
-    return { cls: (on ? "ship " : "") + (prev && prev.includes(i) ? "preview" : ""), html: on ? icon(A.ship) : "" };
-  }, i => {
-    const idx = placed.findIndex(s => s.includes(i));
-    if (idx >= 0) { placed.splice(idx, 1); return renderPlace(); }
-    if (!next) return;
-    const cs = cellsFor(i, next.len, horiz);
-    if (cs && free(cs, placed)) placed.push(cs);
-    renderPlace();
+  // dock
+  const dock = $("dock"); dock.replaceChildren();
+  FLEET.forEach((f, k) => {
+    if (placed.some(p => p.k === k)) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "dock-ship" + (drag && drag.k === k && !drag.fromBoard ? " dragging" : "");
+    b.innerHTML = "<span>" + icon(A.ship) + "</span><b>" + f.name + " (" + f.len + ")</b>";
+    b.onpointerdown = e => startDrag(e, k, false);
+    dock.append(b);
   });
+  if (!dock.children.length) { const m = document.createElement("div"); m.className = "dock-done"; m.textContent = "All ships placed ✓"; dock.append(m); }
+
+  let prev = null, prevOk = false;
+  if (drag && hover >= 0) { prev = cellsFor(hover, FLEET[drag.k].len, drag.horiz); prevOk = !!canPlace(drag.k, hover, drag.horiz); }
+
+  draw($("myPlace"), i => {
+    const on = placed.find(p => p.cells.includes(i));
+    return { cls: (on ? "ship " : "") + (prev && prev.includes(i) ? (prevOk ? "preview" : "preview bad") : ""), html: on ? icon(A.ship) : "" };
+  });
+  Array.from($("myPlace").children).forEach((b, i) => {
+    const on = placed.find(p => p.cells.includes(i));
+    if (on) {
+      b.onpointerdown = e => startDrag(e, on.k, true);
+    }
+  });
+  const g = $("ghost");
+  if (drag && drag.active) {
+    const board = $("myPlace");
+    const cell = board.getBoundingClientRect().width / N;
+    g.hidden = false; g.className = "ghost " + (drag.ok ? "ok" : "bad");
+    g.style.width = (drag.horiz ? drag.len : 1) * cell + "px";
+    g.style.height = (drag.horiz ? 1 : drag.len) * cell + "px";
+    g.style.left = (drag.px - cell * 0.4) + "px"; g.style.top = (drag.py - cell * 0.4) + "px";
+    g.textContent = FLEET[drag.k].name;
+  } else g.hidden = true;
+}
+
+function startDrag(e, k, fromBoard) {
+  if (sent) return;
+  e.preventDefault();
+  drag = { k, len: FLEET[k].len, horiz, fromBoard, active: false, moved: false, px: e.clientX, py: e.clientY, ok: false, startX: e.clientX, startY: e.clientY, pid: e.pointerId };
+  const onMove = ev => {
+    if (!drag) return;
+    drag.px = ev.clientX; drag.py = ev.clientY;
+    if (Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) > 6) drag.active = drag.moved = true;
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const cell = el && el.closest("#myPlace button");
+    if (cell) {
+      hover = Array.from(cell.parentNode.children).indexOf(cell);
+      drag.ok = !!canPlace(drag.k, hover, drag.horiz);
+    } else { hover = -1; drag.ok = false; }
+    renderPlace();
+  };
+  const onUp = () => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.active && hover >= 0) {
+      const cs = canPlace(d.k, hover, d.horiz);
+      if (cs) { placed = placed.filter(p => p.k !== d.k); placed.push({ k: d.k, cells: cs }); }
+    } else if (d.fromBoard && !d.moved) {
+      // tap a placed ship to remove it
+      placed = placed.filter(p => p.k !== d.k);
+    }
+    hover = -1; renderPlace();
+  };
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+  renderPlace();
 }
 
 function render() {
   if (!room) return;
+  if (drag) return; // don't interrupt an active drag
   const win = winner(), mine = shipsOf(me), foe = shipsOf(other(me));
   const myReady = mine.length === FLEET.length, foeReady = foe.length === FLEET.length;
   $("placeBox").hidden = myReady;
@@ -153,13 +218,13 @@ $("btnJoin").onclick = async () => {
 };
 $("inCode").addEventListener("keydown", e => { if (e.key === "Enter") $("btnJoin").click(); });
 
-$("btnRot").onclick = () => { horiz = !horiz; $("btnRot").textContent = "Direction: " + (horiz ? "across" : "down"); renderPlace(); };
-$("btnRand").onclick = () => { placed = randomFleet(); renderPlace(); };
+$("btnRot").onclick = () => { horiz = !horiz; if (drag) drag.horiz = horiz; $("btnRot").textContent = "Direction: " + (horiz ? "across" : "down"); renderPlace(); };
+$("btnRand").onclick = () => { placed = randomFleet().map((cells, k) => ({ k, cells })); renderPlace(); };
 $("btnClear").onclick = () => { placed = []; renderPlace(); };
-$("btnReady").onclick = () => { sent = true; $("btnReady").disabled = true; ref.child(me + "/ships").set(placed); };
+$("btnReady").onclick = () => { sent = true; $("btnReady").disabled = true; const ordered = FLEET.map((_, k) => (placed.find(p => p.k === k) || {}).cells); ref.child(me + "/ships").set(ordered); };
 $("btnAgain").onclick = () => {
   if (!confirm("Start a new game in this room?")) return;
   placed = []; sent = false;
   ref.set({ round: ((room && room.round) || 0) + 1, turn: "A", joined: true });
 };
-$("myPlace").addEventListener("mouseover", e => { const b = e.target.closest("button"); if (!b) return; const h = [...b.parentNode.children].indexOf(b); if (h !== hover) { hover = h; renderPlace(); } });
+

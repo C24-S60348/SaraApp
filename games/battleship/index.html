@@ -40,14 +40,18 @@
       <div id="status" class="alert alert-info text-center fw-semibold"></div>
 
       <div id="placeBox">
-        <p class="small text-secondary text-center mb-2">Tap the sea to place: <b id="shipName"></b>. Tap a placed ship to remove it.</p>
+        <p class="small text-secondary text-center mb-2">Drag a ship onto the sea to place it. Drag a placed ship to move it, or tap it to remove it.</p>
         <div class="d-flex gap-2 justify-content-center mb-2 flex-wrap">
           <button class="btn btn-outline-primary btn-sm" id="btnRot" type="button">Direction: across</button>
           <button class="btn btn-outline-secondary btn-sm" id="btnRand" type="button">Random</button>
           <button class="btn btn-outline-danger btn-sm" id="btnClear" type="button">Clear</button>
           <button class="btn btn-primary btn-sm" id="btnReady" type="button" disabled>Ready!</button>
         </div>
-        <div id="myPlace" class="grid"></div>
+        <div id="dock" class="dock mb-2"></div>
+        <div class="place-wrap">
+          <div id="myPlace" class="grid"></div>
+          <div id="ghost" class="ghost" hidden></div>
+        </div>
       </div>
 
       <div id="fightBox" hidden>

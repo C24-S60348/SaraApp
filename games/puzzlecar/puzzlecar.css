@@ -6,3 +6,6 @@
 .pc-car.v > div.img { transform-origin: center; }
 .pc-car.drag { cursor: grabbing; transition: none; z-index: 5; }
 .code { letter-spacing: .3em; color: #1f7a6d; }
+
+.pc-car.exit-anim { transition: left .18s linear, top .18s linear; z-index: 6; }
+.pc-car.exit-anim > div { box-shadow: 0 0 0 3px #f7d36b, inset 0 -4px 0 rgba(0,0,0,.18); }
