@@ -164,6 +164,22 @@ window.APPS = [
     ]
   },
   {
+    id: "ularular",
+    title: "Roblox Ular Ular Plan",
+    desc: "The full A–Z plan, flowcharts, 'do this first' checklist and Roblox Luau starter scripts for building Ular Ular (snake & ladder quiz game).",
+    link: "afwancode/index.html",
+    linkLabel: "Open",
+    items: [
+      { t: "'Do this first' checklist and golden order", done: true },
+      { t: "Game rules and question rule (ladder = reward, snake = risk)", done: true },
+      { t: "Two versions: Board View (A) and Player View (B)", done: true },
+      { t: "Visual game flow and A–Z build flow", done: true },
+      { t: "Roblox Luau starter scripts (board builder, config, question bank, game manager, UI)", done: true },
+      { t: "Build and test the game in Roblox Studio", done: false },
+      { t: "Replace the sample questions with your own quiz questions", done: false }
+    ]
+  },
+  {
     id: "puzzlecar",
     title: "Puzzle Car",
     desc: "Slide the cars out of the way and free the red car. Play alone or race a friend on the same puzzle.",

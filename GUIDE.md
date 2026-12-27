@@ -57,6 +57,9 @@ Press "Play online" in the game. The player who creates the room is the host: th
 ## Belajar Menanam (learning path)
 `games/tanam/belajar.html`, opened by the "Main" button on Tanam Tanam. Lessons and which questions belong to each tahap are in `games/tanam/belajar-data.js`. Stars are saved in the browser; the gear (Tetapan) has "Padam kemajuan belajar" to reset them.
 
+## Roblox Ular Ular plan
+`afwancode/index.html` : the "Ular Ular — Roblox Game Development Plan" guide (A–Z plan, flowcharts, "do this first" checklist). The Roblox Luau starter scripts are in `afwancode/roblox/`. Open it from the "Roblox Ular Ular Plan" card or the "Ular Ular" nav link on the home page.
+
 ## Firebase rules (one set for every app)
 Publish `firebase.rules.json` once. New features need no rule changes if they follow the names:
 - A top-level path ending in `Rooms` (e.g. `chessRooms/ABCD`) is an open game room with a 4-letter code.
