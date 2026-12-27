@@ -18,6 +18,11 @@ GitHub Pages hosts these files for free. Flask (Python) needs a running server, 
 ## Change something
 Just tell Claude, e.g. "make the title red" or "add a Gallery page". Claude edits the files and pushes. Refresh the link after ~1 minute (hard refresh: Ctrl+Shift+R).
 
+## Reference folders / big assets (keep the repo light)
+- A `reference/` folder (or reference assets) over **10 MB** must not be kept in the repo. If it is over 10 MB, ask to remove it, and remove it after the implementation is successful.
+- Keep only the assets the app actually uses. Delete temporary reference files once the feature is implemented.
+- When using a reference, make a quick checklist of what to look at/copy (UI idea, game rules, Firebase/room flow, assets needed) and confirm what is actually needed before keeping any files.
+
 ## Test on your computer (optional)
 Double-click `index.html` and it opens in your browser.
 

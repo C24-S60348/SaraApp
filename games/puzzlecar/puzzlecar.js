@@ -1,10 +1,15 @@
-// Puzzle Car UI. Race mode, Firebase: puzzleCarRooms/<CODE> = { seed, level, round, joined,
-//   A:{moves, done}, B:{moves, done} }.  Only move counts and the finish time are sent, so it stays tiny.
+// Puzzle Car UI.
+// Modes: solo, local (2 players, 1 device, side by side), race (online via Firebase).
+// Firebase: puzzleCarRooms/<CODE> = { seed, level, round, joined, A:{moves,done}, B:{moves,done} }.
 const URL_DB = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const $ = id => document.getElementById(id);
 const AS = window.PC_ASSETS, N = PC.N;
-let db, ref, code = "", me = "", room = null, mode = "solo", cars = [], start = [], moves = 0, best = 0, finished = false, level = "medium", seedShown = -1, animToken = 0;
+let db, ref, code = "", me = "", room = null, mode = "solo", start = [], best = 0, level = "medium", seedShown = -1, animToken = 0;
+// single-board state (solo / race)
+let cars = [], moves = 0, finished = false;
+// local 2-player state
+let L = null; // {p1:{cars,moves,finished,token}, p2:{...}}
 
 const err = m => { $("startErr").textContent = m || ""; };
 function dbInit() {
@@ -17,28 +22,30 @@ function dbInit() {
 function loadPuzzle(seed, lv) {
   const p = PC.make(seed, lv);
   start = p.cars.map(c => Object.assign({}, c)); best = p.best;
-  resetPuzzle();
+  if (mode === "local") resetLocal(); else resetPuzzle();
 }
 function resetPuzzle() {
   animToken++;
   cars = start.map(c => Object.assign({}, c)); moves = 0; finished = false;
   $("bestMoves").textContent = best; $("myMoves").textContent = 0;
-  drawBoard(); status();
+  drawBoard("board", cars, (e, i, d) => startDrag(e, i, d, { boardId: "board", getCars: () => cars, getFinished: () => finished, onMove: afterMove }));
+  status();
 }
 
-function style(i) {
-  const o = i === 0 ? AS.red : AS.others[(i - 1) % AS.others.length];
-  return o;
+function style(i) { return i === 0 ? AS.red : AS.others[(i - 1) % AS.others.length]; }
+function place(d, car) {
+  d.style.left = (car.c * 100 / N) + "%"; d.style.top = (car.r * 100 / N) + "%";
+  d.style.width = ((car.h ? car.len : 1) * 100 / N) + "%"; d.style.height = ((car.h ? 1 : car.len) * 100 / N) + "%";
 }
-function drawBoard() {
-  const b = $("board"); b.replaceChildren();
+function drawBoard(boardId, carList, onDown) {
+  const b = $(boardId); b.replaceChildren();
   if (AS.board) b.style.backgroundImage = "url(" + AS.board + ")";
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const d = document.createElement("div"); d.className = "pc-cell";
     d.style.left = (c * 100 / N) + "%"; d.style.top = (r * 100 / N) + "%"; b.append(d);
   }
   const ex = document.createElement("div"); ex.className = "pc-exit"; ex.textContent = AS.exit; b.append(ex);
-  cars.forEach((car, i) => {
+  carList.forEach((car, i) => {
     const o = style(i), d = document.createElement("div");
     d.className = "pc-car " + (car.h ? "h" : "v");
     place(d, car);
@@ -47,18 +54,15 @@ function drawBoard() {
     if (o.img) { inner.className = "img"; inner.style.backgroundImage = "url(" + o.img + ")"; inner.style.backgroundColor = "transparent"; }
     else if (i === 0 && o.icon) inner.textContent = o.icon;
     d.append(inner); b.append(d);
-    d.addEventListener("pointerdown", e => startDrag(e, i, d));
+    d.addEventListener("pointerdown", e => onDown(e, i, d));
   });
 }
-function place(d, car) {
-  d.style.left = (car.c * 100 / N) + "%"; d.style.top = (car.r * 100 / N) + "%";
-  d.style.width = ((car.h ? car.len : 1) * 100 / N) + "%"; d.style.height = ((car.h ? 1 : car.len) * 100 / N) + "%";
-}
 
-function startDrag(e, i, d) {
-  if (finished) return;
+function startDrag(e, i, d, ctx) {
+  if (ctx.getFinished()) return;
   e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add("drag");
-  const car = cars[i], rg = PC.range(cars, i), cell = $("board").getBoundingClientRect().width / N;
+  const carList = ctx.getCars();
+  const car = carList[i], rg = PC.range(carList, i), cell = $(ctx.boardId).getBoundingClientRect().width / N;
   const x0 = e.clientX, y0 = e.clientY, base = car.h ? car.c : car.r;
   let delta = 0;
   const mv = ev => {
@@ -70,20 +74,19 @@ function startDrag(e, i, d) {
   const up = () => {
     d.removeEventListener("pointermove", mv); d.removeEventListener("pointerup", up); d.removeEventListener("pointercancel", up);
     d.classList.remove("drag");
-    if (delta) { if (car.h) car.c += delta; else car.r += delta; moves++; afterMove(); }
+    if (delta) { if (car.h) car.c += delta; else car.r += delta; ctx.onMove(i); }
     place(d, car);
   };
   d.addEventListener("pointermove", mv); d.addEventListener("pointerup", up); d.addEventListener("pointercancel", up);
 }
 
-function animateExit(cb) {
-  const el = $("board").querySelectorAll(".pc-car")[0];
-  const red = cars[0];
+function animateExit(boardId, carList, tokGetter, cb) {
+  const el = $(boardId).querySelectorAll(".pc-car")[0];
+  const red = carList[0];
   if (!el || !red) { cb && cb(); return; }
-  const tok = animToken;
-  // slide the red car step by step until fully out of the board
   const step = () => {
-    if (tok !== animToken) return;
+    if (tokGetter() !== tokGetter.__val) { /* stale */ }
+    if (!tokGetter.ok()) return;
     if (red.c >= PC.N) { cb && cb(); return; }
     red.c += 1;
     place(el, red);
@@ -99,10 +102,48 @@ function afterMove() {
   if (PC.solved(cars)) {
     finished = true;
     status();
-    animateExit(() => {
+    const tok = animToken;
+    animateExit("board", cars, { ok: () => tok === animToken, __val: tok }, () => {
       if (mode === "race" && ref) ref.child(me + "/done").set(firebase.database.ServerValue.TIMESTAMP);
       status();
     });
+    return;
+  }
+  status();
+}
+
+// ---- local 2-player (one device) ----
+function resetLocal() {
+  animToken++;
+  L = {
+    p1: { cars: start.map(c => Object.assign({}, c)), moves: 0, finished: false, token: ++animToken },
+    p2: { cars: start.map(c => Object.assign({}, c)), moves: 0, finished: false, token: ++animToken }
+  };
+  $("p1Moves").textContent = "0"; $("p2Moves").textContent = "0";
+  $("bestMoves2").textContent = best;
+  drawLocalBoards();
+  status();
+}
+function drawLocalBoards() {
+  drawBoard("board1", L.p1.cars, (e, i, d) => startDrag(e, i, d, { boardId: "board1", getCars: () => L.p1.cars, getFinished: () => L.p1.finished || !!localWinner(), onMove: () => afterLocalMove("p1") }));
+  drawBoard("board2", L.p2.cars, (e, i, d) => startDrag(e, i, d, { boardId: "board2", getCars: () => L.p2.cars, getFinished: () => L.p2.finished || !!localWinner(), onMove: () => afterLocalMove("p2") }));
+}
+function localWinner() {
+  if (!L) return "";
+  if (L.p1.finished && L.p2.finished) return L.p1.doneAt <= L.p2.doneAt ? "p1" : "p2";
+  if (L.p1.finished) return "p1";
+  if (L.p2.finished) return "p2";
+  return "";
+}
+function afterLocalMove(who) {
+  const p = L[who];
+  p.moves++;
+  $(who + "Moves").textContent = p.moves;
+  if (PC.solved(p.cars) && !p.finished) {
+    p.finished = true; p.doneAt = Date.now();
+    status();
+    const tok = p.token;
+    animateExit(who === "p1" ? "board1" : "board2", p.cars, { ok: () => tok === p.token, __val: tok }, () => { status(); });
     return;
   }
   status();
@@ -120,6 +161,13 @@ function status() {
     s.textContent = finished ? "🎉 Solved in " + moves + " moves" + (moves <= best ? " — perfect!" : " (best is " + best + ").") : "Drag the cars. Get the red car to the flag.";
     return;
   }
+  if (mode === "local") {
+    const w = localWinner();
+    if (!w) s.textContent = "Race! First to slide the red car out wins.";
+    else if (L.p1.finished && L.p2.finished) s.textContent = (w === "p1" ? "🎉 Player 1" : "🎉 Player 2") + " wins! (P1: " + L.p1.moves + " moves, P2: " + L.p2.moves + " moves)";
+    else s.textContent = (w === "p1" ? "🎉 Player 1" : "🎉 Player 2") + " finished! Other player can still finish.";
+    return;
+  }
   const foe = room && room[me === "A" ? "B" : "A"], foeMoves = (foe && foe.moves) || 0;
   $("foeLine").textContent = room && room.joined ? "Friend's moves: " + foeMoves : "";
   const w = winnerRole();
@@ -128,17 +176,31 @@ function status() {
   else s.textContent = "Go! First to free the red car wins.";
 }
 
-function enter(m) { mode = m; $("v-start").hidden = true; $("v-game").hidden = false; }
+function enter(m) {
+  mode = m; $("v-start").hidden = true; $("v-game").hidden = false;
+  $("soloWrap").hidden = (m === "local");
+  $("localWrap").hidden = (m !== "local");
+  $("codeLine").hidden = (m !== "race");
+  $("btnNext").hidden = false;
+}
 $("btnSolo").onclick = () => {
   level = $("level").value; enter("solo");
   $("status").textContent = "Making a puzzle…";
   setTimeout(() => loadPuzzle(Math.floor(Math.random() * 1e9), level), 30);
 };
+$("btnLocal").onclick = () => {
+  level = $("level").value; enter("local");
+  $("status").textContent = "Making a puzzle…";
+  setTimeout(() => loadPuzzle(Math.floor(Math.random() * 1e9), level), 30);
+};
 $("btnNext").onclick = () => {
-  if (mode === "solo") { $("status").textContent = "Making a puzzle…"; setTimeout(() => loadPuzzle(Math.floor(Math.random() * 1e9), level), 30); }
+  if (mode === "solo" || mode === "local") { $("status").textContent = "Making a puzzle…"; setTimeout(() => loadPuzzle(Math.floor(Math.random() * 1e9), level), 30); }
   else if (me === "A" && ref) ref.update({ seed: Math.floor(Math.random() * 1e9), round: ((room && room.round) || 0) + 1, A: null, B: null });
 };
-$("btnReset").onclick = () => { if (mode === "race" && ref) ref.child(me).update({ moves: 0, done: null }); resetPuzzle(); };
+$("btnReset").onclick = () => {
+  if (mode === "race" && ref) ref.child(me).update({ moves: 0, done: null });
+  if (mode === "local") resetLocal(); else resetPuzzle();
+};
 
 function listen() {
   ref = db.ref("puzzleCarRooms/" + code);
