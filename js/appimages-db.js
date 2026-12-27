@@ -21,5 +21,6 @@ const AppImages = (() => {
   const orderRef = () => init().ref("appOrderRooms/MAIN/order");
   async function loadOrder() { return (await orderRef().get()).val(); }
   async function saveOrder(ids) { await orderRef().set(ids); }
-  return { load, save, loadOrder, saveOrder };
+  function watchOrder(cb) { return orderRef().on("value", s => cb(s.val())); }
+  return { load, save, loadOrder, saveOrder, watchOrder };
 })();

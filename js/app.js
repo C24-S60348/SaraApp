@@ -143,8 +143,12 @@ render();
 
 // Card images come from Firebase (set in apps-settings.html). If it fails, the cards simply have no picture.
 try { AppImages.load().then(v => { images = v; render(); }).catch(err => console.error('Card images:', err)); } catch (e) { /* offline */ }
+// Live order sync: another device's + / - changes appear here without a refresh.
 try {
-  AppImages.loadOrder().then(o => {
-    if (Array.isArray(o) && o.length) { order = o; try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } render(); }
-  }).catch(err => console.error("Order:", err));
+  AppImages.watchOrder(o => {
+    if (!Array.isArray(o) || !o.length || JSON.stringify(o) === JSON.stringify(order)) return;
+    order = o;
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+    render();
+  });
 } catch (e) { /* offline */ }
