@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kad Kahwin Designer · SaraApp</title>
+    <link href="../../vendor/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Montez&family=Marck+Script&family=Cormorant+Upright:wght@600;700&family=Great+Vibes&family=Amiri:ital,wght@0,400;0,700&family=Scheherazade+New:wght@400;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kad.css">
+    <link rel="manifest" href="../../manifest.webmanifest">
+    <meta name="theme-color" content="#6b0000">
+</head>
+<body>
+
+<nav class="navbar navbar-dark" style="background:#110800;border-bottom:1px solid rgba(184,134,11,.3)">
+    <div class="container">
+        <a class="navbar-brand" href="../../index.html">SaraApp</a>
+        <span class="text-warning small">Kad Kahwin Designer</span>
+    </div>
+</nav>
+
+<div class="app-header">❖ Kad Kahwin Designer ❖</div>
+
+<div class="kad-toolbar">
+    <span class="section-label" style="color:#b8860b;font-size:.7rem">Save / Share:</span>
+    <button id="btnGuest" type="button">Guest (shared)</button>
+    <button id="btnLocal" type="button">Save local (JSON)</button>
+    <label for="localFile" style="cursor:pointer">Import local JSON</label>
+    <input id="localFile" type="file" accept="application/json,.json" hidden>
+    <button id="btnPublic" type="button">Save as Public</button>
+    <button id="btnSecret" type="button">Save as Secret</button>
+    <input id="saveCode" maxlength="4" placeholder="CODE (4)" aria-label="4-character code">
+    <input id="saveName" maxlength="40" placeholder="Name (for list)" aria-label="Card name">
+    <button id="btnImportCode" type="button">Import by code</button>
+    <button id="btnPublicList" type="button">Public list</button>
+    <div id="kad-msg"></div>
+</div>
+
+<div class="app-container">
+
+    <!-- ═══ LEFT: CARD PREVIEW ═══ -->
+    <div class="card-section">
+        <p class="section-label">Pratonton Kad</p>
+
+        <div id="card-preview">
+            <div class="card-bg-pattern"></div>
+            <div class="corner-ornament tl">❧</div>
+            <div class="corner-ornament tr">❧</div>
+            <div class="corner-ornament bl">❧</div>
+            <div class="corner-ornament br">❧</div>
+
+            <div class="card-content">
+                <div id="card-header-text" class="walimah-jawi">وَلِيمَةُ الْعُرْسِ</div>
+                <div class="card-divider">— ❖ ❖ ❖ —</div>
+
+                <p class="invite-line">Dengan segala hormatnya</p>
+                <p class="invite-line">kami menjemput kehadiran</p>
+
+                <div class="khas-box">
+                    <p class="khas-label">Khas Untuk</p>
+                    <p id="card-guest"></p>
+                </div>
+
+                <p class="invite-line" id="card-invite-line">ke majlis perkahwinan puteri kami</p>
+
+                <div class="card-divider" style="margin: 10px 0">— ❖ —</div>
+
+                <div class="couple-section">
+                    <p id="card-groom">Afwan Haziq</p>
+                    <span class="and-connector">— &amp; —</span>
+                    <p id="card-bride">Umi Safierah</p>
+                </div>
+
+                <div class="card-divider" style="margin: 10px 0">— ❖ ❖ ❖ —</div>
+
+                <div class="event-details">
+                    <span class="detail-title" id="card-majlis">Majlis Walimatul Urus</span><br>
+                    <span id="card-tarikh">Ahad, 1 Ogos 2027</span><br>
+                    <span id="card-masa">10.00 pagi – 4.00 petang</span>
+                    <span class="detail-divider">— ❖ —</span>
+                    <span class="detail-title">Tempat</span><br>
+                    <span id="card-venue-name" style="font-weight: 700; font-size: 0.8rem;">De Sabil Homestay &amp; Hall</span><br>
+                    <span id="card-venue-addr">Sijangkang, Selangor</span>
+                </div>
+
+                <div class="card-qr-section" id="card-qr-container">
+                    <div class="qr-frame">
+                        <div id="card-qrcode"></div>
+                    </div>
+                    <div class="qr-label">Imbas Lokasi (Google Maps)</div>
+                    <a id="qr-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="qr-link-btn">Buka Google Maps &#8599;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ RIGHT: CONTROLS ═══ -->
+    <div class="controls-section">
+
+        <!-- 1. Khas Untuk -->
+        <div class="panel">
+            <p class="panel-title">❖ Khas Untuk</p>
+            <div class="field-row">
+                <label class="field-label">Nama tetamu (klik nama dalam senarai untuk auto-isi)</label>
+                <input type="text" id="f-guest" placeholder="Contoh: Encik Ali & Isteri">
+            </div>
+        </div>
+
+        <!-- 2. Butiran Kad -->
+        <div class="panel">
+            <p class="panel-title">❖ Butiran Kad</p>
+
+            <div class="field-row">
+                <label class="field-label">Teks Kepala Kad</label>
+                <div class="toggle-group">
+                    <button class="toggle-btn active" id="btn-walimah-jawi" type="button">Walimatul Urus (Jawi)</button>
+                    <button class="toggle-btn" id="btn-walimah-rumi" type="button">Walimatul Urus (Rumi)</button>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <label class="field-label">Gaya Tulisan Nama Pengantin</label>
+                <div class="toggle-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <button class="toggle-btn active" id="btn-font-parisienne" type="button">Parisienne</button>
+                    <button class="toggle-btn" id="btn-font-marck" type="button">Marck Script</button>
+                    <button class="toggle-btn" id="btn-font-montez" type="button">Montez</button>
+                    <button class="toggle-btn" id="btn-font-greatvibes" type="button">Great Vibes</button>
+                </div>
+            </div>
+
+            <div class="field-row-2col">
+                <div>
+                    <label class="field-label">Pengantin Lelaki</label>
+                    <input type="text" id="f-groom" placeholder="Nama pengantin lelaki" value="Afwan Haziq">
+                </div>
+                <div>
+                    <label class="field-label">Pengantin Perempuan</label>
+                    <input type="text" id="f-bride" placeholder="Nama pengantin perempuan" value="Umi Safierah">
+                </div>
+            </div>
+
+            <div class="field-row">
+                <label class="field-label">Jenis Majlis</label>
+                <input type="text" id="f-majlis" placeholder="Majlis Walimatul Urus" value="Majlis Walimatul Urus">
+            </div>
+
+            <div class="field-row-2col">
+                <div>
+                    <label class="field-label">Tarikh</label>
+                    <input type="text" id="f-tarikh" placeholder="Ahad, 1 Ogos 2027" value="Ahad, 1 Ogos 2027">
+                </div>
+                <div>
+                    <label class="field-label">Masa</label>
+                    <input type="text" id="f-masa" placeholder="10.00 pagi – 4.00 petang" value="10.00 pagi – 4.00 petang">
+                </div>
+            </div>
+
+            <div class="field-row">
+                <label class="field-label">Nama Tempat</label>
+                <input type="text" id="f-venue-name" placeholder="De Sabil Homestay & Hall" value="De Sabil Homestay & Hall">
+            </div>
+
+            <div class="field-row">
+                <label class="field-label">Alamat / Lokasi Ringkas</label>
+                <input type="text" id="f-venue-addr" placeholder="Sijangkang, Selangor" value="Sijangkang, Selangor">
+            </div>
+
+            <div class="field-row">
+                <label class="field-label">Pautan Google Maps (QR Code)</label>
+                <input type="text" id="f-map-url" placeholder="https://maps.google.com/..." value="https://maps.google.com/?q=De+Sabil+Homestay+%26+Hall+Sijangkang">
+            </div>
+
+            <p class="saved-badge" id="saved-badge">✓ Disimpan</p>
+        </div>
+
+        <!-- 3. Senarai Jemputan -->
+        <div class="panel">
+            <p class="panel-title">❖ Senarai Jemputan</p>
+            <div class="todo-row">
+                <input type="text" id="todo-input" placeholder="Nama tetamu...">
+                <button class="btn-add" id="btnAddGuest" type="button" title="Tambah">+</button>
+            </div>
+            <ul class="invite-list" id="invite-list"></ul>
+            <p class="list-stats" id="list-stats">
+                <span>0</span> tetamu &nbsp;|&nbsp; <span>0</span> kad dihantar
+            </p>
+        </div>
+
+        <!-- 4. Muat Turun -->
+        <div class="panel">
+            <p class="panel-title">❖ Muat Turun</p>
+            <button class="btn btn-gold" id="btnPNG" type="button">⬇ Muat Turun PNG</button>
+            <button class="btn btn-red" id="btnPDF" type="button">⬇ Muat Turun PDF</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- Password prompt / Public list modal -->
+<div class="kad-modal" id="kadModal">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline-warning btn-sm" id="modalCancel" type="button">Tutup</button>
+      <button class="btn btn-warning btn-sm" id="modalOK" type="button" hidden>OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../vendor/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="kad.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
+</body>
+</html>

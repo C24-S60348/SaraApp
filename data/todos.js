@@ -164,6 +164,22 @@ window.APPS = [
     ]
   },
   {
+    id: "kadkahwin",
+    title: "Kad Kahwin Designer",
+    desc: "Design a wedding invitation (Jawi/Rumi, fonts, guest list, Google Maps QR), download PNG/PDF or JSON, and save/share via Firebase (Guest, Public list, Secret codes).",
+    link: "apps/kadkahwin/index.html",
+    linkLabel: "Open",
+    items: [
+      { t: "Live card preview with Jawi/Rumi header and 4 couple-name fonts", done: true },
+      { t: "Khas Untuk guest name, senarai jemputan (add, tick sent, click to auto-fill)", done: true },
+      { t: "Google Maps QR code and link", done: true },
+      { t: "Download PNG and PDF, local JSON save/import", done: true },
+      { t: "Firebase shared Guest card (anyone can change)", done: true },
+      { t: "Save as Public (shown in Public list) and Secret code (optional password)", done: true },
+      { t: "Test public/secret codes and guest editing on two phones", done: false }
+    ]
+  },
+  {
     id: "puzzlecar",
     title: "Puzzle Car",
     desc: "Slide the cars out of the way and free the red car. Play alone or race a friend on the same puzzle.",

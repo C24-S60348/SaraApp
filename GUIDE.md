@@ -18,9 +18,11 @@ GitHub Pages hosts these files for free. Flask (Python) needs a running server, 
 ## Change something
 Just tell Claude, e.g. "make the title red" or "add a Gallery page". Claude edits the files and pushes. Refresh the link after ~1 minute (hard refresh: Ctrl+Shift+R).
 
-## Reference folders / big assets (keep the repo light)
-- A `reference/` folder (or reference assets) over **10 MB** must not be kept in the repo. If it is over 10 MB, ask to remove it, and remove it after the implementation is successful.
-- Keep only the assets the app actually uses. Delete temporary reference files once the feature is implemented.
+## Reference folder / big assets (keep the repo light)
+- **NEVER delete a reference file until you have read it first**, and never delete the `reference/` folder itself. Only delete temporary files inside it after implementation is successful.
+- Keep the `reference/` folder itself (do not delete the folder).
+- A reference file/asset over **10 MB** must not be kept in the repo. If it is over 10 MB, ask to remove it, and remove it after the implementation is successful.
+- Keep only the assets the app actually uses. Delete temporary reference files once the feature is implemented, but keep the `reference/` folder.
 - When using a reference, make a quick checklist of what to look at/copy (UI idea, game rules, Firebase/room flow, assets needed) and confirm what is actually needed before keeping any files.
 
 ## Test on your computer (optional)
@@ -62,7 +64,22 @@ Press "Play online" in the game. The player who creates the room is the host: th
 ## Belajar Menanam (learning path)
 `games/tanam/belajar.html`, opened by the "Main" button on Tanam Tanam. Lessons and which questions belong to each tahap are in `games/tanam/belajar-data.js`. Stars are saved in the browser; the gear (Tetapan) has "Padam kemajuan belajar" to reset them.
 
-## Firebase rules (one set for every app)
-Publish `firebase.rules.json` once. New features need no rule changes if they follow the names:
-- A top-level path ending in `Rooms` (e.g. `chessRooms/ABCD`) is an open game room with a 4-letter code.
-- A top-level path starting with `admin` (e.g. `adminMainpage`) is locked: saving needs `key` = SHA-256 of the admin password, and only the `public` child can be read by everyone.
+## Kad Kahwin Designer
+`apps/kadkahwin/index.html`, `kad.css`, `kad.js` (opened from the "Kad Kahwin Designer" card or "Kad Kahwin" nav link on the home page).
+- Card preview: Jawi/Rumi header, 4 couple-name fonts, "Khas Untuk" guest name, event details, Google Maps QR code; download PNG/PDF.
+- **Guest (shared)** = `kadkahwinRooms/MAIN` in Firebase: anyone can change it, and everyone loads it first.
+- **Save as Public** = `kadkahwinRooms/<4-letter code>` with `visibility: "public"`; it appears in the "Public list" for import.
+- **Save as Secret** = same path with `visibility: "secret"`; an optional password encrypts the data client-side (PBKDF2 + AES-GCM), so no password prompt appears when importing a secret card that has no password.
+- **Save local (JSON)** / **Import local JSON** uses a nice filename (`kad kahwin <groom> dan <bride> - <guest>.json`). Local autosave is kept in the browser too.
+
+## Git commits / pushing
+- `C24-S60348` is the **pusher / author**; OpenCode is the **co-pusher (co-contributor)**.
+- Commit author: `C24-S60348 <71675063+C24-S60348@users.noreply.github.com>`; committer: `OpenCode (co-contributor) <opencode@users.noreply.local>`, with `Co-authored-by: OpenCode (co-contributor)` in the commit message.
+
+## Firebase (use for every project)
+- Every project/app in SaraApp should have Firebase integration where it makes sense (reliable shared data). Use the existing SaraApp Firebase project/config.
+- Every new project implemented here should store its shared data in our Firebase database (follow the naming rules below).
+- Publish `firebase.rules.json` once. New features need no rule changes if they follow the names:
+  - A top-level path ending in `Rooms` (e.g. `chessRooms/ABCD`) is an open game room with a 4-letter code.
+  - A top-level path starting with `admin` (e.g. `adminMainpage`) is locked: saving needs `key` = SHA-256 of the admin password, and only the `public` child can be read by everyone.
+  - For shared/public content, use a clear top-level path (e.g. `kadkahwinPublic/...`) and keep secrets (like passwords/codes) handled carefully (prefer storing only a hash when protecting edits/access).
