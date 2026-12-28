@@ -192,5 +192,20 @@ window.APPS = [
       { t: "Add the real car pictures (put them in games/puzzlecar/assets.js)", done: false },
       { t: "Your own hand-made levels", done: false }
     ]
+  },
+  {
+    id: "enpa",
+    title: "ENPA",
+    desc: "Learn Non-Profit Organization accounts with the Chess Club example: play the editable HTML edition (Start), the original Construct 3 file, or compare them side by side.",
+    link: "apps/enpa/index.html",
+    linkLabel: "Open",
+    items: [
+      { t: "Editable HTML edition recreating the original Construct 3 lesson screen-for-screen (same layouts, typewriter text, sounds, pop-ups)", done: true },
+      { t: "Start / Start with Original File / Compare / Export to HTML launcher", done: true },
+      { t: "Mix & Match drag-and-drop games: Subscription, Trading, Income & Expenditure, Statement of Financial Position, with CHECK ANSWERS scoring", done: true },
+      { t: "All wording, menu links and answer keys editable in apps/enpa/html/content.js", done: true },
+      { t: "Built-in Quiz and Exercise menu buttons point to the real quiz/exercise pages (currently external placeholder links)", done: false },
+      { t: "Test the full lesson flow on a real phone and tablet", done: false }
+    ]
   }
 ];
