@@ -125,8 +125,8 @@ function resetLocal() {
   status();
 }
 function drawLocalBoards() {
-  drawBoard("board1", L.p1.cars, (e, i, d) => startDrag(e, i, d, { boardId: "board1", getCars: () => L.p1.cars, getFinished: () => L.p1.finished || !!localWinner(), onMove: () => afterLocalMove("p1") }));
-  drawBoard("board2", L.p2.cars, (e, i, d) => startDrag(e, i, d, { boardId: "board2", getCars: () => L.p2.cars, getFinished: () => L.p2.finished || !!localWinner(), onMove: () => afterLocalMove("p2") }));
+  drawBoard("board1", L.p1.cars, (e, i, d) => startDrag(e, i, d, { boardId: "board1", getCars: () => L.p1.cars, getFinished: () => L.p1.finished, onMove: () => afterLocalMove("p1") }));
+  drawBoard("board2", L.p2.cars, (e, i, d) => startDrag(e, i, d, { boardId: "board2", getCars: () => L.p2.cars, getFinished: () => L.p2.finished, onMove: () => afterLocalMove("p2") }));
 }
 function localWinner() {
   if (!L) return "";
