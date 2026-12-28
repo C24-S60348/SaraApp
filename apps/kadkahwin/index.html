@@ -30,14 +30,6 @@
     </div>
 
     <div class="kad-menu-group">
-        <p class="kad-group-title">Sharing details</p>
-        <label class="kad-field-label" for="saveCode">Code (4 letters / numbers)</label>
-        <input id="saveCode" class="kad-menu-input" maxlength="4" placeholder="e.g. ABCD" aria-label="4-character code">
-        <label class="kad-field-label" for="saveName">Name (for Public list)</label>
-        <input id="saveName" class="kad-menu-input" maxlength="40" placeholder="e.g. Afwan & Umi" aria-label="Card name">
-    </div>
-
-    <div class="kad-menu-group">
         <p class="kad-group-title">Save</p>
         <button class="kad-menu-item" id="btnGuest" type="button" data-close-menu>❖ Guest (shared) — anyone can change</button>
         <button class="kad-menu-item" id="btnLocal" type="button" data-close-menu>⬇ Save local (JSON)</button>
@@ -53,7 +45,7 @@
         <input id="localFile" type="file" accept="application/json,.json" hidden>
     </div>
 
-    <p class="kad-menu-hint">Public = listed for everyone. Secret = code (+ optional password). Guest = one shared card everyone can edit.</p>
+    <p class="kad-menu-hint">Public = listed for everyone (name or code shown). Secret = one-time code (+ optional password). Guest = one shared card everyone can edit.</p>
 </div>
 
 <div class="app-header">❖ Kad Kahwin Designer ❖</div>
@@ -64,6 +56,11 @@
     <!-- ═══ LEFT: CARD PREVIEW ═══ -->
     <div class="card-section">
         <p class="section-label">Pratonton Kad</p>
+
+        <div class="kad-name-row">
+            <label class="kad-name-label" for="cardName">Nama Kad <span>(untuk senarai Awam)</span></label>
+            <input type="text" id="cardName" class="kad-name-input" maxlength="40" placeholder="Contoh: Afwan & Umi" aria-label="Card name">
+        </div>
 
         <div id="card-preview">
             <div class="card-bg-pattern"></div>

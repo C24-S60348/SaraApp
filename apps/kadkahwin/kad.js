@@ -115,11 +115,12 @@ function getDownloadFilename(ext) {
 function getData() {
   const fields = {};
   fieldMap.forEach(({ field }) => { fields[field] = $(field).value; });
-  return { fields, guests, headerType: currentHeaderType, coupleFont: currentCoupleFont };
+  return { fields, guests, headerType: currentHeaderType, coupleFont: currentCoupleFont, name: ($("cardName").value || "").trim() };
 }
 function applyData(d) {
   applyingRemote = true;
   if (d && typeof d === 'object') {
+    $("cardName").value = d.name || "";
     const fields = d.fields || {};
     fieldMap.forEach(({ field, card, fallback }) => {
       let val = fields[field];
@@ -175,10 +176,15 @@ function startGuestSync() {
 function openModal(title, bodyEl, onOK, okLabel) {
   $("modalTitle").textContent = title;
   const body = $("modalBody"); body.replaceChildren(bodyEl);
+  $("modalCancel").hidden = false; $("modalCancel").textContent = "Tutup";
   $("modalOK").hidden = false; $("modalOK").textContent = okLabel || "OK";
   $("modalCancel").onclick = closeModal;
   $("modalOK").onclick = () => { if (!onOK || onOK() !== false) closeModal(); };
   $("kadModal").classList.add('show');
+}
+function showInfoModal(title, bodyEl, okLabel) {
+  openModal(title, bodyEl, () => {}, okLabel || "OK");
+  $("modalCancel").hidden = true;
 }
 function closeModal() { $("kadModal").classList.remove('show'); }
 $("kadModal").addEventListener('click', e => { if (e.target === $("kadModal")) closeModal(); });
@@ -213,12 +219,6 @@ async function decryptData(entry, password) {
 function randomCode() {
   return Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 }
-function cleanCode() {
-  return ($("saveCode").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
-}
-function cardName() {
-  return ($("saveName").value || "").trim() || `${$("f-groom").value.trim()} & ${$("f-bride").value.trim()}`.slice(0, 40);
-}
 
 // ---- toolbar buttons ----
 $("btnGuest").onclick = () => {
@@ -244,29 +244,51 @@ $("localFile").onchange = e => {
     .catch(() => msg("Could not read that JSON file.", true));
   e.target.value = "";
 };
-$("btnPublic").onclick = async () => {
+async function savePublic() {
   try {
     dbInit();
-    const code = cleanCode() || randomCode(); $("saveCode").value = code;
-    await db.ref("kadkahwinRooms/" + code).set({ visibility: 'public', name: cardName(), data: getData(), updated: Date.now() });
-    msg(`Saved as Public with code ${code}. It appears in the Public list.`);
+    const code = randomCode();
+    await db.ref("kadkahwinRooms/" + code).set({ visibility: 'public', name: ($("cardName").value || "").trim(), data: getData(), updated: Date.now() });
+    msg(`Saved as Public! Code: ${code}. It appears in the Public list.`);
   } catch (e) { msg(e.message, true); }
+}
+$("btnPublic").onclick = () => {
+  if (!($("cardName").value || "").trim()) {
+    const wrap = document.createElement("div");
+    const hint = document.createElement("p");
+    hint.className = "small text-warning";
+    hint.textContent = "Recommend: add a name so people can recognise your card in the Public list. Leave it blank and the code will be shown instead.";
+    const label = document.createElement("label"); label.className = "field-label"; label.textContent = "Name (optional)";
+    const input = document.createElement("input");
+    input.type = "text"; input.className = "form-control"; input.maxLength = 40; input.placeholder = "e.g. Afwan & Umi";
+    wrap.append(hint, label, input);
+    openModal("Name your Public card", wrap, () => { $("cardName").value = input.value.trim(); savePublic(); }, "Save Public");
+    setTimeout(() => input.focus(), 50);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') $("modalOK").click(); });
+  } else savePublic();
 };
 $("btnSecret").onclick = () => {
   askPassword("Save as Secret code", async password => {
     try {
       dbInit();
-      const code = cleanCode() || randomCode(); $("saveCode").value = code;
-      const payload = { visibility: 'secret', name: cardName(), updated: Date.now() };
-      if (password) Object.assign(payload, await encryptData(getData(), password));
-      else Object.assign(payload, { locked: false, data: getData() });
+      const code = randomCode();
+      const cardData = getData(); cardData.name = ""; // secret cards are identified only by their one-time code
+      const payload = { visibility: 'secret', updated: Date.now() };
+      if (password) Object.assign(payload, await encryptData(cardData, password));
+      else Object.assign(payload, { locked: false, data: cardData });
       await db.ref("kadkahwinRooms/" + code).set(payload);
-      msg(`Saved as Secret with code ${code}${password ? " (password protected)" : ""}.`);
+      const box = document.createElement("div");
+      const p1 = document.createElement("p"); p1.textContent = "Successfully saved! Your code is:";
+      const big = document.createElement("div"); big.className = "kad-secret-code"; big.textContent = code;
+      const p2 = document.createElement("p"); p2.className = "small text-warning";
+      p2.textContent = "Please save this code to your notes — you will not see it again.";
+      box.append(p1, big, p2);
+      showInfoModal("Secret card saved", box, "OK");
+      msg("Saved as Secret code.");
     } catch (e) { msg(e.message, true); }
   });
 };
-$("btnImportCode").onclick = async () => {
-  const code = cleanCode();
+async function importCode(code) {
   if (!/^[A-Z0-9]{4}$/.test(code)) return msg("Type a 4-letter/number code first.", true);
   try {
     dbInit();
@@ -283,6 +305,16 @@ $("btnImportCode").onclick = async () => {
       msg("Imported card " + code + ".");
     }
   } catch (e) { msg(e.message, true); }
+}
+$("btnImportCode").onclick = () => {
+  const wrap = document.createElement("div");
+  const label = document.createElement("label"); label.className = "field-label"; label.textContent = "Code (4 letters / numbers)";
+  const input = document.createElement("input");
+  input.type = "text"; input.className = "form-control"; input.maxLength = 4; input.placeholder = "e.g. ABCD";
+  wrap.append(label, input);
+  openModal("Import by code", wrap, () => importCode(input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4)), "Import");
+  setTimeout(() => input.focus(), 50);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') $("modalOK").click(); });
 };
 $("btnPublicList").onclick = async () => {
   try {
@@ -299,21 +331,24 @@ $("btnPublicList").onclick = async () => {
     list.forEach(item => {
       const row = document.createElement("div"); row.className = "kad-list-item";
       const left = document.createElement("div");
-      const strong = document.createElement("strong"); strong.className = "kad-code"; strong.textContent = item.code;
+      const hasName = !!(item.name && String(item.name).trim());
+      const strong = document.createElement("strong"); strong.className = "kad-code";
+      strong.textContent = hasName ? String(item.name).trim() : item.code;
       const small = document.createElement("small");
-      small.textContent = (item.name || "Kad Kahwin") + " · " + ((item.data && item.data.fields && item.data.fields['f-groom']) || '');
+      const groom = (item.data && item.data.fields && item.data.fields['f-groom']) || '';
+      small.textContent = (hasName ? item.code : "Tiada nama") + (groom ? " · " + groom : "");
       left.append(strong, small);
       const hint = document.createElement("span"); hint.className = "small text-warning"; hint.textContent = "Load →";
       row.append(left, hint);
-      row.onclick = () => { applyData(item.data || item); $("saveCode").value = item.code; closeModal(); msg("Loaded public card " + item.code + "."); };
+      row.onclick = () => { applyData(item.data || item); closeModal(); msg("Loaded public card " + item.code + "."); };
       box.append(row);
     });
-    openModal("Public Kad Kahwin list", box, () => {}, "Tutup");
-    $("modalOK").hidden = true;
+    showInfoModal("Public Kad Kahwin list", box, "Tutup");
   } catch (e) { msg(e.message, true); }
 };
 
 // ---- preview bindings ----
+$("cardName").addEventListener('input', changed);
 fieldMap.forEach(({ field, card, fallback }) => {
   const input = $(field);
   input.addEventListener('input', () => {
