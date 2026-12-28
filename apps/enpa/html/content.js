@@ -52,9 +52,10 @@ window.ENPA_CONTENT = {
   intro: {
     heading: "Introduction",
     subtitle: "A Non-Profit Organization Account",
-    // The original text box starts the first sentence with 98 blank spaces
-    // so that it continues after the red subtitle on the first line.
-    bodyIndent: 98,
+    // On the Introduction screen the red subtitle and the black body text
+    // form ONE flowing paragraph (app.js renders them as two inline spans),
+    // so the typed black text continues directly after the red heading on
+    // the same line: "A Non-Profit Organization Account refers to ...".
     paragraphs: [
       "refers to the accounting system used by organizations that operate to provide services and benefits to the public or their members rather than to earn profit. These organizations include charities, clubs, religious institutions, educational societies, and non-governmental organizations (NGOs).",
       "The main purpose of this accounting system is to record financial transactions accurately, ensure transparency and accountability, and show how funds such as donations, grants, sponsorships, and membership fees are utilized. Unlike business organizations, non-profit organizations do not distribute profits to owners or shareholders. Instead, any surplus earned is reinvested into the organization to support its activities and objectives.",

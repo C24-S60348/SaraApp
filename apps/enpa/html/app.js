@@ -241,6 +241,24 @@
     img.draggable = false;
     btn.appendChild(img);
     setRect(btn, opt.button.x, opt.button.y, opt.button.w, opt.button.h);
+    // Original event sheet: hovered/touched menu buttons (frames 1-4) play
+    // the hover sound and scale to 1.1; moving away scales back to 1.
+    btn.addEventListener("pointerenter", function () {
+      btn.classList.add("hover-big");
+      playSfx("hover");
+    });
+    btn.addEventListener("pointerdown", function () {
+      btn.classList.add("hover-big");
+    });
+    btn.addEventListener("pointerleave", function () {
+      btn.classList.remove("hover-big");
+    });
+    btn.addEventListener("pointerup", function () {
+      btn.classList.remove("hover-big");
+    });
+    btn.addEventListener("pointercancel", function () {
+      btn.classList.remove("hover-big");
+    });
     btn.addEventListener("click", function (e) {
       e.preventDefault();
       onClick();
@@ -597,19 +615,31 @@
     addImage(screen, "assets/bg-main.png", 955.9, 536.2, 1903.7, 1082.5);
 
     addText(screen, C.intro.heading, 930, 103, 1146, 191, { size: 70 });
-    addText(screen, C.intro.subtitle, 560, 206, 1084, 211, {
-      size: 40,
-      bold: true,
-      color: "#ff0000"
-    });
 
-    var body = addText(screen, "", 879, 582, 1520, 1048, {
-      size: 25,
-      align: "left",
-      lineHeight: 1.5
-    });
-    var indent = " ".repeat(Math.max(0, C.intro.bodyIndent || 0));
-    var fullBody = indent + C.intro.paragraphs.join("\n\n");
+    // One flowing paragraph: red subtitle (static, as in Layout 3) followed
+    // inline by the black body text, which types out right after it on the
+    // same line and then wraps naturally. Positions come from the original
+    // boxes: subtitle centred at (560, 206), body box 1520 wide at x 879-760.
+    var flow = document.createElement("div");
+    flow.className = "text left intro-flow";
+    flow.style.left = "119px";
+    flow.style.top = "150px";
+    flow.style.width = "1520px";
+    flow.style.height = "auto";
+    flow.style.fontSize = "25px";
+    flow.style.lineHeight = "1.5";
+    flow.style.color = "#000000";
+    screen.appendChild(flow);
+
+    var lead = document.createElement("span");
+    lead.className = "intro-lead";
+    lead.textContent = C.intro.subtitle;
+    flow.appendChild(lead);
+    flow.appendChild(document.createTextNode(" "));
+
+    var body = document.createElement("span");
+    flow.appendChild(body);
+    var fullBody = C.intro.paragraphs.join("\n\n");
 
     addImage(screen, "assets/puzzle.png", 1737, 940, 260, 182);
     var arrow = addArrow(screen, { x: 1734, y: 938, w: 233, h: 116 }, goNext, false);
