@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENPA · SaraApp</title>
+  <link href="../../vendor/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a6d">
+  <link rel="icon" href="../../icons/icon-192.png" type="image/png">
+  <style>
+    .enpa-hero { background: #102b28; color: #f7f5f0; border-radius: .8rem; padding: 2rem; }
+    .enpa-hero h1 { font-weight: 800; letter-spacing: .04em; }
+    .enpa-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: .6rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+    .enpa-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .enpa-feature { background: #fff; border: 1px solid var(--bs-border-color); border-radius: .6rem; padding: .9rem 1rem; height: 100%; }
+    .enpa-feature strong { color: var(--bs-primary); }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="../../index.html">SaraApp</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link" href="../../main.html">Main Page</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="page-title h2 mb-0">ENPA</h1>
+        <p class="text-secondary mb-0 small">Akaun Pertubuhan Bukan Kerajaan (NPO) · Construct 3</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" id="btnStart" type="button">▶ Start</button>
+        <a class="btn btn-outline-primary" href="enpa-export.zip" download="Enpa-Construct3-HTML5.zip" title="Download the original Construct 3 HTML5 export as a ZIP (ready for itch.io)">⬇ Export to HTML</a>
+        <button class="btn btn-outline-secondary" id="btnFullscreen" type="button" hidden>⛶ Fullscreen</button>
+        <button class="btn btn-outline-secondary" id="btnIntro" type="button" hidden>↩ Intro</button>
+      </div>
+    </div>
+
+    <section id="introPanel">
+      <div class="enpa-hero mb-3">
+        <h1 class="h3 mb-2">ENPA — Educational NPO Accounting App</h1>
+        <p class="mb-0">Interactive learning app about Non-Profit Organization accounts, built with Construct 3 (Chess Club worked example: Receipts &amp; Payments, Subscriptions, Trading, Income &amp; Expenditure, Statement of Financial Position).</p>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>Introduction</strong><div class="small text-secondary">Overview of NPO accounting</div></div></div>
+        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>Game</strong><div class="small text-secondary">Mix &amp; Match interactive activity</div></div></div>
+        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>Quiz</strong><div class="small text-secondary">Questions &amp; answers</div></div></div>
+        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>Exercise</strong><div class="small text-secondary">Chess Club practice case</div></div></div>
+      </div>
+      <p class="small text-secondary">Press <strong>Start</strong> to play the app here. <strong>Export to HTML</strong> downloads the genuine Construct 3 HTML5 ZIP — upload it to itch.io and it will show the Construct 3 splash screen and be detected as made with Construct.</p>
+    </section>
+
+    <section id="stagePanel" hidden>
+      <div class="enpa-stage" id="enpaStage">
+        <iframe id="enpaFrame" title="ENPA app" allow="fullscreen; autoplay" allowfullscreen></iframe>
+      </div>
+      <p class="small text-secondary mt-2 mb-0">Landscape works best. Use <strong>Fullscreen</strong> for the full 1920×1080 Construct 3 view.</p>
+    </section>
+  </main>
+
+  <footer>Built with HTML, CSS and JavaScript · ENPA made with Construct 3</footer>
+  <script>
+    const intro = document.getElementById("introPanel");
+    const stage = document.getElementById("stagePanel");
+    const frame = document.getElementById("enpaFrame");
+    const btnStart = document.getElementById("btnStart");
+    const btnIntro = document.getElementById("btnIntro");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    btnStart.addEventListener("click", () => {
+      if (!frame.src) frame.src = "export/index.html";
+      intro.hidden = true; stage.hidden = false;
+      btnStart.hidden = true; btnIntro.hidden = false; btnFullscreen.hidden = false;
+    });
+    btnIntro.addEventListener("click", () => {
+      intro.hidden = false; stage.hidden = true;
+      btnStart.hidden = false; btnIntro.hidden = true; btnFullscreen.hidden = true;
+    });
+    btnFullscreen.addEventListener("click", () => {
+      const el = document.getElementById("enpaStage");
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen();
+    });
+  </script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
+</body>
+</html>
