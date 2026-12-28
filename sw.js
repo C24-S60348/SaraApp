@@ -1,7 +1,90 @@
-// Minimal service worker: makes the app installable; pages are always fetched from the network first.
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+// App-shell service worker: the installed PWA opens immediately and works offline
+// after the first visit. Pages still update from the network when online.
+const CACHE = "saraapp-shell-v1";
+const CORE = [
+  "./",
+  "./index.html",
+  "./main.html",
+  "./apps-settings.html",
+  "./main-settings.html",
+  "./planner.html",
+  "./about.html",
+  "./online.html",
+  "./manifest.webmanifest",
+  "./css/style.css",
+  "./vendor/bootstrap.min.css",
+  "./vendor/bootstrap.bundle.min.js",
+  "./js/app.js",
+  "./js/appimages-db.js",
+  "./js/mainpage-db.js",
+  "./js/main-settings.js",
+  "./js/apps-settings.js",
+  "./js/planner.js",
+  "./data/todos.js",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./og-image.png"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) {
+    // Keep the Firebase scripts available offline too (they are opaque no-cors responses).
+    if (url.href.startsWith("https://www.gstatic.com/firebasejs/") && req.destination === "script") {
+      e.respondWith(
+        caches.match(req).then(cached => {
+          const fresh = fetch(req)
+            .then(res => { caches.open(CACHE).then(c => c.put(req, res.clone())); return res; })
+            .catch(() => cached || Response.error());
+          return cached || fresh;
+        })
+      );
+    }
+    return;
+  }
+
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match(req)) || (await caches.match("./index.html")) || Response.error())
+    );
+    return;
+  }
+
+  // Static files: serve from cache right away, refresh in the background.
+  e.respondWith(
+    caches.match(req).then(cached => {
+      const fresh = fetch(req)
+        .then(res => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => cached || Response.error());
+      return cached || fresh;
+    })
+  );
 });
