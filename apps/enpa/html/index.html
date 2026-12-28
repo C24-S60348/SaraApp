@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENPA (HTML Edition) · SaraApp</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../../icons/icon-192.png" type="image/png">
+</head>
+<body>
+  <div class="enpa-app">
+    <div class="enpa-topbar">
+      <div>
+        <div class="enpa-brand"><span>eNPA</span> · NON-PROFIT ORGANIZATION ACCOUNT</div>
+        <div class="enpa-crumb" id="crumb"></div>
+      </div>
+      <div class="enpa-tools">
+        <button class="enpa-btn ghost sm" id="btn-sound" type="button">🔊 Sound on</button>
+        <button class="enpa-btn ghost sm" id="btn-menu" type="button">↩ Menu</button>
+        <button class="enpa-btn ghost sm" id="btn-back" type="button" hidden>← Back</button>
+      </div>
+    </div>
+
+    <!-- 1. Title -->
+    <section class="enpa-screen active" id="screen-title">
+      <div class="enpa-hero">
+        <div class="kicker" id="title-kicker"></div>
+        <h1 id="title-short"></h1>
+        <h2 id="title-full"></h2>
+        <button class="enpa-btn" id="btn-start" type="button">▶ Start</button>
+        <p class="authors" id="title-authors"></p>
+      </div>
+    </section>
+
+    <!-- 2. Introduction -->
+    <section class="enpa-screen" id="screen-intro">
+      <div class="enpa-card">
+        <span class="enpa-badge">Introduction</span>
+        <h2 class="enpa-title" id="intro-kicker"></h2>
+        <p class="enpa-subtitle" id="intro-heading"></p>
+        <div class="enpa-type" id="intro-body"></div>
+        <div class="enpa-actions">
+          <button class="enpa-btn ghost sm" id="btn-skip-type" type="button">Skip typing</button>
+          <button class="enpa-btn" id="btn-intro-next" type="button" hidden>Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Menu -->
+    <section class="enpa-screen" id="screen-menu">
+      <div class="enpa-card">
+        <span class="enpa-badge">Main Menu</span>
+        <h2 class="enpa-title" id="menu-heading"></h2>
+        <p class="enpa-muted" id="menu-subtitle"></p>
+        <div class="enpa-grid" id="menu-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. eBook -->
+    <section class="enpa-screen" id="screen-ebook">
+      <div class="enpa-card">
+        <span class="enpa-badge">A · eBook</span>
+        <h2 class="enpa-title" id="ebook-heading"></h2>
+        <p class="enpa-subtitle" id="ebook-sub"></p>
+        <div id="ebook-topics"></div>
+        <h3 class="enpa-title" id="ebook-case" style="font-size:1.2rem;margin-top:1.5rem"></h3>
+        <div id="ebook-worked"></div>
+        <div class="screen-footer">
+          <button class="enpa-btn ghost" type="button" data-go="menu">← Back to Menu</button>
+          <button class="enpa-btn" type="button" data-go="game">Play Mix &amp; Match →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Question -->
+    <section class="enpa-screen" id="screen-question">
+      <div class="enpa-card">
+        <span class="enpa-badge">Question</span>
+        <h2 class="enpa-title" id="question-heading"></h2>
+        <p id="question-intro"></p>
+        <div id="question-rp"></div>
+        <div class="enpa-answer" id="question-add">
+          <h4></h4>
+          <table class="enpa-table"></table>
+        </div>
+        <p class="enpa-note" id="question-note"></p>
+        <h3 style="color:var(--enpa-navy)">You are required to prepare:</h3>
+        <ol class="enpa-list" id="question-required"></ol>
+        <div class="screen-footer">
+          <button class="enpa-btn ghost" type="button" data-go="menu">← Back to Menu</button>
+          <button class="enpa-btn" type="button" data-go="exercise">Show Worked Answers →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Game: Mix & Match -->
+    <section class="enpa-screen" id="screen-game">
+      <div class="enpa-card">
+        <span class="enpa-badge">B · Game</span>
+        <h2 class="enpa-title" id="game-heading"></h2>
+        <p class="enpa-subtitle" id="game-sub"></p>
+        <div class="enpa-game-head">
+          <span class="enpa-muted" id="game-instruction"></span>
+          <span class="enpa-score" id="game-score">0 / 6</span>
+        </div>
+        <div class="enpa-match-area">
+          <div class="enpa-col"><h4>Accounting term</h4><div class="enpa-pool" id="game-terms"></div></div>
+          <div class="enpa-col"><h4>Value (RM)</h4><div class="enpa-pool" id="game-values"></div></div>
+        </div>
+        <div class="enpa-feedback" id="game-feedback"></div>
+        <div class="enpa-actions">
+          <button class="enpa-btn" id="game-check" type="button" disabled>✓ Check Answer</button>
+          <button class="enpa-btn ghost" id="game-reset" type="button">↻ Try Again</button>
+          <button class="enpa-btn ghost" type="button" data-go="menu">← Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Quiz -->
+    <section class="enpa-screen" id="screen-quiz">
+      <div class="enpa-card">
+        <span class="enpa-badge">C · Quiz</span>
+        <h2 class="enpa-title" id="quiz-heading"></h2>
+        <p class="enpa-subtitle" id="quiz-sub"></p>
+        <div id="quiz-body"></div>
+        <div class="screen-footer">
+          <button class="enpa-btn ghost" type="button" data-go="menu">← Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Exercise -->
+    <section class="enpa-screen" id="screen-exercise">
+      <div class="enpa-card">
+        <span class="enpa-badge">D · Exercise</span>
+        <h2 class="enpa-title" id="exercise-heading"></h2>
+        <p class="enpa-subtitle" id="exercise-sub"></p>
+        <p class="enpa-muted">Figures below are reproduced from the original project's Q&amp;A document so you can compare and edit them.</p>
+        <div class="enpa-actions"><button class="enpa-btn" type="button" data-go="question">📄 View Full Question</button></div>
+        <div id="exercise-answers"></div>
+        <div class="screen-footer">
+          <button class="enpa-btn ghost" type="button" data-go="menu">← Back to Menu</button>
+          <button class="enpa-btn" type="button" data-go="end">Finish →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Thank You -->
+    <section class="enpa-screen" id="screen-end">
+      <div class="enpa-hero">
+        <div class="kicker">ENPA</div>
+        <h1 id="end-heading"></h1>
+        <h2 id="end-sub"></h2>
+        <div class="enpa-actions" style="justify-content:center">
+          <button class="enpa-btn" type="button" data-go="menu">↩ Back to Menu</button>
+          <button class="enpa-btn ghost" type="button" data-go="title">Restart</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
