@@ -50,12 +50,33 @@ function move(app, dir) {
   render();
 }
 
+// Apps-per-row choice (dropdown on the home page), saved in this browser.
+const PER_ROW_KEY = "saraapp-per-row";
+let perRow = parseInt(localStorage.getItem(PER_ROW_KEY) || "2", 10);
+if (![1, 2, 3].includes(perRow)) perRow = 2;
+
+function colClass() {
+  if (perRow === 1) return "col-12";
+  if (perRow === 3) return "col-12 col-md-6 col-lg-4";
+  return "col-12 col-sm-6"; // 2 per row
+}
+
+const perRowSel = document.getElementById("per-row");
+if (perRowSel) {
+  perRowSel.value = String(perRow);
+  perRowSel.addEventListener("change", () => {
+    perRow = parseInt(perRowSel.value, 10) || 2;
+    try { localStorage.setItem(PER_ROW_KEY, String(perRow)); } catch (e) { /* ignore */ }
+    render();
+  });
+}
+
 function render() {
   listEl.replaceChildren();
   const apps = sortedApps();
   apps.forEach((app, idx) => {
     const { done, total } = counts(app);
-    const col = el("div", "col-12 col-md-6 col-lg-4");
+    const col = el("div", colClass());
     const card = el("article", "card app-card h-100");
     if (images[app.id]) {
       const pic = el("img", "card-img-top");
