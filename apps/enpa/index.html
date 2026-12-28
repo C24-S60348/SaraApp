@@ -51,15 +51,15 @@
     <section id="introPanel">
       <div class="enpa-hero mb-3">
         <h1 class="h3 mb-2">ENPA — Educational NPO Accounting App</h1>
-        <p class="mb-0">Interactive learning app about Non-Profit Organization accounts (Chess Club worked example: Receipts &amp; Payments, Subscriptions, Trading, Income &amp; Expenditure, Statement of Financial Position).</p>
+        <p class="mb-0">Interactive learning app about Non-Profit Organization accounts (Chess Club worked example: Receipts &amp; Payments, Subscriptions, Trading, Income &amp; Expenditure, Statement of Financial Position). The editable <strong>Start</strong> edition follows the original Construct 3 lesson screen-for-screen.</p>
       </div>
       <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>▶ Start</strong><div class="small text-secondary">Our editable HTML/CSS/JS rebuild — text, tables, quiz &amp; game pairs are easy to change</div></div></div>
+        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>▶ Start</strong><div class="small text-secondary">Editable HTML/CSS/JS recreation of the original — same layouts, typewriter text, sounds, drag-and-drop Mix &amp; Match games and pop-up questions</div></div></div>
         <div class="col-6 col-md-3"><div class="enpa-feature"><strong>▶ Start with Original File</strong><div class="small text-secondary">The real Construct 3 export from <code>enpa_project</code>, unchanged</div></div></div>
         <div class="col-6 col-md-3"><div class="enpa-feature"><strong>⇄ Compare</strong><div class="small text-secondary">Both versions side by side so you can spot differences and improvements</div></div></div>
         <div class="col-6 col-md-3"><div class="enpa-feature"><strong>⬇ Export to HTML</strong><div class="small text-secondary">Download the genuine Construct 3 HTML5 ZIP for itch.io</div></div></div>
       </div>
-      <p class="small text-secondary">The editable HTML version lives in <code>apps/enpa/html/</code>: edit <code>content.js</code> for all wording, numbers, matching pairs and quiz questions, and <code>style.css</code> for the look.</p>
+      <p class="small text-secondary">The editable HTML version lives in <code>apps/enpa/html/</code>: edit <code>content.js</code> for all wording, menu links, chip labels and Mix &amp; Match answer keys, and <code>style.css</code> for colours and type. In this edition the game path continues through all four activities (Subscription → Trading → Income &amp; Expenditure → Statement of Financial Position → Thank You) with the real answer totals; set <code>settings.flow = "original"</code> in <code>content.js</code> to mirror the export's shorter path.</p>
     </section>
 
     <section id="stagePanel" hidden>
@@ -113,7 +113,7 @@
         ? "Both versions are live — tap Start in each to compare the flow, look and content."
         : which === "original"
           ? "Showing the original Construct 3 export. Use <strong>Fullscreen</strong> for the full 1920×1080 view."
-          : "Showing the editable HTML edition. Use <strong>Fullscreen</strong> for a bigger view.";
+          : "Showing the editable HTML edition — same look and mechanics as the original, with all four games playable to the end. Use <strong>Fullscreen</strong> for a bigger view.";
     }
     btnStart.addEventListener("click", () => {
       if (!frame.src || mode !== "html") frame.src = "html/index.html";

@@ -1,318 +1,740 @@
 /* =========================================================================
-   ENPA (editable HTML rebuild) — app logic
-   All wording, numbers, pairs and questions are in content.js.
+   ENPA — editable HTML edition (engine)
+   -------------------------------------------------------------------------
+   All wording, links and Mix & Match answers live in content.js.
+   This file only knows the original Construct 3 layout geometry, the
+   typewriter/fade timings, sounds, drag-and-drop rules and pop-ups.
    ========================================================================= */
-(() => {
-  const C = window.ENPA_CONTENT;
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+(function () {
+  "use strict";
 
-  let history = [];
-  let current = "title";
-  let soundOn = true;
-  let typeTimer = null;
-  let typing = false;
+  var C = window.ENPA_CONTENT;
+  if (!C) return;
 
-  /* --- Optional original ENPA sound effects (from the Construct export) --- */
-  const sounds = {
-    click: "../export/media/click.webm",
-    correct: "../export/media/correct.webm",
-    wrong: "../export/media/wrong.webm",
-    pickup: "../export/media/drag_pickup.webm",
-    snap: "../export/media/drop_snap.webm"
+  var STAGE_W = 1920;
+  var STAGE_H = 1080;
+  var AUDIO_DIR = "assets/audio/";
+
+  var stage = document.getElementById("stage");
+
+  /* ---------- Original table geometry (from the Construct layouts) ---------- */
+
+  var TABLE_RECT = {
+    subscription: { x: 945, y: 547, w: 1583.3, h: 440.7 },
+    trading: { x: 960, y: 527, w: 1540, h: 482 },
+    income: { x: 924, y: 486, w: 1479, h: 452.4 },
+    sfp: { x: 928, y: 489, w: 1284, h: 854 }
   };
-  function play(name) {
-    if (!soundOn || !sounds[name]) return;
-    try { new Audio(sounds[name]).play().catch(() => {}); } catch (_) {}
-  }
 
-  /* --- Table rendering helper --- */
-  function tableHTML(spec) {
-    const rows = (list) => list.map(([a, b]) => {
-      const total = /^total/i.test(a);
-      const sec = b === "" && !total;
-      return `<tr class="${total ? "total" : sec ? "sec" : ""}"><td>${esc(a)}</td><td>${esc(b)}</td></tr>`;
-    }).join("");
-    return `<div class="enpa-tbl-wrap">
-      <h4>${esc(spec.leftTitle)}</h4>
-      <table class="enpa-table"><tbody>${rows(spec.left)}</tbody></table>
-    </div>
-    <div class="enpa-tbl-wrap">
-      <h4>${esc(spec.rightTitle)}</h4>
-      <table class="enpa-table"><tbody>${rows(spec.right)}</tbody></table>
-    </div>`;
-  }
+  /* ---------- Audio ---------- */
 
-  /* --- Static content rendering (runs once on load) --- */
-  function buildStatic() {
-    $("#title-kicker").textContent = C.title.tagline;
-    $("#title-short").textContent = C.title.short;
-    $("#title-full").textContent = C.title.full;
-    $("#title-authors").innerHTML = C.title.authors.map(esc).join("<br>");
-
-    $("#intro-kicker").textContent = C.intro.kicker;
-    $("#intro-heading").textContent = C.intro.heading;
-
-    $("#menu-heading").textContent = C.menu.heading;
-    $("#menu-subtitle").textContent = C.menu.subtitle;
-    $("#menu-grid").innerHTML = C.menu.options.map(o => `
-      <button class="enpa-option" type="button" data-go="${o.key}">
-        <span class="letter">${esc(o.letter)}</span>
-        <span class="icon">${esc(o.icon)}</span>
-        <span class="name">${esc(o.name)}</span>
-        <span class="enpa-muted">${esc(o.caption)}</span>
-      </button>`).join("");
-
-    $("#ebook-heading").textContent = C.ebook.heading;
-    $("#ebook-sub").textContent = C.ebook.subheading;
-    $("#ebook-topics").innerHTML = C.ebook.topics.map(t => `
-      <div class="enpa-topic"><h3>${t.n}. ${esc(t.title)}</h3><p>${esc(t.text)}</p></div>`).join("");
-    $("#ebook-case").textContent = C.ebook.caseTitle;
-    $("#ebook-worked").innerHTML = C.ebook.worked.map(w => `
-      <div class="enpa-answer"><h4>${esc(w.title)}</h4>
-        <div class="enpa-tables">${tableHTML(w)}</div>
-      </div>`).join("");
-
-    $("#question-heading").textContent = C.question.heading;
-    $("#question-intro").textContent = C.question.intro;
-    $("#question-rp").innerHTML = `<div class="enpa-tables">${tableHTML(C.question.receiptPayment)}</div>`;
-    $("#question-add h3").textContent = C.question.additionalHeading;
-    $("#question-add table").innerHTML = `<thead><tr><th>Item</th><th>1 Sep 2023</th><th>31 Aug 2024</th></tr></thead><tbody>` +
-      C.question.additional.map(r => `<tr>${r.map(esc).map(x => `<td>${x}</td>`).join("")}</tr>`).join("") + `</tbody>`;
-    $("#question-note").textContent = C.question.note;
-    $("#question-required").innerHTML = C.question.required.map(r => `<li>${esc(r)}</li>`).join("");
-
-    $("#game-heading").textContent = C.game.heading;
-    $("#game-sub").textContent = C.game.subheading;
-    $("#game-instruction").textContent = C.game.instruction;
-
-    $("#quiz-heading").textContent = C.quiz.heading;
-    $("#quiz-sub").textContent = C.quiz.subheading;
-
-    $("#exercise-heading").textContent = C.exercise.heading;
-    $("#exercise-sub").textContent = C.exercise.subheading;
-    $("#exercise-answers").innerHTML = C.exercise.answers.map(a => {
-      const t = C.ebook.worked.find(w => w.title.slice(0, 4) === a.title.slice(0, 4));
-      return `<div class="enpa-answer"><h4>${esc(a.title)}</h4>
-        ${t ? `<div class="enpa-tables">${tableHTML(t)}</div>` : ""}</div>`;
-    }).join("");
-
-    $("#end-heading").textContent = C.end.heading;
-    $("#end-sub").textContent = C.end.subheading;
-  }
-
-  /* --- Screen router --- */
-  const labels = {
-    title: "Intro", intro: "Introduction", menu: "Menu", ebook: "eBook",
-    question: "Question", game: "Game", quiz: "Quiz", exercise: "Exercise", end: "Thank You"
+  var SFX_FILES = {
+    click: "click.webm",
+    correct: "correct.webm",
+    drag_pickup: "drag_pickup.webm",
+    drop_snap: "drop_snap.webm",
+    hover: "hover.webm",
+    popup_close: "popup_close.webm",
+    popup_open: "popup_open.webm",
+    wrong: "wrong.webm"
   };
-  function show(name, push = true) {
-    if (!C[name] && name !== "title") return;
-    stopTypewriter();
-    if (push && name !== current) history.push(current);
-    current = name;
-    $$(".enpa-screen").forEach(el => el.classList.toggle("active", el.id === "screen-" + name));
-    $("#crumb").innerHTML = `<span>SaraApp</span> › <span>ENPA</span> › <b>${esc(labels[name] || name)}</b>`;
-    $("#btn-back").hidden = history.length === 0;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (name === "intro") startTypewriter();
-    if (name === "game") resetGame();
-    if (name === "quiz") resetQuiz();
+
+  var sfxCache = {};
+  var music = null;
+  var typingAudio = null;
+
+  function initAudio() {
+    Object.keys(SFX_FILES).forEach(function (name) {
+      try {
+        var a = new Audio(AUDIO_DIR + SFX_FILES[name]);
+        a.preload = "auto";
+        sfxCache[name] = a;
+      } catch (e) { /* no audio available */ }
+    });
+    try {
+      music = new Audio(AUDIO_DIR + "background_music.webm");
+      music.preload = "auto";
+      music.loop = true;
+      music.volume = Math.pow(10, -5 / 20); // original Audio volume = -5 dB
+    } catch (e) { music = null; }
+    try {
+      typingAudio = new Audio(AUDIO_DIR + "typing-sound.webm");
+      typingAudio.preload = "auto";
+    } catch (e) { typingAudio = null; }
   }
 
-  /* --- Typewriter for the Introduction screen --- */
-  function stopTypewriter() {
-    if (typeTimer) clearTimeout(typeTimer);
-    typeTimer = null; typing = false;
-    $("#intro-body").classList.remove("enpa-cursor");
+  function playSfx(name) {
+    try {
+      var src = sfxCache[name];
+      var a = src ? new Audio(src.src) : new Audio(AUDIO_DIR + SFX_FILES[name]);
+      a.volume = 1;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* ignore */ }
   }
-  function startTypewriter() {
-    stopTypewriter();
-    const box = $("#intro-body");
-    box.innerHTML = "";
-    box.classList.add("enpa-cursor");
-    $("#btn-intro-next").hidden = true;
-    typing = true;
-    let p = 0, i = 0;
-    const paras = C.intro.paragraphs;
-    let cur = document.createElement("p");
-    box.appendChild(cur);
-    function run() {
-      if (!typing) return;
-      if (p >= paras.length) { stopTypewriter(); $("#btn-intro-next").hidden = false; return; }
-      const text = paras[p];
-      if (i < text.length) {
-        cur.textContent += text[i];
-        i++;
-        typeTimer = setTimeout(run, 3);
-      } else {
-        p++; i = 0;
-        if (p < paras.length) {
-          cur = document.createElement("p");
-          box.appendChild(cur);
-          typeTimer = setTimeout(run, 240);
-        } else { stopTypewriter(); $("#btn-intro-next").hidden = false; }
+
+  function ensureMusic() {
+    if (!music) return;
+    if (music.paused) {
+      try {
+        var p = music.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) { /* wait for a user gesture */ }
+    }
+  }
+
+  function playTypingSound() {
+    if (!typingAudio) return;
+    try {
+      typingAudio.pause();
+      typingAudio.currentTime = 0;
+      var p = typingAudio.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function stopTypingSound() {
+    if (!typingAudio) return;
+    try {
+      typingAudio.pause();
+      typingAudio.currentTime = 0;
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- Timers, typewriter, screen lifecycle ---------- */
+
+  var timeoutIds = new Set();
+  var rafIds = new Set();
+  var currentScreen = null;
+  var screenEl = null;
+  var dragCleanup = null;
+  var topZ = 100;
+
+  function later(fn, ms) {
+    var id = setTimeout(function () {
+      timeoutIds.delete(id);
+      fn();
+    }, ms);
+    timeoutIds.add(id);
+    return id;
+  }
+
+  function typeText(el, full, seconds, delayMs) {
+    el.textContent = "";
+    later(function () {
+      var total = Math.max(1, seconds * 1000);
+      var start = performance.now();
+      function frame(now) {
+        var p = Math.min(1, (now - start) / total);
+        var n = p >= 1 ? full.length : Math.floor(full.length * p);
+        el.textContent = full.slice(0, n);
+        if (p < 1) {
+          var id = requestAnimationFrame(frame);
+          rafIds.add(id);
+        }
+      }
+      var id = requestAnimationFrame(frame);
+      rafIds.add(id);
+    }, delayMs || 0);
+  }
+
+  function cleanupScreen() {
+    timeoutIds.forEach(function (id) { clearTimeout(id); });
+    timeoutIds.clear();
+    rafIds.forEach(function (id) { cancelAnimationFrame(id); });
+    rafIds.clear();
+    stopTypingSound();
+    if (dragCleanup) {
+      try { dragCleanup(); } catch (e) { /* ignore */ }
+      dragCleanup = null;
+    }
+    if (screenEl && screenEl.parentNode) screenEl.parentNode.removeChild(screenEl);
+    screenEl = null;
+    currentScreen = null;
+    topZ = 100;
+  }
+
+  /* ---------- DOM helpers ---------- */
+
+  function setRect(el, x, y, w, h) {
+    el.style.left = (x - w / 2) + "px";
+    el.style.top = (y - h / 2) + "px";
+    el.style.width = w + "px";
+    el.style.height = h + "px";
+  }
+
+  function setCentre(el, cx, cy, w, h) {
+    el.style.left = (cx - w / 2) + "px";
+    el.style.top = (cy - h / 2) + "px";
+  }
+
+  function addImage(parent, src, x, y, w, h, cls) {
+    var img = document.createElement("img");
+    img.className = "asset" + (cls ? " " + cls : "");
+    img.src = src;
+    img.alt = "";
+    img.draggable = false;
+    setRect(img, x, y, w, h);
+    parent.appendChild(img);
+    return img;
+  }
+
+  function addText(parent, text, x, y, w, h, opts) {
+    opts = opts || {};
+    var el = document.createElement("div");
+    el.className = "text" + (opts.align === "left" ? " left" : "");
+    setRect(el, x, y, w, h);
+    el.style.fontSize = (opts.size || 30) + "px";
+    el.style.fontWeight = opts.bold ? "700" : "400";
+    el.style.color = opts.color || "#000000";
+    el.style.lineHeight = String(opts.lineHeight || 1.2);
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  function addArrow(parent, cfg, onClick, visibleAtStart) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "arrow";
+    btn.setAttribute("aria-label", "Next");
+    var img = document.createElement("img");
+    img.src = "assets/btn-arrow.png";
+    img.alt = "";
+    img.draggable = false;
+    btn.appendChild(img);
+    setRect(btn, cfg.x, cfg.y, cfg.w, cfg.h);
+
+    function press(e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      btn.classList.add("pressed");
+      playSfx("hover");
+    }
+    function release() {
+      btn.classList.remove("pressed");
+    }
+
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointerleave", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      playSfx("click");
+      release();
+      onClick();
+    });
+
+    if (!visibleAtStart) btn.classList.add("hidden");
+    parent.appendChild(btn);
+    return btn;
+  }
+
+  function addCircleButton(parent, opt, onClick) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "circle-btn";
+    btn.setAttribute("aria-label", opt.label);
+    var img = document.createElement("img");
+    img.src = opt.icon;
+    img.alt = "";
+    img.draggable = false;
+    btn.appendChild(img);
+    setRect(btn, opt.button.x, opt.button.y, opt.button.w, opt.button.h);
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      onClick();
+    });
+    parent.appendChild(btn);
+    return btn;
+  }
+
+  function addPopup(parent) {
+    var popup = document.createElement("div");
+    popup.className = "popup hidden";
+    var img = document.createElement("img");
+    img.className = "popup-img";
+    img.alt = "";
+    img.draggable = false;
+    setRect(img, 958, 510, 1493.8, 742.8);
+    popup.appendChild(img);
+    popup.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      playSfx("popup_close");
+      popup.classList.add("hidden");
+    });
+    parent.appendChild(popup);
+
+    return {
+      open: function (frame) {
+        playSfx("popup_open");
+        img.src = C.question.bigImages[frame] || C.question.bigImages[0];
+        popup.classList.remove("hidden");
+      }
+    };
+  }
+
+  function clientToStage(clientX, clientY) {
+    var r = stage.getBoundingClientRect();
+    var sx = r.width / STAGE_W;
+    var sy = r.height / STAGE_H;
+    return {
+      x: (clientX - r.left) / (sx || 1),
+      y: (clientY - r.top) / (sy || 1)
+    };
+  }
+
+  /* ---------- Navigation ---------- */
+
+  function routeTable() {
+    var flow = (C.settings && C.settings.flow) || "full";
+    if (!C.routes) return {};
+    return C.routes[flow] || C.routes.full || {};
+  }
+
+  function goNext() {
+    var target = routeTable()[currentScreen];
+    if (target) navigate(target);
+  }
+
+  function navigate(target) {
+    var builder = BUILDERS[target];
+    if (!builder) return;
+    cleanupScreen();
+    ensureMusic();
+    currentScreen = target;
+    var screen = document.createElement("div");
+    screen.className = "screen";
+    screen.dataset.screen = target;
+    stage.appendChild(screen);
+    screenEl = screen;
+    builder(screen);
+  }
+
+  /* ---------- Mix & Match board ---------- */
+
+  function fitChipLabel(chip) {
+    var label = chip.label;
+    var h = chip.h;
+    var fs = h * 0.5;
+    var minFs = Math.max(9, h * 0.22);
+    label.style.fontSize = fs + "px";
+    var guard = 0;
+    while (fs > minFs && guard < 90) {
+      var tooTall = label.offsetHeight > h - 1;
+      var tooWide = label.scrollWidth > label.clientWidth + 0.5;
+      if (!tooTall && !tooWide) break;
+      fs -= 0.5;
+      label.style.fontSize = fs + "px";
+      guard++;
+    }
+  }
+
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+    return Math.abs(ax - bx) < (aw + bw) / 2 &&
+           Math.abs(ay - by) < (ah + bh) / 2;
+  }
+
+  function buildBoard(screen, gKey, g, arrow) {
+    var slotsCfg = Array.isArray(g.slots) ? g.slots : [];
+    var canDrag = slotsCfg.length > 0;
+    var slots = slotsCfg.map(function (cfg) {
+      return { cfg: cfg, chip: null };
+    });
+    var placedCount = 0;
+
+    var checkBtn = null;
+    var scoreEl = null;
+
+    function setPlacedCount(v) {
+      placedCount = v;
+      if (checkBtn) {
+        checkBtn.classList.toggle("hidden", placedCount < (g.checkAfter || 0));
       }
     }
-    run();
-  }
-  function skipTypewriter() {
-    stopTypewriter();
-    $("#intro-body").innerHTML = C.intro.paragraphs.map(p => `<p>${esc(p)}</p>`).join("");
-    $("#btn-intro-next").hidden = false;
-  }
 
-  /* --- Mix & Match game (tap-to-match + HTML5 drag & drop) --- */
-  let selectedTerm = null;
-  let placed = {}; // termId -> valueId
-
-  function resetGame() {
-    placed = {}; selectedTerm = null;
-    $("#game-feedback").textContent = "";
-    $("#game-check").disabled = true;
-    $("#game-score").textContent = "0 / " + C.game.terms.length;
-    renderGame();
-  }
-  function renderGame() {
-    const shuffled = [...C.game.values].sort((a, b) => a.text.localeCompare(b.text));
-    $("#game-terms").innerHTML = C.game.terms.map(t => {
-      const used = Boolean(placed[t.id]);
-      return `<button type="button" class="enpa-chip ${used ? "placed" : ""} ${selectedTerm === t.id ? "selected" : ""}"
-        draggable="${!used}" data-term="${esc(t.id)}">${esc(t.text)}</button>`;
-    }).join("");
-    $("#game-values").innerHTML = shuffled.map(v => {
-      const owner = Object.keys(placed).find(k => placed[k] === v.id);
-      return `<button type="button" class="enpa-chip ${owner ? "placed" : ""}" draggable="${!owner}" data-value="${esc(v.id)}">${esc(v.text)}</button>`;
-    }).join("");
-    $("#game-check").disabled = Object.keys(placed).length !== C.game.terms.length;
-    $("#game-score").textContent = Object.keys(placed).length + " / " + C.game.terms.length;
-  }
-  function place(termId, valueId) {
-    // Remove any earlier pairing with this value.
-    Object.keys(placed).forEach(k => { if (placed[k] === valueId) delete placed[k]; });
-    placed[termId] = valueId;
-    selectedTerm = null;
-    $("#game-feedback").textContent = "";
-    play("snap");
-    renderGame();
-  }
-  function initGame() {
-    const terms = $("#game-terms"), values = $("#game-values");
-    terms.addEventListener("click", e => {
-      const b = e.target.closest("[data-term]"); if (!b || b.classList.contains("placed")) return;
-      selectedTerm = b.dataset.term; play("pickup"); renderGame();
-    });
-    values.addEventListener("click", e => {
-      const b = e.target.closest("[data-value]"); if (!b || b.classList.contains("placed")) return;
-      if (selectedTerm) place(selectedTerm, b.dataset.value);
-      else { selectedTerm = null; $("#game-feedback").textContent = "First tap a term on the left."; }
-    });
-    // Drag & drop
-    terms.addEventListener("dragstart", e => {
-      const b = e.target.closest("[data-term]"); if (!b) return;
-      e.dataTransfer.setData("text/plain", b.dataset.term);
-      play("pickup");
-    });
-    values.addEventListener("dragover", e => {
-      const b = e.target.closest("[data-value]"); if (b && !b.classList.contains("placed")) { e.preventDefault(); b.classList.add("drag-over"); }
-    });
-    values.addEventListener("dragleave", e => e.target.closest("[data-value]")?.classList.remove("drag-over"));
-    values.addEventListener("drop", e => {
-      const b = e.target.closest("[data-value]"); if (!b) return;
-      e.preventDefault(); b.classList.remove("drag-over");
-      if (b.classList.contains("placed")) return;
-      const term = e.dataTransfer.getData("text/plain");
-      if (term) place(term, b.dataset.value);
-    });
-    $("#game-check").addEventListener("click", () => {
-      let ok = 0;
-      $$("[data-term]", terms).forEach(b => {
-        const right = placed[b.dataset.term] === b.dataset.term;
-        b.classList.remove("correct", "wrong");
-        if (right) { b.classList.add("correct"); ok++; }
-        else b.classList.add("wrong");
-      });
-      $$("[data-value]", values).forEach(b => {
-        const owner = Object.keys(placed).find(k => placed[k] === b.dataset.value);
-        b.classList.remove("correct", "wrong");
-        if (owner) b.classList.add(owner === b.dataset.value ? "correct" : "wrong");
-      });
-      play(ok === C.game.terms.length ? "correct" : "wrong");
-      $("#game-feedback").textContent = ok === C.game.terms.length
-        ? `🎉 All ${ok} matched correctly!`
-        : `${ok} / ${C.game.terms.length} correct — try the remaining pairs again.`;
-      // Keep correct pairs, clear wrong pairs so the learner can retry them.
-      Object.keys(placed).forEach(k => { if (placed[k] !== k) delete placed[k]; });
-      renderGame();
-      $$("[data-term]", terms).forEach(b => {
-        if (placed[b.dataset.term] === b.dataset.term) b.classList.add("correct");
-      });
-      $$("[data-value]", values).forEach(b => {
-        if (placed[b.dataset.value] === b.dataset.value) b.classList.add("correct");
-      });
-    });
-    $("#game-reset").addEventListener("click", resetGame);
-  }
-
-  /* --- Quiz --- */
-  let qi = 0, qscore = 0, qanswered = false;
-  function resetQuiz() { qi = 0; qscore = 0; renderQuiz(); }
-  function renderQuiz() {
-    const qs = C.quiz.questions;
-    if (qi >= qs.length) {
-      $("#quiz-body").innerHTML = `<h3 class="enpa-title">Quiz complete!</h3>
-        <p>You scored <strong>${qscore} / ${qs.length}</strong>.</p>
-        <div class="enpa-actions"><button class="enpa-btn" type="button" id="quiz-retry">Try Again</button>
-        <button class="enpa-btn ghost" type="button" data-go="menu">Back to Menu</button></div>`;
-      $("#quiz-retry").addEventListener("click", resetQuiz);
-      return;
+    function runCheck() {
+      if (!checkBtn) return;
+      if (placedCount < (g.checkAfter || 0)) return;
+      var correct = 0;
+      for (var i = 0; i < slots.length; i++) {
+        var placed = slots[i].chip;
+        if (!placed) continue;
+        var accept = slots[i].cfg.accept || [];
+        if (accept.indexOf(placed.frame) !== -1) correct++;
+      }
+      scoreEl.textContent = correct + "/" + g.scoreTotal;
+      if (correct === g.scoreTotal) {
+        playSfx("correct");
+        if (arrow) arrow.classList.remove("hidden");
+      } else {
+        playSfx("wrong");
+      }
     }
-    const q = qs[qi];
-    qanswered = false;
-    $("#quiz-body").innerHTML = `<div class="enpa-q-progress">Question ${qi + 1} / ${qs.length}</div>
-      <div class="enpa-q-text">${esc(q.q)}</div>
-      <div>${q.options.map((o, i) => `<button class="enpa-q-opt" type="button" data-opt="${i}">${String.fromCharCode(65 + i)}. ${esc(o)}</button>`).join("")}</div>
-      <div id="quiz-explain" hidden></div>
-      <div class="enpa-actions"><button class="enpa-btn" type="button" id="quiz-next" hidden>${qi + 1 === qs.length ? "Finish" : "Next →"}</button></div>`;
-    $$(".enpa-q-opt").forEach(b => b.addEventListener("click", () => {
-      if (qanswered) return;
-      qanswered = true;
-      const pick = Number(b.dataset.opt);
-      if (pick === q.answer) { qscore++; b.classList.add("correct"); play("correct"); }
-      else { b.classList.add("wrong"); $$(".enpa-q-opt")[q.answer].classList.add("correct"); play("wrong"); }
-      const ex = $("#quiz-explain");
-      ex.hidden = false;
-      ex.className = "enpa-explain";
-      ex.innerHTML = `<strong>${pick === q.answer ? "Correct!" : "Not quite."}</strong> ${esc(q.explain)}`;
-      $("#quiz-next").hidden = false;
-    }));
-    $("#quiz-next").addEventListener("click", () => { qi++; renderQuiz(); });
+
+    function addCheckAndScore() {
+      if (!g.checkButton) return;
+      checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "check-btn hidden";
+      checkBtn.setAttribute("aria-label", "Check answers");
+      var img = document.createElement("img");
+      img.src = "assets/check-answer.png";
+      img.alt = "";
+      img.draggable = false;
+      checkBtn.appendChild(img);
+      setRect(checkBtn, g.checkButton.x, g.checkButton.y, g.checkButton.w, g.checkButton.h);
+      checkBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        runCheck();
+      });
+      screen.appendChild(checkBtn);
+
+      scoreEl = addText(
+        screen, "",
+        g.score.x, g.score.y, g.score.w, g.score.h,
+        { size: 30 }
+      );
+    }
+
+    function attachDrag(el, chip) {
+      el.addEventListener("pointerdown", function (e) {
+        if (chip.dragging) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+
+        var p0 = clientToStage(e.clientX, e.clientY);
+        var pointerId = e.pointerId;
+        chip.dragging = true;
+        el.classList.add("dragging");
+        el.style.zIndex = String(++topZ);
+        playSfx("drag_pickup");
+
+        // Lifting a chip out of a slot frees that slot (original Drag start).
+        if (chip.slot !== null) {
+          slots[chip.slot].chip = null;
+          chip.slot = null;
+          setPlacedCount(placedCount - 1);
+        }
+
+        var offX = p0.x - chip.cx;
+        var offY = p0.y - chip.cy;
+
+        try { el.setPointerCapture(pointerId); } catch (err) { /* ignore */ }
+
+        function onMove(ev) {
+          if (ev.pointerId !== pointerId) return;
+          var p = clientToStage(ev.clientX, ev.clientY);
+          chip.cx = p.x - offX;
+          chip.cy = p.y - offY;
+          setCentre(el, chip.cx, chip.cy, chip.w, chip.h);
+        }
+
+        function finish(ev) {
+          if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", finish);
+          window.removeEventListener("pointercancel", finish);
+          dragCleanup = null;
+          try { el.releasePointerCapture(pointerId); } catch (err) { /* ignore */ }
+          el.classList.remove("dragging");
+          chip.dragging = false;
+          playSfx("drop_snap");
+
+          // Pick the nearest overlapping slot; it must be free.
+          var nearest = -1;
+          var best = Infinity;
+          for (var i = 0; i < slots.length; i++) {
+            var s = slots[i].cfg;
+            if (!rectsOverlap(chip.cx, chip.cy, chip.w, chip.h, s.x, s.y, s.w, s.h)) continue;
+            var dx = chip.cx - s.x;
+            var dy = chip.cy - s.y;
+            var d = dx * dx + dy * dy;
+            if (d < best) {
+              best = d;
+              nearest = i;
+            }
+          }
+
+          if (nearest !== -1 && slots[nearest].chip === null) {
+            var slot = slots[nearest].cfg;
+            chip.cx = slot.x;
+            chip.cy = slot.y;
+            setCentre(el, chip.cx, chip.cy, chip.w, chip.h);
+            slots[nearest].chip = chip;
+            chip.slot = nearest;
+            setPlacedCount(placedCount + 1);
+          } else {
+            chip.cx = chip.trayX;
+            chip.cy = chip.trayY;
+            setCentre(el, chip.cx, chip.cy, chip.w, chip.h);
+            chip.slot = null;
+            setPlacedCount(placedCount);
+          }
+        }
+
+        window.addEventListener("pointermove", onMove, { passive: false });
+        window.addEventListener("pointerup", finish);
+        window.addEventListener("pointercancel", finish);
+        dragCleanup = function () {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", finish);
+          window.removeEventListener("pointercancel", finish);
+        };
+      });
+    }
+
+    // Background table
+    var rect = TABLE_RECT[gKey];
+    if (rect) addImage(screen, g.table, rect.x, rect.y, rect.w, rect.h);
+
+    // Fixed table labels (subscription dates and totals)
+    (g.labels || []).forEach(function (l) {
+      addText(screen, l.text, l.x, l.y, 287, 84, { size: 22 });
+    });
+
+    // Decorative image (green money icon on Subscription)
+    (g.decor || []).forEach(function (d) {
+      addImage(screen, d.src, d.x, d.y, d.w, d.h);
+    });
+
+    // Question thumbnails + pop-up layer
+    var popup = addPopup(screen);
+    (g.thumbs || []).forEach(function (t) {
+      var img = addImage(
+        screen,
+        C.question.bigImages[t.frame],
+        t.x, t.y, t.w, t.h,
+        "thumb"
+      );
+      img.alt = t.frame === 0 ? "View the question" : "View the additional information";
+      img.addEventListener("click", function (e) {
+        e.stopPropagation();
+        popup.open(t.frame);
+      });
+    });
+
+    // Editable answer chips (original pilihanjawapan frames rendered as pills)
+    (g.chips || []).forEach(function (c) {
+      var chip = {
+        frame: c.frame,
+        text: c.text,
+        tone: c.tone,
+        w: c.w,
+        h: c.h,
+        trayX: c.x,
+        trayY: c.y,
+        cx: c.x,
+        cy: c.y,
+        slot: null,
+        dragging: false,
+        el: null,
+        label: null
+      };
+      var el = document.createElement("div");
+      el.className = "chip tone-" + c.tone + (canDrag ? " draggable" : "");
+      setRect(el, c.x, c.y, c.w, c.h);
+      var label = document.createElement("span");
+      label.className = "chip-label";
+      label.textContent = c.text;
+      el.appendChild(label);
+      screen.appendChild(el);
+      chip.el = el;
+      chip.label = label;
+      fitChipLabel(chip);
+      if (canDrag) attachDrag(el, chip);
+    });
+
+    addCheckAndScore();
   }
 
-  /* --- Wire up --- */
-  function init() {
-    buildStatic();
-    document.addEventListener("click", e => {
-      const go = e.target.closest("[data-go]");
-      if (go) { play("click"); show(go.dataset.go); }
-    });
-    $("#btn-start").addEventListener("click", () => { play("click"); show("intro"); });
-    $("#btn-intro-next").addEventListener("click", () => { play("click"); show("menu"); });
-    $("#btn-skip-type").addEventListener("click", skipTypewriter);
-    $("#btn-back").addEventListener("click", () => {
-      play("click");
-      const prev = history.pop() || "menu";
-      show(prev, false);
-    });
-    $("#btn-menu").addEventListener("click", () => { play("click"); history = []; show("menu", false); });
-    $("#btn-sound").addEventListener("click", () => {
-      soundOn = !soundOn;
-      $("#btn-sound").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
-      if (soundOn) play("click");
-    });
-    initGame();
-    show("title", false);
+  /* ---------- Screen builders ---------- */
+
+  function buildTitle(screen) {
+    addImage(screen, "assets/bg-cream.png", 963, 542.5, 1916.5, 1090.4);
+    addImage(screen, "assets/title-dollar.png", 990, 318, 757.8, 521.1, "fade-in");
+
+    var main = addText(screen, "", 929, 688, 1146, 191, { size: 70 });
+    var sub = addText(screen, "", 942, 808, 1146, 191, { size: 30 });
+    var authors = addText(screen, "", 927, 959, 1146, 191, { size: 20 });
+
+    var arrow = addArrow(screen, { x: 1725, y: 876, w: 198, h: 122 }, goNext, false);
+
+    // Original Layout 1 start: type eNPA at 0 s, subtitle at 1 s, authors at 2 s.
+    typeText(main, C.title.main, 1, 0);
+    typeText(sub, C.title.subtitle, 1, 1000);
+    typeText(authors, C.title.authors, 1, 2000);
+
+    // Arrow hidden for 4 s while the typing sound plays (original event 6).
+    playTypingSound();
+    later(function () {
+      arrow.classList.remove("hidden");
+      stopTypingSound();
+    }, 4000);
   }
-  document.addEventListener("DOMContentLoaded", init);
+
+  function buildAsk(screen) {
+    addImage(screen, "assets/bg-main.png", 956, 536, 1903.7, 1082.5);
+    addImage(screen, "assets/thinking-man.png", 957, 701, 452, 662);
+
+    var kicker = addText(screen, "", 952, 124, 1146, 191, { size: 30 });
+    var heading = addText(screen, "", 953, 273, 1146, 191, { size: 70 });
+
+    var arrow = addArrow(screen, { x: 1725, y: 876, w: 198, h: 122 }, goNext, false);
+
+    typeText(kicker, C.ask.kicker, 1, 0);
+    typeText(heading, C.ask.heading, 1, 1000);
+
+    playTypingSound();
+    later(function () {
+      arrow.classList.remove("hidden");
+      stopTypingSound();
+    }, 4000);
+  }
+
+  function buildIntro(screen) {
+    addImage(screen, "assets/bg-main.png", 955.9, 536.2, 1903.7, 1082.5);
+
+    addText(screen, C.intro.heading, 930, 103, 1146, 191, { size: 70 });
+    addText(screen, C.intro.subtitle, 560, 206, 1084, 211, {
+      size: 40,
+      bold: true,
+      color: "#ff0000"
+    });
+
+    var body = addText(screen, "", 879, 582, 1520, 1048, {
+      size: 25,
+      align: "left",
+      lineHeight: 1.5
+    });
+    var indent = " ".repeat(Math.max(0, C.intro.bodyIndent || 0));
+    var fullBody = indent + C.intro.paragraphs.join("\n\n");
+
+    addImage(screen, "assets/puzzle.png", 1737, 940, 260, 182);
+    var arrow = addArrow(screen, { x: 1734, y: 938, w: 233, h: 116 }, goNext, false);
+
+    typeText(body, fullBody, 15, 0);
+
+    playTypingSound();
+    later(function () {
+      arrow.classList.remove("hidden");
+      stopTypingSound();
+    }, 10000);
+  }
+
+  function buildMenu(screen) {
+    addImage(screen, "assets/bg-main.png", 955.9, 536.2, 1903.7, 1082.5);
+    addImage(screen, "assets/menu-strip.png", 964, 543, 1725.7, 348.4);
+    addText(screen, C.menu.heading, 938, 175, 1146, 191, { size: 70 });
+
+    C.menu.options.forEach(function (opt) {
+      addCircleButton(screen, opt, function () {
+        playSfx("click");
+        if (opt.action && opt.action.type === "link") {
+          window.open(opt.action.url, "_blank", "noopener");
+        } else if (opt.action && opt.action.type === "screen") {
+          navigate(opt.action.screen);
+        }
+      });
+      addText(screen, opt.label, opt.text.x, opt.text.y, opt.text.w, opt.text.h, {
+        size: 30,
+        bold: true,
+        color: opt.color
+      });
+    });
+  }
+
+  function buildQuestion(screen) {
+    addImage(screen, "assets/bg-main.png", 955.9, 536.2, 1903.7, 1082.5);
+    addText(screen, C.question.heading, 939, 105, 1146, 191, { size: 70 });
+
+    addImage(screen, C.question.receiptImage, 530.2, 431.7, 1052.4, 523.3);
+    addImage(screen, C.question.infoImage, 1465.4, 768.8, 911.1, 618.4);
+    addImage(screen, "assets/laptop-man.png", 716, 821, 326, 486, "fade-in");
+
+    var arrow = addArrow(screen, { x: 1758, y: 309, w: 198, h: 122 }, goNext, false);
+
+    playTypingSound();
+    later(function () {
+      arrow.classList.remove("hidden");
+      stopTypingSound();
+    }, 4000);
+  }
+
+  function buildGame(screen, gKey) {
+    var g = C.games[gKey];
+
+    addImage(screen, "assets/bg-main.png", 955.9, 536.2, 1903.7, 1082.5);
+
+    if (g.heading) addText(screen, g.heading, 939, 82.5, 620, 146, { size: 70 });
+    if (g.subheading) addText(screen, g.subheading, 940, 149, 510, 146, { size: 30 });
+
+    // Arrow is created before the board so the board can reveal it on success.
+    // Subscription starts with the arrow hidden until CHECK ANSWERS gives 12/12.
+    // Trading, Income and SFP show it immediately, exactly as in Layouts 7-9.
+    var arrowVisible = gKey !== "subscription";
+    var arrow = g.next
+      ? addArrow(screen, g.next, goNext, arrowVisible)
+      : null;
+
+    buildBoard(screen, gKey, g, arrow);
+  }
+
+  function buildEnd(screen) {
+    addImage(screen, "assets/thanks-bg.png", 959.7, 540.7, 1921.4, 1087.5);
+
+    var heading = addText(screen, "", 939, 776, 620, 146, { size: 70 });
+    var sub = addText(screen, "", 925, 876, 1006, 146, { size: 30, bold: true });
+
+    // Backdrop copy is typed in after 1 s (original layout start timings).
+    typeText(heading, C.end.heading, 0.5, 1000);
+    typeText(sub, C.end.subtitle, 1, 1000);
+  }
+
+  var BUILDERS = {
+    title: buildTitle,
+    ask: buildAsk,
+    intro: buildIntro,
+    menu: buildMenu,
+    question: buildQuestion,
+    subscription: function (s) { buildGame(s, "subscription"); },
+    trading: function (s) { buildGame(s, "trading"); },
+    income: function (s) { buildGame(s, "income"); },
+    sfp: function (s) { buildGame(s, "sfp"); },
+    end: buildEnd
+  };
+
+  /* ---------- Stage scaling ---------- */
+
+  function fitStage() {
+    var vw = window.innerWidth || STAGE_W;
+    var vh = window.innerHeight || STAGE_H;
+    var s = Math.min(vw / STAGE_W, vh / STAGE_H);
+    var x = (vw - STAGE_W * s) / 2;
+    var y = (vh - STAGE_H * s) / 2;
+    stage.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+  }
+
+  /* ---------- Boot ---------- */
+
+  function unlockAudio() {
+    ensureMusic();
+  }
+
+  function boot() {
+    initAudio();
+    fitStage();
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("orientationchange", fitStage);
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio);
+    navigate("title");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();

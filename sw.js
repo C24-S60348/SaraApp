@@ -1,6 +1,6 @@
 // App-shell service worker: the installed PWA opens immediately and works offline
 // after the first visit. Pages still update from the network when online.
-const CACHE = "saraapp-shell-v5";
+const CACHE = "saraapp-shell-v6";
 const CORE = [
   "./",
   "./index.html",
@@ -29,6 +29,39 @@ const CORE = [
   "./apps/enpa/html/style.css",
   "./apps/enpa/html/content.js",
   "./apps/enpa/html/app.js",
+  "./apps/enpa/html/assets/bg-cream.png",
+  "./apps/enpa/html/assets/bg-main.png",
+  "./apps/enpa/html/assets/btn-arrow.png",
+  "./apps/enpa/html/assets/btn-ebook.png",
+  "./apps/enpa/html/assets/btn-exercise.png",
+  "./apps/enpa/html/assets/btn-game.png",
+  "./apps/enpa/html/assets/btn-quiz.png",
+  "./apps/enpa/html/assets/check-answer.png",
+  "./apps/enpa/html/assets/laptop-man.png",
+  "./apps/enpa/html/assets/menu-strip.png",
+  "./apps/enpa/html/assets/puzzle-piece.png",
+  "./apps/enpa/html/assets/puzzle.png",
+  "./apps/enpa/html/assets/question-big-info.png",
+  "./apps/enpa/html/assets/question-big-receipt.png",
+  "./apps/enpa/html/assets/question-info.png",
+  "./apps/enpa/html/assets/question-receipt.png",
+  "./apps/enpa/html/assets/table-income.png",
+  "./apps/enpa/html/assets/table-position.png",
+  "./apps/enpa/html/assets/table-subscription.png",
+  "./apps/enpa/html/assets/table-trading.png",
+  "./apps/enpa/html/assets/thanks-bg.png",
+  "./apps/enpa/html/assets/thinking-man.png",
+  "./apps/enpa/html/assets/title-dollar.png",
+  "./apps/enpa/html/assets/audio/background_music.webm",
+  "./apps/enpa/html/assets/audio/click.webm",
+  "./apps/enpa/html/assets/audio/correct.webm",
+  "./apps/enpa/html/assets/audio/drag_pickup.webm",
+  "./apps/enpa/html/assets/audio/drop_snap.webm",
+  "./apps/enpa/html/assets/audio/hover.webm",
+  "./apps/enpa/html/assets/audio/popup_close.webm",
+  "./apps/enpa/html/assets/audio/popup_open.webm",
+  "./apps/enpa/html/assets/audio/typing-sound.webm",
+  "./apps/enpa/html/assets/audio/wrong.webm",
   "./og-image.png"
 ];
 
