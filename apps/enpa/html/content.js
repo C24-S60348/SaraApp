@@ -17,7 +17,7 @@
      subscription -> Layout 6   (Game - Subscription Account)
      trading      -> Layout 7   (Game - Trading Account)
      income       -> Layout 8   (Game - Income & Expenditure Account)
-     sfp          -> Layout 9   (Statement of Financial Position display)
+     sfp          -> Layout 9   (Statement of Financial Position — 2-step game)
      end          -> Layout End (THANK YOU)
 
    settings.flow
@@ -296,7 +296,16 @@ window.ENPA_CONTENT = {
       next: { x: 1797, y: 654, w: 198, h: 122 }
     },
 
-    /* Layout 9 — Statement of Financial Position (completed display; no slots/check) */
+    /* Layout 9 — Statement of Financial Position
+       The PPTX design puts the SFP table on one slide and all 19 answer
+       chips on a following "continue" slide, because there are too many to
+       fit around one table. So this final game is played in TWO STEPS on
+       the same table (slot positions are measured from the table rows):
+         Step 1 "Assets"              — 10 chips (labels + amounts)
+         Step 2 "Equity & Liabilities" — 9 chips, then CHECK ANSWERS
+       The arrow acts as Continue after Step 1 passes. A MAIN MENU button
+       (drawn by app.js for stepped boards) sits in the right margin.
+       Totals already printed on the table stay printed (13,277 / 47,777). */
     sfp: {
       heading: "",
       subheading: "",
@@ -307,31 +316,72 @@ window.ENPA_CONTENT = {
         { frame: 0, x: 172.2, y: 59.5, w: 170.8, h: 84.9 },
         { frame: 1, x: 1749, y: 84, w: 233.6, h: 143.5 }
       ],
-      chips: [
-        { frame: 48, text: "Sport equipment", tone: "red", x: 140, y: 400, w: 182.03, h: 51.3 },
-        { frame: 49, text: "Closing stock", tone: "gray", x: 140, y: 478, w: 182.03, h: 48.82 },
-        { frame: 50, text: "Cash", tone: "red", x: 140, y: 579, w: 182.03, h: 48.82 },
-        { frame: 51, text: "Accrued lockers rent", tone: "gray", x: 140, y: 674, w: 182.03, h: 48.82 },
-        { frame: 52, text: "Accrued subscription", tone: "red", x: 140, y: 765, w: 182.03, h: 51.3 },
-        { frame: 53, text: "Accumulated fund", tone: "gray2", x: 140, y: 847, w: 182.85, h: 48.82 },
-        { frame: 54, text: "600", tone: "gray2", x: 140, y: 925, w: 182.85, h: 48.82 },
-        { frame: 55, text: "2300", tone: "red", x: 140, y: 1000, w: 182.85, h: 48.82 },
-        { frame: 56, text: "34960", tone: "gray2", x: 364, y: 1000, w: 182.85, h: 48.82 },
-        { frame: 57, text: "145", tone: "red", x: 606, y: 1000, w: 182.03, h: 47.99 },
-        { frame: 58, text: "2560", tone: "gray2", x: 817, y: 1000, w: 182.85, h: 48.82 },
-        { frame: 59, text: "34500", tone: "red", x: 1043, y: 1000, w: 182.85, h: 48.82 },
-        { frame: 60, text: "47177", tone: "gray2", x: 1246, y: 1000, w: 182.03, h: 48.82 },
-        { frame: 61, text: "9917", tone: "red", x: 1467, y: 1000, w: 182.03, h: 47.99 },
-        { frame: 62, text: "790", tone: "gray2", x: 1700, y: 1000, w: 182.03, h: 48.82 },
-        { frame: 63, text: "9782", tone: "red", x: 1700, y: 859, w: 182.85, h: 48.82 },
-        { frame: 64, text: "Prepaid subscriptions", tone: "red", x: 1700, y: 735, w: 182.85, h: 49.64 },
-        { frame: 65, text: "Entrance subscriptions", tone: "gray2", x: 1700, y: 638, w: 182.85, h: 49.64 },
-        { frame: 66, text: "(+)surplus", tone: "gray2", x: 1700, y: 529, w: 182.85, h: 48.82 }
-      ],
-      slots: [],
-      checkAfter: 0,
-      scoreTotal: 0,
-      next: { x: 1793, y: 958, w: 198, h: 122 }
+      next: { x: 1805, y: 720, w: 198, h: 122 },
+      steps: [
+        {
+          label: "Assets",
+          checkButton: { x: 1707, y: 981, w: 357.4, h: 87.3 },
+          score: { x: 1707, y: 901, w: 336.42, h: 96.31 },
+          checkAfter: 10,
+          scoreTotal: 10,
+          // Tray: two rows of 5 chips along the bottom of the screen.
+          chips: [
+            { frame: 50, text: "Cash", tone: "red", x: 320, y: 955, w: 250, h: 44 },
+            { frame: 59, text: "34500", tone: "red", x: 585, y: 955, w: 250, h: 44 },
+            { frame: 51, text: "Accrued lockers rent", tone: "gray", x: 850, y: 955, w: 250, h: 44 },
+            { frame: 58, text: "2560", tone: "gray2", x: 1115, y: 955, w: 250, h: 44 },
+            { frame: 48, text: "Sport equipment", tone: "red", x: 1380, y: 955, w: 250, h: 44 },
+            { frame: 63, text: "9782", tone: "red", x: 320, y: 1035, w: 250, h: 44 },
+            { frame: 49, text: "Closing stock", tone: "gray", x: 585, y: 1035, w: 250, h: 44 },
+            { frame: 57, text: "145", tone: "red", x: 850, y: 1035, w: 250, h: 44 },
+            { frame: 52, text: "Accrued subscription", tone: "red", x: 1115, y: 1035, w: 250, h: 44 },
+            { frame: 62, text: "790", tone: "gray2", x: 1380, y: 1035, w: 250, h: 44 }
+          ],
+          // Slots measured from the table image (left 286, top 62, columns at
+          // x 500 / 920 / 1348; rows every ~45px starting y 210).
+          slots: [
+            { x: 500, y: 210, w: 400, h: 44, accept: [48] },
+            { x: 1348, y: 210, w: 380, h: 44, accept: [59] },
+            { x: 500, y: 300, w: 400, h: 44, accept: [49] },
+            { x: 920, y: 300, w: 280, h: 44, accept: [58] },
+            { x: 500, y: 345, w: 400, h: 44, accept: [50] },
+            { x: 920, y: 345, w: 280, h: 44, accept: [63] },
+            { x: 500, y: 391, w: 400, h: 44, accept: [51] },
+            { x: 920, y: 391, w: 280, h: 44, accept: [57] },
+            { x: 500, y: 436, w: 400, h: 44, accept: [52] },
+            { x: 920, y: 436, w: 280, h: 44, accept: [62] }
+          ]
+        },
+        {
+          label: "Equity &\nLiabilities",
+          checkButton: { x: 1707, y: 981, w: 357.4, h: 87.3 },
+          score: { x: 1707, y: 901, w: 336.42, h: 96.31 },
+          checkAfter: 9,
+          scoreTotal: 9,
+          chips: [
+            { frame: 66, text: "(+)surplus", tone: "gray2", x: 320, y: 955, w: 250, h: 44 },
+            { frame: 54, text: "600", tone: "gray2", x: 585, y: 955, w: 250, h: 44 },
+            { frame: 53, text: "Accumulated fund", tone: "gray2", x: 850, y: 955, w: 250, h: 44 },
+            { frame: 61, text: "9917", tone: "red", x: 1115, y: 955, w: 250, h: 44 },
+            { frame: 64, text: "Prepaid subscriptions", tone: "red", x: 1380, y: 955, w: 250, h: 44 },
+            { frame: 55, text: "2300", tone: "red", x: 450, y: 1035, w: 250, h: 44 },
+            { frame: 65, text: "Entrance subscriptions", tone: "gray2", x: 715, y: 1035, w: 250, h: 44 },
+            { frame: 56, text: "34960", tone: "gray2", x: 980, y: 1035, w: 250, h: 44 },
+            { frame: 60, text: "47177", tone: "gray2", x: 1245, y: 1035, w: 250, h: 44 }
+          ],
+          slots: [
+            { x: 500, y: 617, w: 400, h: 44, accept: [53] },
+            { x: 920, y: 617, w: 280, h: 44, accept: [56] },
+            { x: 500, y: 662, w: 400, h: 44, accept: [66] },
+            { x: 920, y: 662, w: 280, h: 44, accept: [61] },
+            { x: 500, y: 708, w: 400, h: 44, accept: [65] },
+            { x: 920, y: 708, w: 280, h: 44, accept: [55] },
+            { x: 1348, y: 753, w: 380, h: 44, accept: [60] },
+            { x: 500, y: 889, w: 400, h: 44, accept: [64] },
+            { x: 920, y: 889, w: 280, h: 44, accept: [54] }
+          ]
+        }
+      ]
     }
   },
 

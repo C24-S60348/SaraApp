@@ -218,11 +218,12 @@
     btn.addEventListener("pointerup", release);
     btn.addEventListener("pointerleave", release);
     btn.addEventListener("pointercancel", release);
+    btn._handler = onClick; // stepped boards (SFP) can swap this per step
     btn.addEventListener("click", function (e) {
       e.preventDefault();
       playSfx("click");
       release();
-      onClick();
+      btn._handler();
     });
 
     if (!visibleAtStart) btn.classList.add("hidden");
@@ -355,26 +356,30 @@
   }
 
   function buildBoard(screen, gKey, g, arrow) {
-    var slotsCfg = Array.isArray(g.slots) ? g.slots : [];
-    var canDrag = slotsCfg.length > 0;
-    var slots = slotsCfg.map(function (cfg) {
-      return { cfg: cfg, chip: null };
-    });
-    var placedCount = 0;
+    // Multi-step boards (SFP): g.steps = [{label, chips, slots, checkAfter,
+    // scoreTotal, checkButton, score}, ...]. Passing a step swaps the arrow
+    // handler to "continue to next step" instead of leaving the screen.
+    var steps = (Array.isArray(g.steps) && g.steps.length) ? g.steps : null;
+    var stepIdx = 0;
+    var curStep = steps ? steps[0] : g;
+    var stepEl = null;
+    var stepLabelEl = null;
 
+    var slots = [];
+    var placedCount = 0;
     var checkBtn = null;
     var scoreEl = null;
 
     function setPlacedCount(v) {
       placedCount = v;
       if (checkBtn) {
-        checkBtn.classList.toggle("hidden", placedCount < (g.checkAfter || 0));
+        checkBtn.classList.toggle("hidden", placedCount < (curStep.checkAfter || 0));
       }
     }
 
     function runCheck() {
       if (!checkBtn) return;
-      if (placedCount < (g.checkAfter || 0)) return;
+      if (placedCount < (curStep.checkAfter || 0)) return;
       var correct = 0;
       for (var i = 0; i < slots.length; i++) {
         var placed = slots[i].chip;
@@ -382,17 +387,27 @@
         var accept = slots[i].cfg.accept || [];
         if (accept.indexOf(placed.frame) !== -1) correct++;
       }
-      scoreEl.textContent = correct + "/" + g.scoreTotal;
-      if (correct === g.scoreTotal) {
+      scoreEl.textContent = correct + "/" + curStep.scoreTotal;
+      if (correct === curStep.scoreTotal) {
         playSfx("correct");
-        if (arrow) arrow.classList.remove("hidden");
+        if (arrow) {
+          arrow._handler = (steps && stepIdx < steps.length - 1) ? advanceStep : goNext;
+          arrow.classList.remove("hidden");
+        }
       } else {
         playSfx("wrong");
       }
     }
 
-    function addCheckAndScore() {
-      if (!g.checkButton) return;
+    function advanceStep() {
+      if (stepEl && stepEl.parentNode) stepEl.parentNode.removeChild(stepEl);
+      stepIdx++;
+      if (arrow) arrow.classList.add("hidden");
+      renderStep(steps[stepIdx]);
+    }
+
+    function addCheckAndScore(parentEl, step) {
+      if (!step.checkButton) return;
       checkBtn = document.createElement("button");
       checkBtn.type = "button";
       checkBtn.className = "check-btn hidden";
@@ -402,16 +417,16 @@
       img.alt = "";
       img.draggable = false;
       checkBtn.appendChild(img);
-      setRect(checkBtn, g.checkButton.x, g.checkButton.y, g.checkButton.w, g.checkButton.h);
+      setRect(checkBtn, step.checkButton.x, step.checkButton.y, step.checkButton.w, step.checkButton.h);
       checkBtn.addEventListener("click", function (e) {
         e.preventDefault();
         runCheck();
       });
-      screen.appendChild(checkBtn);
+      parentEl.appendChild(checkBtn);
 
       scoreEl = addText(
-        screen, "",
-        g.score.x, g.score.y, g.score.w, g.score.h,
+        parentEl, "",
+        step.score.x, step.score.y, step.score.w, step.score.h,
         { size: 30 }
       );
     }
@@ -533,8 +548,45 @@
       });
     });
 
-    // Editable answer chips (original pilihanjawapan frames rendered as pills)
-    (g.chips || []).forEach(function (c) {
+    // Step label + MAIN MENU button (multi-step boards only, e.g. SFP)
+    if (steps) {
+      stepLabelEl = addText(screen, "", 143, 430, 262, 150, { size: 27, bold: true });
+      var menuBtn = document.createElement("button");
+      menuBtn.type = "button";
+      menuBtn.className = "main-menu-btn";
+      menuBtn.setAttribute("aria-label", "Main menu");
+      menuBtn.textContent = "MAIN MENU";
+      menuBtn.style.background = "#fe6c59";
+      menuBtn.style.color = "#ffffff";
+      menuBtn.style.fontFamily = "Arial, Helvetica, sans-serif";
+      menuBtn.style.fontWeight = "700";
+      menuBtn.style.fontSize = "24px";
+      menuBtn.style.borderRadius = "999px";
+      setRect(menuBtn, 1745, 470, 250, 58);
+      menuBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        playSfx("click");
+        navigate("menu");
+      });
+      screen.appendChild(menuBtn);
+    }
+
+    function renderStep(step) {
+      curStep = step;
+      if (stepLabelEl) stepLabelEl.textContent = (step.label || "") + "\nStep " + (stepIdx + 1) + "/" + steps.length;
+      var slotsCfg = Array.isArray(step.slots) ? step.slots : [];
+      var canDrag = slotsCfg.length > 0;
+      slots = slotsCfg.map(function (cfg) { return { cfg: cfg, chip: null }; });
+      placedCount = 0;
+      checkBtn = null;
+      scoreEl = null;
+
+      stepEl = document.createElement("div");
+      stepEl.style.cssText = "position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;";
+      screen.appendChild(stepEl);
+
+      // Editable answer chips (original pilihanjawapan frames rendered as pills)
+      (step.chips || []).forEach(function (c) {
       var chip = {
         frame: c.frame,
         text: c.text,
@@ -552,19 +604,23 @@
       };
       var el = document.createElement("div");
       el.className = "chip tone-" + c.tone + (canDrag ? " draggable" : "");
+      el.style.pointerEvents = "auto";
       setRect(el, c.x, c.y, c.w, c.h);
       var label = document.createElement("span");
       label.className = "chip-label";
       label.textContent = c.text;
       el.appendChild(label);
-      screen.appendChild(el);
+      stepEl.appendChild(el);
       chip.el = el;
       chip.label = label;
       fitChipLabel(chip);
       if (canDrag) attachDrag(el, chip);
-    });
+      });
 
-    addCheckAndScore();
+      addCheckAndScore(stepEl, step);
+    }
+
+    renderStep(curStep);
   }
 
   /* ---------- Screen builders ---------- */
@@ -702,8 +758,9 @@
 
     // Arrow is created before the board so the board can reveal it on success.
     // Subscription starts with the arrow hidden until CHECK ANSWERS gives 12/12.
-    // Trading, Income and SFP show it immediately, exactly as in Layouts 7-9.
-    var arrowVisible = gKey !== "subscription";
+    // Trading and Income show it immediately, as in Layouts 7-8. Multi-step
+    // boards (SFP) start hidden and only appear after each CHECK ANSWERS.
+    var arrowVisible = gKey !== "subscription" && !(g.steps && g.steps.length);
     var arrow = g.next
       ? addArrow(screen, g.next, goNext, arrowVisible)
       : null;
