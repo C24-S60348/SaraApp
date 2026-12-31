@@ -35,6 +35,15 @@ window.ENPA_CONTENT = {
     flow: "full"            // "full" (default, all four games + Thank You) or "original" (export's 6 -> 7 -> intro path)
   },
 
+  /* ---------- CHECK ANSWERS pop-up wording ---------- */
+  messages: {
+    checkTitle: "Check Answers",
+    checkPerfectTitle: "Perfect!",
+    checkPerfectMsg: "All answers are correct — press the arrow to continue.",
+    checkTryMsg: "Green chips are correct. Red chips need fixing — drag them to the right slots, then check again.",
+    checkOk: "OK"
+  },
+
   /* ---------- Layout 1: cover ---------- */
   title: {
     main: "eNPA",

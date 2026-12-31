@@ -370,6 +370,35 @@
     var checkBtn = null;
     var scoreEl = null;
 
+    // CHECK ANSWERS result pop-up: how many right / wrong, with the
+    // correct chips highlighted green and wrong ones red (see runCheck).
+    var MSG = C.messages || {};
+    var checkPopup = document.createElement("div");
+    checkPopup.className = "check-popup hidden";
+    checkPopup.innerHTML =
+      '<div class="check-popup-card">' +
+      '<div class="check-popup-title"></div>' +
+      '<div class="check-popup-score"></div>' +
+      '<div class="check-popup-lines"></div>' +
+      '<div class="check-popup-msg"></div>' +
+      '<button type="button" class="check-popup-btn">' + (MSG.checkOk || "OK") + "</button></div>";
+    checkPopup.querySelector(".check-popup-btn").addEventListener("click", function (e) {
+      e.preventDefault();
+      playSfx("popup_close");
+      checkPopup.classList.add("hidden");
+    });
+    checkPopup.addEventListener("click", function (e) {
+      if (e.target === checkPopup) {
+        playSfx("popup_close");
+        checkPopup.classList.add("hidden");
+      }
+    });
+    screen.appendChild(checkPopup);
+    var popTitle = checkPopup.querySelector(".check-popup-title");
+    var popScore = checkPopup.querySelector(".check-popup-score");
+    var popLines = checkPopup.querySelector(".check-popup-lines");
+    var popMsg = checkPopup.querySelector(".check-popup-msg");
+
     function setPlacedCount(v) {
       placedCount = v;
       if (checkBtn) {
@@ -385,10 +414,26 @@
         var placed = slots[i].chip;
         if (!placed) continue;
         var accept = slots[i].cfg.accept || [];
-        if (accept.indexOf(placed.frame) !== -1) correct++;
+        var ok = accept.indexOf(placed.frame) !== -1;
+        if (ok) correct++;
+        // Highlight: green = already right, red (shake) = needs fixing.
+        placed.el.classList.remove("chip-correct", "chip-wrong");
+        void placed.el.offsetWidth; // restart the shake animation
+        placed.el.classList.add(ok ? "chip-correct" : "chip-wrong");
       }
       scoreEl.textContent = correct + "/" + curStep.scoreTotal;
-      if (correct === curStep.scoreTotal) {
+      var perfect = correct === curStep.scoreTotal;
+      popTitle.textContent = perfect ? (MSG.checkPerfectTitle || "Perfect!") : (MSG.checkTitle || "Check Answers");
+      popTitle.className = "check-popup-title " + (perfect ? "perfect" : "tryagain");
+      popScore.textContent = correct + " / " + curStep.scoreTotal;
+      popLines.innerHTML =
+        '<span class="pop-ok">Correct: ' + correct + "</span>" +
+        '<span class="pop-bad">Wrong: ' + (curStep.scoreTotal - correct) + "</span>";
+      popMsg.textContent = perfect
+        ? (MSG.checkPerfectMsg || "All answers are correct.")
+        : (MSG.checkTryMsg || "");
+      checkPopup.classList.remove("hidden");
+      if (perfect) {
         playSfx("correct");
         if (arrow) {
           arrow._handler = (steps && stepIdx < steps.length - 1) ? advanceStep : goNext;
@@ -440,6 +485,7 @@
         var p0 = clientToStage(e.clientX, e.clientY);
         var pointerId = e.pointerId;
         chip.dragging = true;
+        el.classList.remove("chip-correct", "chip-wrong");
         el.classList.add("dragging");
         el.style.zIndex = String(++topZ);
         playSfx("drag_pickup");
