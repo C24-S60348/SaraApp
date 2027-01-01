@@ -66,6 +66,27 @@ window.APPS = [
     ]
   },
   {
+    id: "lari",
+    title: "Lari Lari",
+    desc: "A fast two-player reading race. Read the clue, tap the answer and jump past obstacles to the finish line!",
+    link: "games/lari/index.html",
+    items: [
+      { t: "Menu with animated hero and 3 modes: Quick Game, Search Lobby, 2 Players 1 Screen", done: true },
+      { t: "32 early-reader picture/word questions with 2-3 big buttons, read-aloud speaker and keyboard keys", done: true },
+      { t: "Local 2-player split screen; face-to-face flipped layout on upright phones", done: true },
+      { t: "Quick Game online auto-match (no room code) with synced 3-2-1 countdown", done: true },
+      { t: "Search Lobby: live open-room list, Join, Open a Room, cancel and disconnect cleanup", done: true },
+      { t: "Online race: opponent on top, you below, live progress bars, ranks and same winner on both screens", done: true },
+      { t: "Obstacle pop / jump / stumble animations, sound effects, confetti and result modal", done: true },
+      { t: "Saved friendly player names for online races (no typing needed)", done: true },
+      { t: "Replace code-drawn runners, obstacles and menu hero with Canva illustrations", done: false },
+      { t: "Record voice-over for questions (more reliable than browser speech)", done: false },
+      { t: "Background music", done: false },
+      { t: "More question packs (Bahasa Melayu, phonics, colours) and a question editor", done: false },
+      { t: "Clean up old lariRooms automatically", done: false }
+    ]
+  },
+  {
     id: "pets",
     title: "Pet Puzzle Battle",
     desc: "Two players, two pets. Take turns matching blocks. Match your pet's colour to hit the enemy.",

@@ -18,6 +18,18 @@ GitHub Pages hosts these files for free. Flask (Python) needs a running server, 
 ## Change something
 Just tell Claude, e.g. "make the title red" or "add a Gallery page". Claude edits the files and pushes. Refresh the link after ~1 minute (hard refresh: Ctrl+Shift+R).
 
+## Project `.md` hint files (read this first!)
+Every project in this repo keeps a `.md` hint file inside its own folder, for example **`games/lari/LARI.md`**. It records the goal, plan, Firebase paths, asset todo list, test checklist and next steps.
+
+**For every AI / future project:**
+1. **Search first.** Before changing anything, look for the project's `.md` hint file (search all `*.md` files, skipping `.git`, e.g. `find . -path ./.git -prune -o -name '*.md' -print`). Read the matching project `.md` in full before opening or editing its code.
+2. **Follow it.** Treat its Goal, plan, todo list and rules as the project brief. Do not skip steps or delete its notes.
+3. **Update it every step** (or every few steps). Mark finished items, add decisions/bugs/files changed, and write the next move so a fresh chat can continue without guessing.
+4. **Compact after updating.** Run `/compact` on the chat after updating the hint file, especially before starting a new big step, so the updated `.md` carries the plan forward.
+5. If a project has no `.md` yet, create one in its folder (e.g. `games/lari/LARI.md`) before starting work.
+
+The casual notes below are still useful; the project `.md` is the detailed working plan.
+
 ## Reference folder / big assets (keep the repo light)
 - **NEVER delete a reference file until you have read it first**, and never delete the `reference/` folder itself. Only delete temporary files inside it after implementation is successful.
 - Keep the `reference/` folder itself (do not delete the folder).
@@ -40,6 +52,13 @@ Visitors can change a card's status in their own browser, but that is only saved
 
 ## Tanam Tanam game
 Files are in `games/tanam/`. Plant info is in `plants.js`. The plant pictures are drawings made in code (no emoji). They are placeholders and can be replaced with Canva images.
+
+## Lari Lari game
+Files are in `games/lari/` (`index.html`, `lari.css`, `questions.js`, `art.js`, `lari.js`, and the project plan/hint file **`LARI.md`**). Two players race; each obstacle asks a very simple 2–3 button question for early readers. Modes:
+- **Quick Game** — online auto-match (no codes).
+- **Search Lobby** — live list of open races; tap Join, or Open a Room to host.
+- **2 Players, 1 Screen** — local split screen (P2 flipped on upright phones, same as Tanam Tanam).
+Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and update its progress log afterward. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`.
 
 ## Home page = list of apps
 Each card on the home page is one app (Tanam Tanam, Pet Puzzle Battle, Zuma Duo). "Read more" shows what is still to do inside it. The data is in `data/todos.js`.

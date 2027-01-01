@@ -1,6 +1,6 @@
 // App-shell service worker: the installed PWA opens immediately and works offline
 // after the first visit. Pages still update from the network when online.
-const CACHE = "saraapp-shell-v16";
+const CACHE = "saraapp-shell-v17";
 const CORE = [
   "./",
   "./index.html",
@@ -35,6 +35,11 @@ const CORE = [
   "./apps/enpa/html/style.css?v=16",
   "./apps/enpa/html/content.js?v=16",
   "./apps/enpa/html/app.js?v=16",
+  "./games/lari/index.html",
+  "./games/lari/lari.css",
+  "./games/lari/questions.js",
+  "./games/lari/art.js",
+  "./games/lari/lari.js",
   "./apps/enpa/html/assets/bg-cream.png",
   "./apps/enpa/html/assets/bg-main.png",
   "./apps/enpa/html/assets/btn-arrow.png",

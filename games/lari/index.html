@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lari Lari · SaraApp</title>
+  <meta name="description" content="Lari Lari: a fast two-player reading race. Answer simple questions to jump past obstacles and reach the finish line first!">
+  <meta name="theme-color" content="#ffb23f">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="stylesheet" href="lari.css">
+</head>
+<body class="lari-page">
+  <header class="topbar">
+    <a class="pill" href="../../index.html">Home</a>
+    <span class="top-actions">
+      <button class="pill" id="btn-how" type="button" aria-label="How to play">? Help</button>
+      <button class="pill" id="btn-sound" type="button"></button>
+      <button class="pill" id="btn-menu" type="button" hidden>Menu</button>
+    </span>
+  </header>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <section class="screen screen-menu" id="screen-menu">
+    <div class="menu-hero" id="menu-hero" aria-hidden="true"></div>
+    <div class="menu-copy">
+      <p class="eyebrow">Two-player race</p>
+      <h1 class="logo">Lari <span>Lari</span></h1>
+      <p class="tagline">Run fast. Answer smart. Cross the finish line first!</p>
+    </div>
+    <div class="menu-actions">
+      <button class="menu-btn quick" id="btn-quick" type="button">
+        <span class="menu-ico" aria-hidden="true">⚡</span>
+        <span class="menu-txt"><b>Quick Game</b><small>Find a runner now</small></span>
+        <span class="menu-arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="menu-btn lobby" id="btn-lobby" type="button">
+        <span class="menu-ico" aria-hidden="true">🔍</span>
+        <span class="menu-txt"><b>Search Lobby</b><small>Browse open races</small></span>
+        <span class="menu-arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="menu-btn local" id="btn-local" type="button">
+        <span class="menu-ico" aria-hidden="true">👥</span>
+        <span class="menu-txt"><b>2 Players, 1 Screen</b><small>Play face to face</small></span>
+        <span class="menu-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div class="menu-tips" aria-label="How to play">
+      <span class="tip"><i>1</i> Tap the right answer</span>
+      <span class="tip"><i>2</i> Jump past the obstacle</span>
+      <span class="tip"><i>3</i> First to 10 wins!</span>
+    </div>
+  </section>
+
+  <!-- ============ SEARCH LOBBY ============ -->
+  <section class="screen screen-lobby" id="screen-lobby" hidden>
+    <div class="lobby-head">
+      <div>
+        <p class="eyebrow">Online</p>
+        <h2>Search Lobby</h2>
+        <p class="sub">Pick an open race and tap Join. No codes needed!</p>
+      </div>
+      <button class="btn primary" id="btn-open-room" type="button">+ Open a Room</button>
+    </div>
+    <div class="lobby-bar">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span id="lobby-status">Looking for races…</span>
+      <button class="pill small" id="btn-lobby-refresh" type="button">Refresh</button>
+    </div>
+    <div class="lobby-list" id="lobby-list" aria-live="polite"></div>
+    <div class="lobby-empty" id="lobby-empty" hidden>
+      <div class="empty-art" aria-hidden="true">🏁</div>
+      <h3>No open races yet</h3>
+      <p>Open a room and wait for someone to join, or try Quick Game.</p>
+      <div class="empty-actions">
+        <button class="btn primary" id="btn-empty-open" type="button">Open a Room</button>
+        <button class="btn ghost" id="btn-empty-quick" type="button">Quick Game</button>
+      </div>
+    </div>
+    <button class="btn ghost lobby-back" id="btn-lobby-back" type="button">← Back to Menu</button>
+  </section>
+
+  <!-- ============ RACE ============ -->
+  <section class="screen screen-game" id="screen-game" hidden>
+    <div class="race-banner" id="race-banner" aria-live="polite"></div>
+    <main class="arena" id="arena">
+      <section class="lane" id="lane-0"></section>
+      <section class="lane" id="lane-1"></section>
+    </main>
+  </section>
+
+  <!-- countdown -->
+  <div class="countdown" id="countdown" hidden aria-live="assertive"><span id="count-text">3</span></div>
+
+  <!-- matchmaking / waiting -->
+  <div class="overlay" id="overlay-match" hidden>
+    <div class="modal match-modal" role="dialog" aria-modal="true" aria-labelledby="match-title">
+      <div class="match-anim" id="match-anim" aria-hidden="true"></div>
+      <div class="spinner" id="match-spinner" aria-hidden="true"></div>
+      <h2 id="match-title">Looking for a runner…</h2>
+      <p id="match-text">Searching the lobby for someone ready to race.</p>
+      <button class="btn ghost" id="match-cancel" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- result -->
+  <div class="overlay" id="overlay-result" hidden>
+    <div class="modal result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result-burst" id="result-burst" aria-hidden="true"></div>
+      <div class="result-trophy" id="result-trophy" aria-hidden="true">🏆</div>
+      <h2 id="result-title">You win!</h2>
+      <p id="result-sub"></p>
+      <div class="result-rows" id="result-rows"></div>
+      <div class="result-actions" id="result-actions"></div>
+    </div>
+  </div>
+
+  <!-- generic dialog (help, confirm, errors) -->
+  <div class="overlay" id="overlay-dialog" hidden>
+    <div class="modal dialog-modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+      <div class="dialog-actions" id="dialog-actions"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="../../js/sfx.js"></script>
+  <script src="questions.js"></script>
+  <script src="art.js"></script>
+  <script src="lari.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
+</body>
+</html>
