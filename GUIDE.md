@@ -69,6 +69,14 @@ Files are in `games/lari3d/` (`index.html`, `lari3d.css`, `engine.js`, `world.js
 - **Fallback:** if WebGL2 is missing, a card links to the 2D game. The 2D top bar links here with **✦ 3D**.
 Read `LARI3D.md` before editing and update its progress log afterward.
 
+## Chess Coach
+Files are in `games/chess/` (`index.html`, `chess.css`, `engine.js`, `data.js`, `coach.js` and the project plan/hint file **`CHESS.md`**). It adapts to the player's skills (tactics, openings, endgames, playing):
+- **Coach tab** — onboarding level question, skill bars, estimated rating, today's plan, progress stats and quick tips.
+- **Play** — play the AI coach (Pawn / Knight / Bishop / Queen) with a review after each move (best / good / inaccuracy / mistake / blunder), plus hint, undo, flip and promotion.
+- **Openings** — 7 verified openings with notes per move, key ideas and a practice mode.
+- **Puzzles** — 3 packs (Mate in 1, Tactics, Endgames), 13 verified puzzles with hints and solutions.
+Content (openings, puzzles, feedback texts, levels) lives in `data.js`. Progress is saved in the browser and can be synced with a 4-letter code at `chessCoachRooms/<CODE>` (no rule change). Read `CHESS.md` before editing. Top bar links to the game from the home page "Chess Coach" card.
+
 ## Home page = list of apps
 Each card on the home page is one app (Tanam Tanam, Pet Puzzle Battle, Zuma Duo). "Read more" shows what is still to do inside it. The data is in `data/todos.js`.
 

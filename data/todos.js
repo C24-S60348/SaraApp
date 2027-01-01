@@ -16,6 +16,21 @@ window.APPS = [
     ]
   },
   {
+    id: "chess",
+    title: "Chess Coach",
+    desc: "Adaptive chess coach: play the AI with move-by-move feedback, learn openings step by step and solve tactics puzzles. Your skills grow as you train.",
+    link: "games/chess/index.html",
+    items: [
+      { t: "Adaptive coach dashboard: skill profile, welcome onboarding and daily plan", done: true },
+      { t: "Play vs coach (Pawn / Knight / Bishop / Queen) with hint, undo, flip and move feedback", done: true },
+      { t: "Opening lab: 7 openings with move explanations, key ideas and practice mode", done: true },
+      { t: "13 puzzles in Mate in 1, Tactics and Endgames packs with hints and solutions", done: true },
+      { t: "Online progress sync with a 4-letter code (Firebase)", done: true },
+      { t: "Test the online sync with two real devices", done: false },
+      { t: "Add more openings and puzzles", done: false }
+    ]
+  },
+  {
     id: "planner",
     title: "Event Plan Maker",
     desc: "Plan a committee event: timeline with buffer, checklist, emcee script, deco notes and feedback form.",

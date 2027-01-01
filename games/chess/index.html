@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chess Coach · SaraApp</title>
+  <meta name="description" content="Chess Coach: play against an adaptive coach, learn openings step by step and solve tactics puzzles. Your skills grow as you train.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="chess.css">
+</head>
+<body class="cc-page">
+  <header class="cc-top">
+    <a class="pill" href="../../index.html">← Home</a>
+    <div class="cc-brand"><span class="cc-logo" aria-hidden="true"><svg viewBox="0 0 45 45" focusable="false"><path d="M13.5 36 C13.5 31 15.5 27 19 24.5 L14.5 23.5 C12 22.8 11.2 19.8 13 17.5 L20 9.5 C21.8 7.4 25 7.8 26.4 10.2 C28 13.5 28 17 30.5 20.5 C33.5 24.5 34 29 34 36 Z"/><circle class="eye" cx="18.2" cy="15.2" r="1.15"/><rect x="10" y="36" width="25" height="5" rx="2.5"/></svg></span><span>Chess <b>Coach</b></span></div>
+    <span class="top-actions">
+      <button class="pill" id="btn-sound" type="button"></button>
+    </span>
+  </header>
+
+  <nav class="cc-tabs" aria-label="Chess Coach sections">
+    <button class="cc-tab active" data-tab="coach" type="button"><span aria-hidden="true">🧠</span> Coach</button>
+    <button class="cc-tab" data-tab="play" type="button"><span aria-hidden="true">🎮</span> Play</button>
+    <button class="cc-tab" data-tab="openings" type="button"><span aria-hidden="true">📖</span> Openings</button>
+    <button class="cc-tab" data-tab="puzzles" type="button"><span aria-hidden="true">🧩</span> Puzzles</button>
+  </nav>
+
+  <main class="cc-wrap">
+    <!-- ================= COACH ================= -->
+    <section id="screen-coach" class="cc-screen active">
+      <div id="onboarding" class="card cc-welcome" hidden>
+        <p class="eyebrow">Welcome to your chess gym</p>
+        <h1>What's your chess level?</h1>
+        <p class="cc-muted">The coach starts from your answer and adapts as you solve puzzles, learn openings and play games.</p>
+        <div id="onboarding-options" class="onboard-grid"></div>
+        <div class="onboard-sync">
+          <p class="cc-muted small">Already trained on another device? Load your progress with your 4-letter code.</p>
+          <div class="sync-row">
+            <input id="sync-code-onboard" class="cc-input code" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Sync code">
+            <button class="btn" id="btn-sync-load-onboard" type="button">Load my progress</button>
+          </div>
+          <p id="sync-status-onboard" class="small cc-muted" role="status"></p>
+        </div>
+      </div>
+
+      <div id="dashboard" hidden>
+        <div class="card cc-hero">
+          <div class="cc-hero-glow" aria-hidden="true"></div>
+          <p class="eyebrow">Your chess coach</p>
+          <h1 id="coach-greeting">Ready to train?</h1>
+          <p id="coach-sub" class="cc-muted">A few minutes a day makes a big difference.</p>
+          <div class="cc-hero-row">
+            <div class="cc-level-badge"><span id="coach-level-icon">🌱</span><div><small>Estimated level</small><b id="coach-level-name">Beginner</b><span id="coach-rating">≈ 600</span></div></div>
+            <button class="btn primary" id="btn-quick-workout" type="button">⚡ Quick workout</button>
+          </div>
+        </div>
+
+        <div class="cc-grid-2">
+          <div class="card cc-skills">
+            <h2>Your chess skills</h2>
+            <p class="cc-muted small">They grow every time you train.</p>
+            <div id="skill-bars"></div>
+          </div>
+          <div class="card cc-plan">
+            <h2>Today's plan</h2>
+            <p class="cc-muted small">Picked from your weakest areas.</p>
+            <div id="plan-list"></div>
+          </div>
+        </div>
+
+        <div class="card cc-stats">
+          <h2>Progress</h2>
+          <div id="stat-grid" class="stat-grid"></div>
+        </div>
+
+        <div id="basics-list" class="cc-grid-3"></div>
+
+        <div class="card cc-sync">
+          <div>
+            <h2>Save your progress online</h2>
+            <p class="cc-muted small">Use a 4-letter code to load your skills on another device.</p>
+          </div>
+          <div class="sync-row">
+            <input id="sync-code" class="cc-input code" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Sync code">
+            <button class="btn primary" id="btn-sync-save" type="button">Save</button>
+            <button class="btn" id="btn-sync-load" type="button">Load</button>
+            <button class="btn ghost" id="btn-reset-profile" type="button">Reset</button>
+          </div>
+          <p id="sync-status" class="small cc-muted" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PLAY ================= -->
+    <section id="screen-play" class="cc-screen">
+      <div id="play-setup">
+        <p class="eyebrow">Play</p>
+        <h1 class="cc-title">Face the coach</h1>
+        <p class="cc-muted">Every move gets a quick review — best, good, inaccuracy, mistake or blunder.</p>
+        <div class="card cc-setup-card">
+          <h2>Your colour</h2>
+          <div class="seg" id="side-pick" role="group" aria-label="Choose colour">
+            <button class="seg-btn active" data-side="white" type="button">⚪ White</button>
+            <button class="seg-btn" data-side="black" type="button">⚫ Black</button>
+            <button class="seg-btn" data-side="random" type="button">🎲 Random</button>
+          </div>
+
+          <h2>Coach strength</h2>
+          <div id="level-pick" class="level-grid"></div>
+          <p id="level-recommend" class="cc-muted small"></p>
+
+          <label class="cc-check"><input type="checkbox" id="coach-feedback" checked> Coach feedback after each move</label>
+          <button class="btn primary big" id="btn-start-game" type="button">Start game</button>
+        </div>
+      </div>
+
+      <div id="play-game" hidden>
+        <div class="cc-game-layout">
+          <div class="cc-board-col">
+            <div class="cc-player-tag" id="play-top-tag"></div>
+            <div id="play-board" class="cc-board" aria-label="Chess board"></div>
+            <div class="cc-player-tag" id="play-bottom-tag"></div>
+          </div>
+          <aside class="cc-side">
+            <div class="card cc-status-card">
+              <span id="play-status" class="cc-status" role="status">Your move</span>
+              <span id="play-thinking" class="cc-thinking" hidden>Coach is thinking…</span>
+            </div>
+            <div class="card cc-feedback-card" id="play-feedback-card">
+              <div class="cc-fb-icon" id="play-fb-icon">🎓</div>
+              <div>
+                <b id="play-fb-label">Coach is watching</b>
+                <p id="play-fb-tip">Make your move — I'll tell you how it went.</p>
+              </div>
+            </div>
+            <div class="cc-btn-grid">
+              <button id="btn-hint" class="btn" type="button">💡 Hint</button>
+              <button id="btn-undo" class="btn" type="button">↶ Undo</button>
+              <button id="btn-flip" class="btn" type="button">⇅ Flip</button>
+              <button id="btn-resign" class="btn danger" type="button">⚑ Resign</button>
+              <button id="btn-new-game" class="btn" type="button">＋ New game</button>
+              <button id="btn-back-setup" class="btn" type="button">⚙ Setup</button>
+            </div>
+            <div class="card cc-moves-card">
+              <h3>Moves</h3>
+              <div id="play-moves" class="cc-moves"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= OPENINGS ================= -->
+    <section id="screen-openings" class="cc-screen">
+      <div id="openings-list">
+        <p class="eyebrow">Learn</p>
+        <h1 class="cc-title">Opening lab</h1>
+        <p class="cc-muted">Step through the moves, understand the ideas, then practise them on the board.</p>
+        <div id="openings-grid" class="cc-openings-grid"></div>
+      </div>
+
+      <div id="opening-study" hidden>
+        <div class="cc-view-head">
+          <button class="btn small" id="btn-opening-back" type="button">← Openings</button>
+          <div>
+            <h1 id="opening-name"></h1>
+            <p id="opening-meta" class="cc-muted"></p>
+          </div>
+        </div>
+        <div class="cc-game-layout">
+          <div class="cc-board-col">
+            <div id="opening-board" class="cc-board" aria-label="Opening board"></div>
+            <div id="opening-practice-msg" class="cc-banner" role="status" hidden></div>
+          </div>
+          <aside class="cc-side">
+            <div class="card cc-opening-note">
+              <div class="cc-step-row" id="opening-step-row">
+                <button id="btn-open-start" type="button" aria-label="Start of line">⏮</button>
+                <button id="btn-open-prev" type="button" aria-label="Previous move">◀</button>
+                <span id="opening-step-label">Start</span>
+                <button id="btn-open-next" type="button" aria-label="Next move">▶</button>
+                <button id="btn-open-end" type="button" aria-label="End of line">⏭</button>
+              </div>
+              <p id="opening-note"></p>
+            </div>
+            <div class="card cc-moves-card">
+              <h3>Line</h3>
+              <div id="opening-moves" class="cc-moves"></div>
+            </div>
+            <div class="card cc-ideas">
+              <h3>Key ideas</h3>
+              <ul id="opening-ideas"></ul>
+              <p id="opening-trap" class="cc-trap"></p>
+            </div>
+            <div class="cc-btn-row">
+              <button id="btn-opening-practice" class="btn primary" type="button">▶ Practice this opening</button>
+              <button id="btn-opening-study-mode" class="btn" type="button" hidden>📖 Study mode</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PUZZLES ================= -->
+    <section id="screen-puzzles" class="cc-screen">
+      <div id="packs-list">
+        <p class="eyebrow">Train</p>
+        <h1 class="cc-title">Puzzle arena</h1>
+        <p class="cc-muted">Find the best move. Take your time, use a hint if you need it, and learn from the explanation.</p>
+        <div id="packs-grid" class="cc-packs-grid"></div>
+      </div>
+
+      <div id="puzzle-view" hidden>
+        <div class="cc-view-head">
+          <button class="btn small" id="btn-pack-back" type="button">← Puzzles</button>
+          <div>
+            <h1 id="puzzle-pack-title"></h1>
+            <p id="puzzle-counter" class="cc-muted"></p>
+          </div>
+        </div>
+        <div class="cc-game-layout">
+          <div class="cc-board-col">
+            <div class="cc-puzzle-goal" id="puzzle-goal"></div>
+            <div id="puzzle-board" class="cc-board" aria-label="Puzzle board"></div>
+          </div>
+          <aside class="cc-side">
+            <div class="card cc-puzzle-info">
+              <h2 id="puzzle-name"></h2>
+              <p id="puzzle-feedback" class="cc-feedback-msg" role="status"></p>
+              <div class="cc-btn-row">
+                <button id="btn-puzzle-hint" class="btn" type="button">💡 Hint</button>
+                <button id="btn-puzzle-solution" class="btn" type="button">👁 Solution</button>
+                <button id="btn-puzzle-reset" class="btn" type="button">↺ Reset</button>
+              </div>
+            </div>
+            <div class="card cc-puzzle-explain" id="puzzle-explain" hidden>
+              <h3>Why it works</h3>
+              <p id="puzzle-explain-text"></p>
+            </div>
+            <div class="cc-btn-row">
+              <button id="btn-puzzle-prev" class="btn" type="button">← Prev</button>
+              <button id="btn-puzzle-next" class="btn primary" type="button">Next →</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Result overlay -->
+  <div class="cc-overlay" id="overlay-result" hidden>
+    <div class="cc-modal card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="cc-result-emoji" id="result-emoji" aria-hidden="true">🏆</div>
+      <h2 id="result-title">Game over</h2>
+      <p id="result-sub" class="cc-muted"></p>
+      <div id="result-stats" class="cc-result-stats"></div>
+      <div class="cc-modal-actions">
+        <button id="btn-again" class="btn primary" type="button">Play again</button>
+        <button id="btn-result-coach" class="btn" type="button">Back to Coach</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promotion overlay -->
+  <div class="cc-overlay" id="overlay-promo" hidden>
+    <div class="cc-modal card small" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+      <h2 id="promo-title">Promote your pawn</h2>
+      <div id="promo-choices" class="promo-grid"></div>
+      <button id="btn-promo-cancel" class="btn" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="../../js/sfx.js"></script>
+  <script src="engine.js"></script>
+  <script src="data.js"></script>
+  <script src="coach.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
+</body>
+</html>
