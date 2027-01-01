@@ -191,6 +191,8 @@ window.ENPA_CONTENT = {
       heading: "Game",
       subheading: "Mix & Match",
       table: "assets/table-trading.png",
+      // Shorter chips so they sit inside the table's thin rows.
+      chipSize: { w: 240, h: 44 },
       labels: [],
       decor: [],
       thumbs: [
@@ -242,6 +244,8 @@ window.ENPA_CONTENT = {
       heading: "Game",
       subheading: "Mix & Match",
       table: "assets/table-income.png",
+      // Shorter chips so they sit inside the table's thin rows.
+      chipSize: { w: 240, h: 44 },
       labels: [],
       decor: [],
       thumbs: [

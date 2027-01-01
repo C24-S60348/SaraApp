@@ -159,6 +159,23 @@ body {
   display: none !important;
 }
 
+/* ---------- Dimmed table cells (not valid drop targets for this step) ---------- */
+
+.cell-dim-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+.cell-dim {
+  position: absolute;
+  background: rgba(35, 35, 35, 0.5);
+  pointer-events: none;
+}
+
 /* ---------- Mix & Match answer chips ---------- */
 
 .chip {

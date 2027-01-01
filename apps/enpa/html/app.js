@@ -26,6 +26,44 @@
     sfp: { x: 928, y: 489, w: 1284, h: 854 }
   };
 
+  // Table cell grid lines measured from each table image. Data rows only
+  // (the coloured title row is left out). Used to dim cells that cannot take
+  // a chip on the current step; valid cells stay bright.
+  var CELL_GRID = {
+    subscription: {
+      imgW: 1660, imgH: 462,
+      cols: [8, 189.5, 508.5, 794.5, 973.5, 1322.5, 1648],
+      rows: [66, 163, 260, 356.5, 453]
+    },
+    trading: {
+      imgW: 1540, imgH: 482,
+      cols: [14, 374.5, 801.5, 1176.5, 1519.5],
+      rows: [101, 151.5, 202.5, 253, 314, 364.5, 415.5, 466]
+    },
+    income: {
+      imgW: 1870, imgH: 572,
+      cols: [8.5, 619.5, 895.5, 1613.5, 1855.5],
+      rows: [120.5, 189.5, 251.5, 313.5, 375.5, 438, 500.5, 562.5]
+    },
+    sfp: {
+      imgW: 1284, imgH: 854,
+      cols: [3, 425.5, 844, 1281],
+      rows: [79.5, 125, 170, 215.5, 261, 306, 351.5, 397, 442, 487.5, 533, 578, 623.5, 669, 714, 759, 805, 850]
+    }
+  };
+
+  function cellIndex(lines, v) {
+    var nearest = -1;
+    var best = Infinity;
+    for (var i = 0; i < lines.length - 1; i++) {
+      if (v >= lines[i] && v <= lines[i + 1]) return i;
+      var mid = (lines[i] + lines[i + 1]) / 2;
+      var d = Math.abs(v - mid);
+      if (d < best) { best = d; nearest = i; }
+    }
+    return nearest;
+  }
+
   /* ---------- Audio ---------- */
 
   var SFX_FILES = {
@@ -564,9 +602,47 @@
       });
     }
 
-    // Background table
+    // Background table + dim layer for non-droppable cells
     var rect = TABLE_RECT[gKey];
-    if (rect) addImage(screen, g.table, rect.x, rect.y, rect.w, rect.h);
+    var dimLayer = null;
+    if (rect) {
+      addImage(screen, g.table, rect.x, rect.y, rect.w, rect.h);
+      if (CELL_GRID[gKey]) {
+        dimLayer = document.createElement("div");
+        dimLayer.className = "cell-dim-layer";
+        screen.appendChild(dimLayer);
+      }
+    }
+
+    function renderCellDim(slotsCfg) {
+      if (!dimLayer || !rect) return;
+      var grid = CELL_GRID[gKey];
+      dimLayer.innerHTML = "";
+      var left = rect.x - rect.w / 2;
+      var top = rect.y - rect.h / 2;
+      var sx = rect.w / grid.imgW;
+      var sy = rect.h / grid.imgH;
+      var cols = grid.cols.map(function (x) { return left + x * sx; });
+      var rows = grid.rows.map(function (y) { return top + y * sy; });
+      var used = {};
+      (slotsCfg || []).forEach(function (slot) {
+        var ci = cellIndex(cols, slot.x);
+        var ri = cellIndex(rows, slot.y);
+        if (ci >= 0 && ri >= 0) used[ri + ":" + ci] = true;
+      });
+      for (var r = 0; r < rows.length - 1; r++) {
+        for (var c = 0; c < cols.length - 1; c++) {
+          if (used[r + ":" + c]) continue;
+          var cell = document.createElement("div");
+          cell.className = "cell-dim";
+          cell.style.left = cols[c] + "px";
+          cell.style.top = rows[r] + "px";
+          cell.style.width = (cols[c + 1] - cols[c]) + "px";
+          cell.style.height = (rows[r + 1] - rows[r]) + "px";
+          dimLayer.appendChild(cell);
+        }
+      }
+    }
 
     // Fixed table labels (subscription dates and totals)
     (g.labels || []).forEach(function (l) {
@@ -622,6 +698,8 @@
       if (stepLabelEl) stepLabelEl.textContent = (step.label || "") + "\nStep " + (stepIdx + 1) + "/" + steps.length;
       var slotsCfg = Array.isArray(step.slots) ? step.slots : [];
       var canDrag = slotsCfg.length > 0;
+      var chipSize = step.chipSize || g.chipSize || null;
+      renderCellDim(slotsCfg);
       slots = slotsCfg.map(function (cfg) { return { cfg: cfg, chip: null }; });
       placedCount = 0;
       checkBtn = null;
@@ -633,12 +711,14 @@
 
       // Editable answer chips (original pilihanjawapan frames rendered as pills)
       (step.chips || []).forEach(function (c) {
+      var cw = chipSize ? chipSize.w : c.w;
+      var ch = chipSize ? chipSize.h : c.h;
       var chip = {
         frame: c.frame,
         text: c.text,
         tone: c.tone,
-        w: c.w,
-        h: c.h,
+        w: cw,
+        h: ch,
         trayX: c.x,
         trayY: c.y,
         cx: c.x,
@@ -651,7 +731,7 @@
       var el = document.createElement("div");
       el.className = "chip tone-" + c.tone + (canDrag ? " draggable" : "");
       el.style.pointerEvents = "auto";
-      setRect(el, c.x, c.y, c.w, c.h);
+      setRect(el, c.x, c.y, cw, ch);
       var label = document.createElement("span");
       label.className = "chip-label";
       label.textContent = c.text;
