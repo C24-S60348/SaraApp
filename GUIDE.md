@@ -25,6 +25,12 @@ Just tell Claude, e.g. "make the title red" or "add a Gallery page". Claude edit
 - Keep only the assets the app actually uses. Delete temporary reference files once the feature is implemented, but keep the `reference/` folder.
 - When using a reference, make a quick checklist of what to look at/copy (UI idea, game rules, Firebase/room flow, assets needed) and confirm what is actually needed before keeping any files.
 
+## Tools, servers and logs (avoid huge files)
+- **Never start Xvfb** (the virtual display). If it is truly needed, ask the user first, send its logs to `/dev/null`, and stop it afterwards.
+- Never leave a background process writing to a log file. Redirect logs to `/dev/null`, stop local test servers when done, and delete temporary log files.
+- Watch out for giant logs (an Xvfb log once grew past 100 GB and filled the disk). Check for and remove leftover `/tmp` logs after testing.
+- No file in the repo over **10 MB** without asking first; keep only the assets the app actually uses.
+
 ## Test on your computer (optional)
 Double-click `index.html` and it opens in your browser.
 
