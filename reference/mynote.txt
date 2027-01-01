@@ -1,0 +1,12 @@
+delete after read and do
+for Lari lari 2D version, for if the player answer the wrong answer, the leg leg-b will dissappear, and another leg, and right hand, and left hand. randomly, then lastly, their ear will gone. as automatically lose the game
+
+create a new app that uses flashcard, make it as fun and simple as possible,
+just left and right, and space to flip the card. no need "i know this" "i didn't know this", just simple flash card , with a little achievements and fun , also sort by level level, also. make it adventures, like, a little "layout" for the killing monster dungeon, just like Bookworm's game wheres have the thing that reference it go there and there, and boss levels where all the questions there. 
+also, i would think it is better to be simple and nice for the game UI UX, for the animation and the killing monster, make it nice and futuristic and wow, as it will be we choose the person, then the person will get a sword, will fight multiple monsters . and then we go to next level and so on. also have bonus fight wheres if we all answer nicely, will got a sword or armor and so on.
+i think, maybe, maybe, or better u decide on how the game goes, as the flashcard might be different or can be the same. as, i want the game have a story, as it is ok if the person will not survive the first level as it was the way people learns and proceed to next level, right? 
+as now, i want to learn russians, later, we will proceed with chinese version. ok? note this also.
+for the background animation, make a random like a little lively, like, a random shooting star every 10 seconds, or something like random butterfly/bird will pass by every 5-10 seconds, pass by pass with the star and wind and so on.
+also the randomize animation for the hit the monster will be randomized too, like upper sword slash, normal slash, from back slash, also use your imagination, if back slash if not good then i also ok not to proceed, this is just a suggestion and how it uses.
+
+
