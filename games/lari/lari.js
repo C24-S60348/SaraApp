@@ -55,6 +55,37 @@ function obstacleFor(lane) {
   return LARI_ART.obstacleAt(lane.progress + lane.seat * 5 + (game.seed || 0) % 10);
 }
 
+// ---------- wrong-answer body parts ----------
+// Every wrong answer knocks off a random limb (each one once); the 5th wrong takes the ears and loses the race.
+const LIMB_PARTS = ["leg-b", "leg-a", "arm-b", "arm-a", "ears"];
+const LIMB_LABELS = { "leg-b": "Right leg", "leg-a": "Left leg", "arm-b": "Right hand", "arm-a": "Left hand", "ears": "Ears" };
+const MAX_WRONGS = LIMB_PARTS.length;
+function limbOrder(seed, seat) {
+  const rnd = mulberry32(hashSeed("limbs:" + seed + ":" + seat));
+  const limbs = shuffle(["leg-b", "leg-a", "arm-b", "arm-a"], rnd);
+  limbs.push("ears");
+  return limbs;
+}
+function lostParts(lane) {
+  if (!game || !lane) return [];
+  const n = Math.max(0, Math.min(MAX_WRONGS, Number(lane.wrong) || 0));
+  return limbOrder(game.seed || 0, lane.seat).slice(0, n);
+}
+function partLabelAt(lane, wrongCount) {
+  if (!game || !lane) return "";
+  const order = limbOrder(game.seed || 0, lane.seat);
+  return LIMB_LABELS[order[Math.max(0, Math.min(order.length - 1, wrongCount - 1))]] || "";
+}
+function syncRunnerLimbs(i) {
+  if (!game) return;
+  const runner = $("runner-" + i);
+  const lane = game.lanes && game.lanes[i];
+  if (!runner || !lane) return;
+  const lost = lostParts(lane);
+  LIMB_PARTS.forEach(part => runner.classList.toggle("lost-" + part, lost.indexOf(part) >= 0));
+  if (lane.eliminated) runner.classList.add("piece-less");
+}
+
 // ---------- friendly generated names for online lobby ----------
 const NAME_KEY = "lari-player-name";
 let cachedName = null;
@@ -114,7 +145,7 @@ function showHowTo() {
       <div class="how-step"><span class="how-ico">👆</span><div><b>2. Tap the right answer</b><span class="how-txt">Pick the picture or word. Tap 🔊 to hear the question.</span></div></div>
       <div class="how-step"><span class="how-ico">🏁</span><div><b>3. Run to win</b><span class="how-txt">Right answers jump ahead. First to 10 wins!</span></div></div>
     </div>
-    <p class="how-note">2 Players, 1 Screen: Player 1 uses keys 1 2 3 · Player 2 uses keys 7 8 9.</p>
+    <p class="how-note">2 Players, 1 Screen: Player 1 uses keys 1 2 3 · Player 2 uses keys 7 8 9.<br>Careful! Every wrong answer knocks off a random leg or hand. Lose the ears on the 5th miss and you're out!</p>
   `, [{ label: "Got it!", cls: "primary", fn: closeDialog }]);
 }
 
@@ -146,7 +177,7 @@ function closeResult() {
 
 // ---------- lane helpers ----------
 function makeLane({ seat, label, sub, color, kind, interactive, progress = 0, wrong = 0 }) {
-  return { seat, label, sub, color, kind, interactive, progress, wrong, qi: 0, busy: false, finished: false };
+  return { seat, label, sub, color, kind, interactive, progress, wrong, qi: 0, busy: false, finished: false, eliminated: false };
 }
 function laneShellHTML(lane, i) {
   return `
@@ -181,6 +212,7 @@ function renderArena() {
   [0, 1].forEach(i => {
     if (game.lanes[i].interactive) renderQuestion(i);
     else updateOppStatus("Opponent is getting ready…");
+    syncRunnerLimbs(i);
   });
   updateHud();
 }
@@ -280,6 +312,7 @@ function updateHud() {
       laneEl.classList.toggle("is-first", leading && !game.over);
       laneEl.classList.toggle("is-winner", !!game.over && game.winnerLane === i);
     }
+    syncRunnerLimbs(i);
   });
   updateBanner();
 }
@@ -348,11 +381,18 @@ function showAnswerFeedback(i, k, ok) {
   }
   const fb = $("feedback-" + i);
   if (fb) {
-    fb.textContent = ok ? "✓ Great! +1" : "✗ Oops!";
+    let msg = ok ? "✓ Great! +1" : "✗ Oops!";
+    if (!ok) {
+      const part = partLabelAt(lane, lane.wrong);
+      if (lane.wrong >= MAX_WRONGS) msg = "✗ Ears gone!";
+      else if (part) msg = "✗ Oops! " + part + " gone";
+    }
+    fb.textContent = msg;
     fb.className = "feedback" + (ok ? "" : " bad");
     void fb.offsetWidth;
     fb.classList.add("show");
   }
+  syncRunnerLimbs(i);
   const obs = $("obs-" + i);
   if (obs) {
     obs.classList.remove("pop", "cleared", "shake");
@@ -412,6 +452,7 @@ function startLocalGame() {
     over: false,
     winner: null,
     winnerLane: -1,
+    winnerReason: null,
     countdownToken: token
   };
   showScreen("game");
@@ -471,6 +512,26 @@ function handleLocalAnswer(i, k) {
     }
   } else {
     lane.wrong++;
+    if (lane.wrong >= MAX_WRONGS) {
+      // Ears gone — the runner loses every piece and the race ends at once.
+      lane.wrong = MAX_WRONGS;
+      lane.eliminated = true;
+      lane.finished = true;
+      lane.busy = false;
+      const winnerLane = 1 - i;
+      game.winner = winnerLane;
+      game.winnerLane = winnerLane;
+      game.winnerReason = "ear";
+      game.playing = false;
+      game.over = true;
+      showAnswerFeedback(i, k, false);
+      lockAllOptions();
+      updateHud();
+      setTimeout(() => {
+        if (game && game.mode === "local" && game.winnerLane === winnerLane) showResult(winnerLane);
+      }, 980);
+      return;
+    }
   }
 
   showAnswerFeedback(i, k, ok);
@@ -519,7 +580,7 @@ function resultRowHTML(lane, isWinner) {
         <div class="res-name">${esc(lane.label)}${lane.sub ? ` <small>${esc(lane.sub)}</small>` : ""}</div>
         <div class="res-bar"><i style="width:${pct}%"></i></div>
       </div>
-      <div class="res-score">${Math.min(GOAL, lane.progress)}/${GOAL}<span class="res-rank">${isWinner ? "1st place" : "2nd place"}</span></div>
+      <div class="res-score">${Math.min(GOAL, lane.progress)}/${GOAL}<span class="res-rank">${isWinner ? "1st place" : (lane.eliminated ? "Out of parts" : "2nd place")}</span></div>
     </div>`;
 }
 
@@ -528,12 +589,20 @@ function showResult(winnerLane) {
   const isLocal = game.mode === "local";
   const iWon = isLocal ? true : (net && game.lanes[winnerLane] && game.lanes[winnerLane].seat === net.seat);
   const winnerLaneData = game.lanes[winnerLane];
+  const loserLaneData = game.lanes[1 - winnerLane];
+  const byElimination = game.winnerReason === "ear" || !!(loserLaneData && loserLaneData.eliminated);
   $("result-title").textContent = isLocal
     ? `${winnerLaneData.label} wins!`
     : (iWon ? "You win!" : "Opponent wins!");
-  $("result-sub").textContent = isLocal
-    ? "First to the finish line — great running!"
-    : (iWon ? "You crossed the finish line first!" : "So close! Try another race?");
+  if (byElimination) {
+    $("result-sub").textContent = isLocal
+      ? `${loserLaneData.label} lost every piece — ears and all!`
+      : (iWon ? "Your opponent lost every piece — ears and all!" : "You lost every piece — ears and all! Ouch!");
+  } else {
+    $("result-sub").textContent = isLocal
+      ? "First to the finish line — great running!"
+      : (iWon ? "You crossed the finish line first!" : "So close! Try another race?");
+  }
   const trophy = $("result-trophy");
   trophy.textContent = iWon ? "🏆" : "🥈";
   trophy.classList.toggle("sad", !iWon);
@@ -1150,7 +1219,7 @@ function handleRoomUpdate(room) {
   if (net.gameStarted) {
     if (net.resultShown || net.disconnectedShown) return;
     if (room.winner !== null && room.winner !== undefined) {
-      deliverOnlineResult(room.winner);
+      deliverOnlineResult(room.winner, room);
       return;
     }
     if (game && game.mode === "online" && !game.over) {
@@ -1200,9 +1269,10 @@ function startOnlineGame(room) {
       }),
       makeLane({ seat: mySeat, label: "You", sub: myName, color: "blue", kind: "bunny", interactive: true })
     ],
-    playing: false, over: false, winner: null, winnerLane: -1,
+    playing: false, over: false, winner: null, winnerLane: -1, winnerReason: null,
     startAt: room.startAt
   };
+  game.lanes.forEach(l => { if (l.wrong >= MAX_WRONGS) l.eliminated = true; });
   net.winnerShown = false;
   net.resultShown = false;
   net.disconnectedShown = false;
@@ -1245,7 +1315,7 @@ function startSyncedCountdown(startAt, myGame) {
   tick();
 }
 
-function animateOpponent(ok) {
+function animateOpponent(ok, text = null) {
   if (!game) return;
   const runner = $("runner-0");
   if (runner) {
@@ -1260,13 +1330,13 @@ function animateOpponent(ok) {
   }
   const fb = $("feedback-0");
   if (fb) {
-    fb.textContent = ok ? "Opponent jumped ahead!" : "Opponent tripped!";
+    fb.textContent = ok ? "Opponent jumped ahead!" : (text || "Opponent tripped!");
     fb.className = "feedback" + (ok ? "" : " bad");
     void fb.offsetWidth;
     fb.classList.add("show");
   }
   if (ok) updateOppStatus("Opponent jumped ahead!");
-  else updateOppStatus("Opponent tripped!", false);
+  else updateOppStatus(text || "Opponent tripped!", false);
   SFX.play(ok ? "spark" : "click");
 }
 
@@ -1286,7 +1356,13 @@ function syncOpponentFromRoom(opp) {
   }
   if (newWrong > lane.wrong) {
     lane.wrong = newWrong;
-    animateOpponent(false);
+    if (lane.wrong >= MAX_WRONGS) {
+      lane.wrong = MAX_WRONGS;
+      lane.eliminated = true;
+      animateOpponent(false, "Opponent lost their ears!");
+    } else {
+      animateOpponent(false);
+    }
     changed = true;
   }
   if (opp.finished && lane.progress < GOAL) {
@@ -1296,21 +1372,28 @@ function syncOpponentFromRoom(opp) {
   if (changed) updateHud();
 }
 
-function deliverOnlineResult(winnerSeat) {
+function deliverOnlineResult(winnerSeat, room = null) {
   if (!net || net.resultShown || !game || game.mode !== "online") return;
   net.resultShown = true;
   net.winnerShown = true;
   const idx = game.lanes.findIndex(l => l.seat === winnerSeat);
+  const loserLane = game.lanes.find(l => l.seat !== winnerSeat);
+  // A 5th wrong answer (ears gone) ends the race without reaching the finish line.
+  const p1Wrong = Math.max(0, Number(room && room.p1 && room.p1.wrong) || 0);
+  const p2Wrong = Math.max(0, Number(room && room.p2 && room.p2.wrong) || 0);
+  const byElimination = p1Wrong >= MAX_WRONGS || p2Wrong >= MAX_WRONGS || !!(loserLane && (loserLane.eliminated || loserLane.wrong >= MAX_WRONGS));
   game.playing = false;
   game.over = true;
   game.winner = winnerSeat;
   game.winnerLane = idx >= 0 ? idx : 0;
-  if (idx >= 0) game.lanes[idx].progress = GOAL;
+  game.winnerReason = byElimination ? "ear" : "finish";
+  if (loserLane && byElimination) { loserLane.wrong = MAX_WRONGS; loserLane.eliminated = true; }
+  if (idx >= 0 && !byElimination) game.lanes[idx].progress = GOAL;
   lockAllOptions();
   clearRunnerAnim(0); clearRunnerAnim(1);
   hideCountdown();
   updateHud();
-  if (idx >= 0 && idx === 0) updateOppStatus("Opponent finished!", false);
+  if (idx >= 0 && idx === 0) updateOppStatus(byElimination ? "Opponent won — you lost your ears!" : "Opponent finished!", false);
   const myNet = net;
   setTimeout(() => {
     if (game && game.mode === "online" && net === myNet && myNet.resultShown) {
@@ -1333,17 +1416,18 @@ function pushOnlineProgress() {
   });
 }
 
-async function claimOnlineWin() {
+async function claimOnlineWin(seat = null) {
   if (!net || !game || game.mode !== "online") return;
   const myNet = net;
-  const mySeat = myNet.seat;
+  const mySeat = net.seat;
+  const winnerSeat = seat === null || seat === undefined ? mySeat : seat;
   try {
-    await myNet.ref.child("winner").transaction(cur => (cur === null || cur === undefined) ? mySeat : undefined);
+    await myNet.ref.child("winner").transaction(cur => (cur === null || cur === undefined) ? winnerSeat : undefined);
     if (net !== myNet) return;
     const snap = await myNet.ref.child("winner").once("value");
     const w = snap.val();
     if (net !== myNet) return;
-    if (w !== null && w !== undefined) deliverOnlineResult(w);
+    if (w !== null && w !== undefined) deliverOnlineResult(w, myNet.room || null);
     else toast("Could not finish the race. Check your internet.");
   } catch (e) {
     console.warn("claimOnlineWin failed:", e);
@@ -1362,6 +1446,21 @@ function handleOnlineAnswer(k) {
   lane.busy = true;
   if (ok) lane.progress++; else lane.wrong++;
   const reachedGoal = ok && lane.progress >= GOAL;
+  const outOfParts = !ok && lane.wrong >= MAX_WRONGS;
+
+  if (outOfParts) {
+    // Ears gone: lock up, tell the room, and hand the win to the other runner.
+    lane.wrong = MAX_WRONGS;
+    lane.eliminated = true;
+    lane.busy = false;
+    game.playing = false;
+    showAnswerFeedback(1, k, false);
+    lockAllOptions();
+    updateHud();
+    const oppSeat = 1 - net.seat;
+    pushOnlineProgress().then(() => claimOnlineWin(oppSeat));
+    return;
+  }
 
   if (reachedGoal) {
     lane.progress = GOAL;

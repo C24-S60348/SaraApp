@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Слово · Russian Word Dungeon · SaraApp</title>
+  <meta name="description" content="Слово (Slovo): a flashcard dungeon adventure for learning Russian. Flip cards, cast words, slash monsters, loot swords and armor — and remember every word.">
+  <meta name="theme-color" content="#080a24">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="stylesheet" href="slovo.css">
+</head>
+<body class="slovo-page">
+  <!-- lively procedurally drawn sky: stars, wind, shooting stars, butterflies & birds -->
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="top-left">
+      <a class="pill" href="../../index.html">Home</a>
+      <button class="brand" id="btn-brand" type="button" title="Go to the dungeon map">
+        <span class="brand-mark" aria-hidden="true">С</span>
+        <span class="brand-text"><b>СЛОВО</b><small>Russian Word Dungeon</small></span>
+      </button>
+    </div>
+    <div class="top-actions">
+      <button class="pill accent" id="btn-map" type="button" hidden>Map</button>
+      <button class="pill" id="btn-how" type="button" aria-label="How to play">? Help</button>
+      <button class="pill" id="btn-sound" type="button"></button>
+    </div>
+  </header>
+
+  <!-- ============ STORY INTRO ============ -->
+  <section class="screen screen-story" id="screen-story" hidden>
+    <div class="story-card glass">
+      <div class="story-orbit" aria-hidden="true"><span id="story-glyph">✦</span></div>
+      <p class="eyebrow" id="story-tag"></p>
+      <h1 id="story-title"></h1>
+      <p class="story-text" id="story-text"></p>
+      <div class="story-dots" id="story-dots" aria-hidden="true"></div>
+      <div class="story-actions">
+        <button class="btn ghost" id="story-skip" type="button">Skip intro</button>
+        <button class="btn primary" id="story-next" type="button">Continue →</button>
+      </div>
+    </div>
+    <p class="lang-note">Language pack: <b>Russian</b> · a Chinese (中文) pack is planned next</p>
+  </section>
+
+  <!-- ============ CHOOSE HERO ============ -->
+  <section class="screen screen-hero" id="screen-hero" hidden>
+    <div class="screen-head">
+      <p class="eyebrow">The Wordrunner</p>
+      <h1>Choose your hero</h1>
+      <p class="sub">Pick whoever feels right — every Wordrunner learns the same words. Your hero carries the sword and armor you win along the way.</p>
+    </div>
+    <div class="hero-grid" id="hero-grid"></div>
+    <div class="hero-actions">
+      <button class="btn primary big" id="btn-hero-confirm" type="button">Awaken my blade ⚔</button>
+    </div>
+  </section>
+
+  <!-- ============ SWORD AWAKENING ============ -->
+  <section class="screen screen-blade" id="screen-blade" hidden>
+    <div class="blade-stage">
+      <div class="blade-aura" aria-hidden="true">
+        <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i>
+        <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
+      </div>
+      <div class="blade-hero" id="blade-hero"></div>
+      <div class="blade-copy">
+        <p class="eyebrow" id="blade-eyebrow">Sword Awakening</p>
+        <h1 id="blade-title">The blade chooses you.</h1>
+        <p class="blade-text" id="blade-text"></p>
+        <button class="btn primary big" id="btn-blade-go" type="button">Enter the Glitch Dungeon →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DUNGEON MAP ============ -->
+  <section class="screen screen-map" id="screen-map" hidden>
+    <div class="map-head">
+      <div>
+        <p class="eyebrow">The Glitch Dungeon</p>
+        <h1>Wordrunner's Path</h1>
+        <p class="sub">Levels are sorted from easiest to hardest. Open a node, read the monster's demand, and flip the right Russian card to strike. Bosses pull words from every level before them.</p>
+      </div>
+      <div class="map-tools">
+        <button class="btn primary" id="btn-study" type="button">📖 Study cards</button>
+        <button class="btn ghost" id="btn-ach" type="button">🏆 Achievements <span id="ach-count">0/14</span></button>
+        <button class="btn ghost" id="btn-story-replay" type="button">✦ Story</button>
+        <button class="btn ghost subtle" id="btn-reset" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="map-layout">
+      <aside class="hero-panel glass" id="hero-panel"></aside>
+      <div class="map-acts" id="map-acts"></div>
+    </div>
+  </section>
+
+  <!-- ============ BATTLE ============ -->
+  <section class="screen screen-battle" id="screen-battle" hidden>
+    <div class="battle-shell">
+      <div class="battle-hud glass">
+        <div class="hud-level">
+          <span class="hud-act" id="hud-act">ACT I</span>
+          <b id="hud-level-title">Echo Gate</b>
+        </div>
+        <div class="hud-hearts" id="hud-hearts" aria-label="Hearts"></div>
+        <div class="hud-chips">
+          <span class="hud-chip sword" title="Sword damage per hit">⚔ <b id="hud-dmg">x1</b></span>
+          <span class="hud-chip armor" title="Armor level (adds max hearts)">🛡 <b id="hud-armor">0</b></span>
+          <span class="hud-chip combo" id="hud-combo">COMBO 0</span>
+        </div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="arena-sky" aria-hidden="true"></div>
+        <div class="arena-ruins" aria-hidden="true"></div>
+        <div class="arena-grid" aria-hidden="true"></div>
+
+        <div class="battle-intro" id="battle-intro" hidden>
+          <span id="battle-intro-tag"></span>
+          <b id="battle-intro-title"></b>
+          <small id="battle-intro-sub"></small>
+        </div>
+
+        <div class="hero-side">
+          <div class="nameplate hero-plate"><b id="battle-hero-name">Kai</b><small id="battle-hero-role">Neon Ronin</small></div>
+          <div class="hero-fighter" id="hero-fighter"></div>
+        </div>
+
+        <div class="monster-side">
+          <div class="demand-bubble" id="demand-bubble">
+            <span class="demand-label">Monster demands</span>
+            <b class="demand-text" id="demand-text">—</b>
+            <span class="demand-sub">Find the Russian card · flip to cast</span>
+          </div>
+          <div class="monster-plate">
+            <b id="monster-name">Echo Slime</b>
+            <div class="hp-bar" id="monster-hp" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3">
+              <i id="monster-hp-fill"></i>
+              <span id="monster-hp-text">3 / 3</span>
+            </div>
+          </div>
+          <div class="monster-fighter" id="monster-fighter"></div>
+        </div>
+
+        <div class="arena-vignette" aria-hidden="true"></div>
+        <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+        <div class="slash-layer" id="slash-layer" aria-hidden="true"></div>
+      </div>
+
+      <div class="hand-wrap">
+        <div class="hand-hint" id="hand-hint"><kbd>◀</kbd> <kbd>▶</kbd> choose card <span>·</span> <kbd>Space</kbd> flip &amp; cast</div>
+        <div class="hand" id="hand" aria-live="polite"></div>
+        <div class="hand-controls">
+          <button type="button" class="hbtn nav" id="btn-prev" aria-label="Previous card">◀</button>
+          <button type="button" class="hbtn flip" id="btn-flip">Flip &amp; Cast <kbd>Space</kbd></button>
+          <button type="button" class="hbtn nav" id="btn-next" aria-label="Next card">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDY / CODEX ============ -->
+  <section class="screen screen-study" id="screen-study" hidden>
+    <div class="study-head">
+      <p class="eyebrow">Flashcards · Русский</p>
+      <h1>Word Codex</h1>
+      <p class="sub">Sorted by level. <kbd>◀</kbd> <kbd>▶</kbd> change card, <kbd>Space</kbd> flip. No quizzes, no pressure — just flip and remember.</p>
+    </div>
+    <div class="study-chips" id="study-chips"></div>
+    <div class="study-stage">
+      <button type="button" class="study-arrow" id="study-prev" aria-label="Previous card">◀</button>
+      <div class="study-card-wrap" id="study-card-wrap"></div>
+      <button type="button" class="study-arrow" id="study-next" aria-label="Next card">▶</button>
+    </div>
+    <div class="study-meta"><span id="study-count">1 / 48</span><span class="dot">·</span><span id="study-level-tag">Level 1 · Привет</span></div>
+    <div class="study-actions">
+      <button type="button" class="btn primary" id="study-flip">Flip card <kbd>Space</kbd></button>
+      <button type="button" class="btn ghost" id="study-speak" hidden>🔊 Hear it</button>
+      <button type="button" class="btn ghost" id="study-map">← Back to map</button>
+    </div>
+    <p class="lang-note">Russian pack active · a Chinese (中文) pack is planned next</p>
+  </section>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="overlay" id="overlay-brief" hidden>
+    <div class="modal glass brief-card" role="dialog" aria-modal="true" aria-labelledby="brief-title">
+      <div id="brief-body"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="brief-back" type="button">Back to map</button>
+        <button class="btn primary" id="brief-fight" type="button">Enter battle ⚔</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-victory" hidden>
+    <div class="modal glass victory-card" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <p class="eyebrow" id="victory-kicker">Level Clear</p>
+      <h2 id="victory-title">Cleared!</h2>
+      <p class="modal-line" id="victory-line"></p>
+      <div class="star-row" id="victory-stars" aria-label="Stars earned"></div>
+      <div class="stat-grid" id="victory-stats"></div>
+      <div class="bonus-offer" id="victory-bonus-box" hidden>
+        <div class="bonus-icon" aria-hidden="true">✦</div>
+        <div class="bonus-copy">
+          <b>A Treasure Specter appears!</b>
+          <span>Perfect fight — no hearts lost. Defeat it in a bonus fight to forge a sword or armor upgrade.</span>
+        </div>
+        <button class="btn gold" id="btn-bonus" type="button">Bonus Fight ⚔</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-victory-map" type="button">Back to map</button>
+        <button class="btn primary" id="btn-victory-next" type="button">Next level →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-reward" hidden>
+    <div class="modal glass reward-card" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+      <p class="eyebrow" id="reward-kicker">Bonus Cleared</p>
+      <div class="reward-show">
+        <div class="reward-icon" id="reward-icon" aria-hidden="true"></div>
+        <div class="reward-hero" id="reward-hero"></div>
+      </div>
+      <h2 id="reward-title">Sword upgraded!</h2>
+      <p class="modal-line" id="reward-text"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-reward-map" type="button">Back to map</button>
+        <button class="btn primary" id="btn-reward-next" type="button">Next level →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-death" hidden>
+    <div class="modal glass death-card" role="dialog" aria-modal="true" aria-labelledby="death-title">
+      <p class="eyebrow" id="death-kicker">Defeated</p>
+      <h2 id="death-title">You fell...</h2>
+      <p class="modal-line" id="death-text"></p>
+      <div class="stat-grid" id="death-stats"></div>
+      <div class="death-words" id="death-words"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-death-map" type="button">Back to map</button>
+        <button class="btn primary" id="btn-death-retry" type="button">Try again ⚔</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-ach" hidden>
+    <div class="modal glass ach-card" role="dialog" aria-modal="true" aria-labelledby="ach-title">
+      <div class="ach-head">
+        <div>
+          <p class="eyebrow">Little victories</p>
+          <h2 id="ach-title">Achievements</h2>
+        </div>
+        <span class="ach-summary" id="ach-summary">0 / 14</span>
+      </div>
+      <div class="ach-grid" id="ach-grid"></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-ach-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-how" hidden>
+    <div class="modal glass how-card" role="dialog" aria-modal="true" aria-labelledby="how-title">
+      <p class="eyebrow">How to play</p>
+      <h2 id="how-title">Flip words. Slash monsters.</h2>
+      <div class="how-steps">
+        <div class="how-step"><span>1</span><div><b>The monster demands a word</b><p>It shows an English meaning, like “Bread”. Your hand holds Russian flashcards — one of them is <i>Хлеб</i>.</p></div></div>
+        <div class="how-step"><span>2</span><div><b>◀ ▶ choose a card, Space flips it</b><p>Flipping a card casts it. Match the right Russian word to slash the monster. Wrong card? It flips to show what it meant, and the monster hits back for one heart.</p></div></div>
+        <div class="how-step"><span>3</span><div><b>Learn, fall, return stronger</b><p>Lose all hearts and you fall — the words stay with you. Win with no hearts lost for 3 stars and a bonus fight against a Treasure Specter.</p></div></div>
+        <div class="how-step"><span>4</span><div><b>Loot sword &amp; armor upgrades</b><p>Bonus wins forge a stronger sword (more damage) or armor (more hearts). Boss levels pull questions from every level before them.</p></div></div>
+      </div>
+      <p class="how-controls"><kbd>◀</kbd> <kbd>▶</kbd> change card · <kbd>Space</kbd> flip / cast · <kbd>Esc</kbd> leave battle</p>
+      <p class="lang-note">Currently learning <b>Russian</b>. A Chinese (中文) language pack is planned for later.</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-how-close" type="button">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-confirm" hidden>
+    <div class="modal glass confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p class="modal-line" id="confirm-text"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-confirm-no" type="button">Cancel</button>
+        <button class="btn danger" id="btn-confirm-yes" type="button">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="ach-toasts" id="ach-toasts" aria-live="polite"></div>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="data.js"></script>
+  <script src="art.js"></script>
+  <script src="slovo.js"></script>
+</body>
+</html>

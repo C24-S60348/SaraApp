@@ -1,0 +1,132 @@
+# Слово (Slovo) — Russian flashcard dungeon · project plan & progress log
+
+> Project hint file. Read this before changing Slovo, follow the checklist, and update the Progress log after each step.
+>
+> A flashcard adventure for learning Russian (a Chinese pack is planned next). All art and music-free sound are code-generated; no binary assets.
+
+## 1. Goal
+Make learning Russian words feel like a tiny dungeon adventure:
+- **Simple flashcard controls everywhere:** `←` / `→` change card, `Space` flips. No "I know this / I didn't know this" buttons. Touch buttons and click/tap the card also work.
+- **Sorted by level:** cards and dungeon levels are ordered easiest → hardest (level 1 → 10, bosses in between).
+- **Adventure flow:** story intro → choose hero → sword awakening → dungeon map → fight monsters → next level → final boss. Dying on level 1 is fine — falling teaches the words, then you retry right away.
+- **Battles like a word-dungeon:** the monster demands an English meaning; your hand is a small hand of Russian flashcards. Select the matching card and flip it to cast. Right = slash animation + damage; wrong = the card stays flipped showing its meaning, the monster hits you and you lose a heart.
+- **Boss levels** draw from **all words learned up to that point** (pool of previous levels).
+- **Bonus fights:** clearing a level flawlessly (3 stars) unlocks a Treasure Specter bonus fight; winning it forges a **sword** (+1 damage) or **armor** (+1 heart) upgrade, whichever is lower (random on ties). Each level's bonus can be claimed once.
+- **Little achievements** (14) with unlock toasts, shown in a "Little Victories" overlay and counted on the map.
+- **Lively random background:** twinkling stars, wind streaks, shooting stars about every 7.5–13 s, passing butterflies/birds about every 5–10 s (first ones appear early), behind glassy neon UI. Respects `prefers-reduced-motion`.
+- **Futuristic wow UI:** deep-space indigo/violet glass panels, neon cyan/gold accents, big display type, glassy pill buttons (inspired by the Puzzle Puzzle pill-button reference screenshot in `reference/`), random slash variants (upper, rising, side, back, cross) with sparks, shock rings, damage pops, slash words and death bursts.
+- **Language packs:** Russian (`ru`) now; a Chinese (`zh`, 中文 / pinyin) pack later. The data shape is designed to accept another pack file.
+
+## 2. Screens & flow
+| Step | Screen | What happens |
+| --- | --- | --- |
+| 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps to hero select. Skippable, replayable from the map (Story button). |
+| 2 | **Choose hero** (`#screen-hero`) | 3 heroes: **Kai** (Violet Arcanist, Rune Edge), **Mira** (Cyan Duelist, Prism Blade), **Rook** (Solar Warden, Sunforge Greatsword). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
+| 3 | **Sword awakening** (`#screen-blade`) | The chosen hero raises the sword; blade rings and sparks. Enter the Glitch Dungeon → map. |
+| 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Story replay, Reset. Acts I–III with 11 nodes ordered by level number (l1, l2, l3, b1, l5, l6, l7, b2, l9, l10, b3). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
+| 5 | **Briefing** overlay | Level title, story line, monster info, word list preview, reward hints, **Fight / Replay battle** button. |
+| 6 | **Battle** (`#screen-battle`) | HUD (act, level title, hearts, sword damage, armor, combo), arena with hero + monster + demand bubble + monster HP bar, hand of cards, controls (◀ Flip & Cast ▶). |
+| 7 | **Victory** overlay | Kicker/title/clear line, 1–3 stars (0 hearts lost = 3, 1–2 lost = 2, else 1), stats (stars, best combo, correct flips, hearts left), bonus box when eligible, Next level → (opens the next briefing too), Map. |
+| 8 | **Bonus fight** | Treasure Specter enemy (`BONUS_MONSTER`), fixed 1 damage per hit (`hud-dmg x1`), 2 HP, hand of 4 from the parent level's pool. Loss → retry / map (level stays cleared). Win → Reward overlay. |
+| 9 | **Reward** overlay | Upgraded hero art, reward icon, title/text. Next level → / Map. |
+| 10 | **Death** overlay | Encouraging copy (first death: "You fell — and that's okay."), stats, "Words to remember" chips (missed words + the unanswered demand), Retry / Map. |
+| — | **Study / Word Codex** (`#screen-study`) | Free flashcard browser sorted by level; filter chips All + 7 word levels; `←`/`→` change card, `Space`/click flips, speaker button uses `speechSynthesis` (`ru-RU`), mastered marker from `correctWords`. |
+| — | Overlays | Achievements ("Little Victories", 4/14 unlocked, grid of all 14), How to play, Confirm dialog (leave battle / reset progress), toasts (locked level, unmastered message, achievements). |
+
+Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visible outside map; leaving a battle asks for confirmation), **? Help**, **Sound** (shared `js/sfx.js`).
+
+## 3. Battle rules & balance
+- Hearts per fight = `BASE_HP (5) + armorLevel`, full heal every fight. Sword damage per correct flip = `1 + swordLevel` in normal fights; bonus fights always deal 1.
+- Monster HP: `hp` in data for regular levels (3, 4, 5, 6, 6, 7, 8, 9), `bossHp` for bosses (10, 14, 18), `BONUS_HP = 2` for bonus. Hand size from data (3–5); bonus hand = 4. Bosses use the previous levels' words as their pool (b1 = l1–l3, b2 = l1–l7, b3 = all 8 word levels = 48 words). The b1/b2/b3 node ids are `l1,l2,l3,b1,l5,l6,l7,b2,l9,l10,b3` (sorted by `n`).
+- **Correct flip:** card flips to its back (example sentence), shows the word, combo +1, word marked mastered in `state.correctWords`, random slash variant plays (5 variants), damage pop, sparks, shock ring; monster HP drops. If HP reaches 0, the monster dissolves (ring + sparks + `is-dead`) and the battle ends in victory. Achievements are evaluated on each hit and on results.
+- **Wrong flip:** the chosen card flips to its back and dims (red, stays revealed — the correct card stays face-down for you to find), combo resets to 0, the monster lunges, you lose 1 heart (a heart breaks), the arena flashes danger. At 0 hearts the hero falls (`is-defeated`) and the death overlay opens. The missed word is listed under "Words to remember".
+- **Wrong cards cannot be flipped again** that round; once flipped they are skipped by selection (`←`/`→` cycle idle cards).
+- During battle `←`/`→` move selection, `Space` flips, `Esc` asks to leave (unless the current strike is still animating). Click/tap a card to select; click/tap it again or press **Flip & Cast** to cast.
+- **Progression:** levels unlock sequentially in `n` order. Stars persist at the best result (`cleared[levelId] = { stars, bestCombo }`). Flawless clear (3 stars) with no bonus claimed yet and gear not both maxed shows the bonus offer. Bonus win sets `bonusClaimed[levelId] = "sword" | "armor"`, increments the lower gear stat (max 3 each, random tiebreak; "legendary" if both maxed), and shows the reward overlay. Levels are replayable from the map.
+- **Mobile / small screens:** single-column map, compact battle arena, hand cards 146px wide in a horizontally scrollable strip, controls under the hand. Portrait 390–500 px and desktop 1280 px layouts were checked with no horizontal overflow.
+
+## 4. Data: words, levels, story, achievements
+- `data.js` → `window.SLOVO_DATA`: `lang`, `langLabel`, `futureNote`, `WORDS` (48 Russian words × 8 level groups of 6), `WORD_BY_ID`, `ACTS` (3 acts), `LEVELS` (11: 8 word levels + 3 bosses), `BONUS_MONSTER`, `BONUS_HP`, `BONUS_HAND`, `MAX_SWORD` (3), `MAX_ARMOR` (3), `BASE_HP` (5), `STORY` (3 chapters), `ACHIEVEMENTS` (14), `levelById(id)`.
+- Word shape: `{ id, lvl, ru, tr, en, emoji, ex, exEn, note }`.
+- Level shape: regular `{ id, lvl, n, act, kind: "level", ru, en, title, tagline, clearLine, words: [wordIds], hp, hand, monster: { type, name, palette } }`; boss `{ id, n, act, kind: "boss", ru, en, title, tagline, clearLine, pool: [levelIds], bossHp, hand, monster }`.
+- Word levels: 1 Привет Greetings (Echo Gate), 2 Числа Numbers (Cipher Vault), 3 Еда Food (Hunger Halls), 5 Семья People (Kin Crypt), 6 Мир World (Starfall Bay), 7 Действия Actions (Pulse Foundry), 9 Цвета Colors (Prism Chasm), 10 Путешествие Travel (Rift Road). Bosses: b1 Glitch Dragon, b2 Echo Devourer, b3 Void Emperor.
+- Achievements (`data.js` ACHIEVEMENTS; derived in `slovo.js` `ACH_RULES`, persisted in `state.achievements`): first_strike, chain_5, chain_10, untouched, fallen, boss_slayer, collector_10, collector_25, collector_all, armed, blade_3, aegis_3, star_gazer (3 stars on 5 levels), void_breaker.
+- **Chinese pack later:** add `data-zh.js` (or swap `data.js`) with the same shape: `WORDS` using e.g. `ru` → `hanzi`, `tr` → `pinyin`, `ex`/`exEn` Chinese sentences, and translated `LEVELS`/`STORY`/`ACHIEVEMENTS` text. Keep ids stable (`l1…b3`) so `state` keys still work. The data helpers already avoid hard-coding Russian content (study order uses `D.WORDS`/`lvl`, battle uses the active pack). Language note is shown on the story screen, footer and in `title`/`meta`.
+
+## 5. Art & sound (all code-generated)
+- `art.js` → `window.SLOVO_ART`: `HEROES` (3 palettes/roles/quotes) + `heroById(id)`, `heroSVG(id, { sword, armor })` (procedural neon hero, sword grows/blazes with level, armor adds pauldrons/plates), `monsterSVG(type, palette, { boss, label })` for 11 monster types (slime, drone, mimic, golem, wraith, imp, jelly, stalker, dragon, serpent, emperor — used across levels/bosses and the bonus Treasure Specter), `icon(name)` for heart, sword, shield, star, lock, crown, bolt, book, trophy.
+- `slovo.js` FX: `spawnSlash()` picks a random variant (upper / rising / side / back / cross) and colors; `burstFX()` spawns damage pop, slash word (`WORD!`), shock ring, sparks; `startMonsterDeath()` spawns double death ring + big spark burst; `spawnHurtBurst()` red sparks on hero hit. CSS keyframes in `slovo.css` handle slash draw, sparks, dmg pop, shake, hit, lunge, defeat, victory.
+- `initAmbient()` on `<canvas id="ambient">`: twinkling stars (~170), drifting wind streaks, shooting stars every ~7.5–13 s (first after ~3.2 s), butterflies and birds crossing every ~5–10 s (first after ~1.9 s), plus a polar glow. Runs on `requestAnimationFrame`, pauses when the tab is hidden; `prefers-reduced-motion` reduces it to a static starfield.
+- Sound uses shared `js/sfx.js` (no audio files): click, swap, nope, whoosh, intro, go, shoot, hit, combo, spark, boom, win, lose, rewind, danger, power. Sound toggle is bound with `SFX.bindButton`.
+- Speech: Study "Hear it" button uses `speechSynthesis` with `ru-RU` (falls back gracefully; hidden/disabled when unavailable).
+
+## 6. Files, storage & wiring
+- `games/slovo/index.html` — DOM for all screens/overlays + scripts (`../../js/sfx.js`, `data.js`, `art.js`, `slovo.js`).
+- `games/slovo/slovo.css` — neon glass theme, map/battle/study layouts, FX keyframes, responsive breakpoints.
+- `games/slovo/data.js` — Russian word pack, levels, story, achievements, config.
+- `games/slovo/art.js` — procedural hero/monster/icon SVG art.
+- `games/slovo/slovo.js` — state, achievements, ambient canvas, rendering, battle engine, FX, events, keyboard.
+- `games/slovo/SLOVO.md` — this file.
+- **Storage:** `localStorage["saraapp-slovo-v1"]` = `{ version, hero, sword, armor, cleared, bonusClaimed, correctWords, achievements, stats: { fightsWon, deaths, maxCombo, totalCorrect, totalWrong }, seenIntro }`. Reset button clears it and replays the intro. No Firebase usage yet (single-player, offline-friendly PWA).
+- **Repo wiring:** `data/todos.js` home card `slovo`; `sw.js` CORE includes the 5 Slovo files (cache bumped `saraapp-shell-v18` → `v20`); `GUIDE.md` has a Slovo section; home card sits right after Lari Lari 3D.
+- **Keyboard:** `←`/`→` move/change, `Space` flip/cast (ignores key repeat), `Esc` back/close/leave (with confirm in battle), `→` advances story. Overlays capture keys first.
+
+## 7. Firebase?
+- Not needed for v1: the app is a single-player learning game; progress lives in `localStorage` and works offline via the service worker.
+- If sharing is wanted later, add optional cloud save under a rules-safe path (e.g. a `slovoProfiles/<code>` or `*Rooms` path) — do not put private data in the repo.
+
+## 8. Assets & todo list
+- [x] Procedural SVG heroes (3), monsters (11 types incl. boss variants), icons — no image files.
+- [x] Code-drawn ambient sky (stars, shooting stars, butterflies/birds, wind) on canvas.
+- [x] Shared synth SFX from `js/sfx.js`; speech synthesis for Study pronunciation.
+- [x] Flashcard controls: `←`/`→` + `Space`, click/tap, on-screen buttons; no self-report buttons.
+- [x] Star ratings, bonus fights, sword/armor upgrades, 14 achievements, reset.
+- [x] Study / Word Codex sorted by level with level filter chips and mastered markers.
+- [x] Russian pack (48 words, 8 levels, 3 bosses, 3 acts, story, achievements).
+- [ ] Chinese (中文 / pinyin) language pack (`data-zh.js` or pack switch) — planned next.
+- [ ] Optional: more word levels (numbers 4, 8 gaps filled, more packs: verbs, phrases) and a word-pack switcher.
+- [ ] Optional: background music loop, recorded Russian pronunciation.
+- [ ] Optional: replace code-drawn heroes/monsters with custom illustrations (keep the neon theme).
+- [ ] Optional: cloud progress sync / accounts via Firebase; daily review mode.
+- [ ] Optional: test on two real phones (portrait + landscape).
+
+## 9. Test checklist
+- [x] `node --check` on `slovo.js`, `data.js`, `art.js`; no page errors in Firefox (headless, 1280×900).
+- [x] Story → hero → blade → map flow; skip intro; skip/next; confirm disabled until hero picked; `seenIntro` persists.
+- [x] Map: 11 nodes in level order (`l1,l2,l3,b1,l5,l6,l7,b2,l9,l10,b3`), locked nodes show toast, only next node unlocked; acts and boss tags; mobile layout no horizontal overflow.
+- [x] Study: sorted by level (`Привет` first), filter chips (All 48, Lv 1 6 … Lv 10 6), `←`/`→`, `Space`/click flip, next card auto-unflips, mastered markers, map return.
+- [x] Battle (l1): intro card, 3-card hand, hearts 5, monster HP 3; correct selection via click + Space, Flip & Cast button, slash FX screenshot, victory 2 stars with 1 wrong (heart lost), `first_strike` unlocked, no bonus offer with 2 stars.
+- [x] Wrong flip: card stays flipped/dimmed and unclickable, heart breaks, combo resets, feedback revealed.
+- [x] Death run (l2): hearts hit 0, hero defeated, encouraging first-death copy, stats, missed words list, `fallen` unlocked; Retry resets fight; Esc/Map leave confirmation (cancel stays, confirm returns to map, level not marked cleared).
+- [x] Flawless replay of l1: 3 stars, `untouched`, bonus box offered; Bonus fight: Treasure Specter, 2 HP, 4 cards, fixed x1 damage; win → reward (sword or armor +1, `bonusClaimed`, `armed` unlocked, hero art updates).
+- [x] Next level → map + briefing for next level (both from victory and reward).
+- [x] Achievements overlay: 14 items, unlocked states match saved state, count chip `n/14`; how-to overlay; change hero flow keeps progress.
+- [x] Mobile layouts: 500×759 map stacked/no overflow, battle arena/hand/controls inside viewport, study card fits.
+- [x] `sw.js` precache includes Slovo files + cache `v20`; `data/todos.js` card added; docs updated.
+- [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
+- [ ] Optional follow-up: play through all 11 levels including all 3 bosses and reach 48/48 mastered words (loop/boss pool verified by code, not by a full playthrough test).
+- [ ] GitHub Pages push to `main` + live URL check.
+
+## 10. Progress log
+### 2027-01-02 — Step 1: Plan & reference
+- Read `reference/note.txt` (deleted after implementation) and the Puzzle Puzzle menu reference screenshot (pill-button/rounded UI cue).
+- Chose `games/slovo/` standalone app, reusing `../../js/sfx.js`, no external libraries/assets, localStorage-only progress.
+- Designed flow (story → hero → blade → map → battle/study), balance (hearts/damage/boss HP/bonus), 14 achievements, 48-word Russian pack across 8 levels + 3 bosses, 3 acts, story, ambient canvas and random slash FX.
+
+### 2027-01-02 — Step 2: Data, art, HTML, CSS
+- Wrote `data.js` (48 words, 11 levels incl. pools for bosses, story, achievements, config) and validated with `node`.
+- Wrote `art.js`: 3 procedural heroes (sword/armor-aware), 11 monster types with palettes/boss variant, icon set.
+- Wrote `index.html` (story, hero, blade, map, battle, study, overlays, ambient canvas) and `slovo.css` (neon glass UI, ambient layout, map nodes, hand cards, slash/FX keyframes, overlays, toasts, responsive 920/760/520 px and short-height rules).
+
+### 2027-01-02 — Step 3: Game logic
+- `slovo.js`: saved-state loader/saver + migration-safe defaults; level sorting/progression helpers; `ACH_RULES` + toasts; overlay/screen helpers; ambient canvas (twinkling stars, wind, shooting stars ~7.5–13 s, butterflies/birds ~5–10 s, reduced-motion static mode); story, hero select, blade intro, map + hero panel, study/codex + speech; battle engine (demand builder, hand draw from pool, selection, flip, correct/wrong resolution, hearts/monster HP, random slash variants, sparks/shock/dmg/slash-word/death ring, hurt burst); victory/death/reward/bonus logic; keyboard + pointer/touch event wiring; boot routing.
+- Fixed during testing: `poolForLevel` mapped word ids → word objects; qualified `SFX` global; removed duplicate helper. Added `.level-node.is-locked` CSS (locked nodes stay clickable buttons for the toast).
+- Added `data.js`-validated `node --check` pass.
+
+### 2027-01-02 — Step 4: Browser test & polish
+- Headless Firefox Marionette test (1280×900 + mobile width): all flows in §9 passed, zero page errors, screenshots reviewed (story, hero, blade, map, briefing, battle ready/slash/wrong, victory, bonus, reward, death, achievements, study, mobile map/battle/study).
+- Tweaked visuals after screenshots (see CSS/log).
+
+### 2027-01-02 — Step 5: Repo wiring & docs
+- Added this hint file, `data/todos.js` home card, `sw.js` CORE entries + cache `v20`, `GUIDE.md` Slovo section and 2D Lari note; deleted temporary reference files after use; updated `games/lari/LARI.md`.
+- Next: commit (C24-S60348 + OpenCode co-contributor), push `main`, verify live URLs.

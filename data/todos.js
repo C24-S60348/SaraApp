@@ -92,6 +92,7 @@ window.APPS = [
       { t: "Quick Game online auto-match (no room code) with synced 3-2-1 countdown", done: true },
       { t: "Search Lobby: live open-room list, Join, Open a Room, cancel and disconnect cleanup", done: true },
       { t: "Online race: opponent on top, you below, live progress bars, ranks and same winner on both screens", done: true },
+      { t: "Wrong answers knock off a random leg or hand (label + hidden part); the 5th miss loses the ears and the race — local + online", done: true },
       { t: "Obstacle pop / jump / stumble animations, sound effects, confetti and result modal", done: true },
       { t: "Saved friendly player names for online races (no typing needed)", done: true },
       { t: "Replace code-drawn runners, obstacles and menu hero with Canva illustrations", done: false },
@@ -120,6 +121,28 @@ window.APPS = [
       { t: "Test online on two real devices", done: false },
       { t: "Background music / recorded voice-over", done: false },
       { t: "Optional: custom Canva art to replace procedural characters", done: false }
+    ]
+  },
+  {
+    id: "slovo",
+    title: "Слово (Slovo) · Russian Word Dungeon",
+    desc: "A neon flashcard dungeon adventure for learning Russian: choose a hero, awaken your sword, flip the right card to slash monsters, and clear bosses that pull every word you have learned. Flawless clears unlock bonus fights that forge sword or armor upgrades.",
+    link: "games/slovo/index.html",
+    items: [
+      { t: "Flashcard controls everywhere: Left/Right change card, Space flips (plus click/tap and on-screen buttons; no self-report)", done: true },
+      { t: "Story intro (3 chapters), choose 1 of 3 heroes, sword awakening scene, then the dungeon map", done: true },
+      { t: "11 levels sorted by level across 3 acts: 8 word levels + 3 bosses (bosses pull all previous words)", done: true },
+      { t: "48 Russian words with pronunciation, emoji, example sentence and memory note; Study / Word Codex sorted by level with filters", done: true },
+      { t: "Battle: monster demands the English meaning, flip the matching Russian card to cast; wrong flip reveals the word and costs a heart", done: true },
+      { t: "Randomized slash FX (5 variants) with sparks, shock rings, damage pops and monster dissolve; lively random sky (shooting stars, birds, butterflies, wind)", done: true },
+      { t: "1-3 star ratings, death is okay (encouraging retry + 'words to remember'), levels replayable", done: true },
+      { t: "Bonus fights after flawless clears reward sword (+damage) or armor (+hearts) upgrades, one reward per level", done: true },
+      { t: "14 achievements with unlock toasts and a Little Victories gallery; progress saved in the browser", done: true },
+      { t: "Add the Chinese (中文 / pinyin) language pack next", done: false },
+      { t: "Optional: more word levels / packs and a pack switcher", done: false },
+      { t: "Optional: background music and recorded Russian pronunciation", done: false },
+      { t: "Optional: cloud progress sync and daily review mode (Firebase)", done: false },
+      { t: "Test on real phones in portrait and landscape", done: false }
     ]
   },
   {

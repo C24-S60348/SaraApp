@@ -1,0 +1,1651 @@
+// СЛОВО (Slovo) — Russian flashcard dungeon adventure.
+// Flow: story -> choose hero -> sword awakening -> dungeon map -> flip-to-cast battles.
+// Controls everywhere: Left/Right change card, Space flips. No "I know / I don't know" buttons.
+// Language packs: data.js is the Russian pack; a Chinese pack can replace/duplicate it later.
+(function () {
+  "use strict";
+
+  const D = window.SLOVO_DATA;
+  const ART = window.SLOVO_ART;
+  const $ = id => document.getElementById(id);
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const STORE_KEY = "saraapp-slovo-v1";
+  const SCREENS = ["story", "hero", "blade", "map", "battle", "study"];
+  const canSpeak = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+
+  let currentScreen = "map";
+  let storyIndex = 0;
+  let heroChoice = null;
+  let briefLevelId = null;
+  let battle = null;
+  let battleToken = 0;
+  let victoryContext = null;
+  let rewardContext = null;
+  let retryPlan = null;
+  let confirmAction = null;
+  let toastTimer = null;
+  let study = { filter: "all", index: 0, flipped: false };
+
+  // ===================================================================
+  // Saved progress
+  // ===================================================================
+  function defaultState() {
+    return {
+      version: 1,
+      hero: null,
+      sword: 0,
+      armor: 0,
+      cleared: {},        // levelId -> { stars, bestCombo }
+      bonusClaimed: {},   // levelId -> "sword" | "armor" | "none"
+      correctWords: {},   // wordId -> true
+      achievements: {},   // achId -> timestamp
+      stats: { fightsWon: 0, deaths: 0, maxCombo: 0, totalCorrect: 0, totalWrong: 0 },
+      seenIntro: false
+    };
+  }
+
+  function loadState() {
+    const s = defaultState();
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== "object") return s;
+    if (typeof raw.hero === "string" && ART.HEROES.some(h => h.id === raw.hero)) s.hero = raw.hero;
+    s.sword = clamp(Math.floor(Number(raw.sword) || 0), 0, D.MAX_SWORD);
+    s.armor = clamp(Math.floor(Number(raw.armor) || 0), 0, D.MAX_ARMOR);
+    s.seenIntro = !!raw.seenIntro;
+    if (raw.cleared && typeof raw.cleared === "object") {
+      Object.keys(raw.cleared).forEach(id => {
+        if (!D.levelById(id)) return;
+        const rec = raw.cleared[id] || {};
+        s.cleared[id] = {
+          stars: clamp(Math.floor(Number(rec.stars) || 1), 1, 3),
+          bestCombo: Math.max(0, Math.floor(Number(rec.bestCombo) || 0))
+        };
+      });
+    }
+    if (raw.bonusClaimed && typeof raw.bonusClaimed === "object") {
+      Object.keys(raw.bonusClaimed).forEach(id => {
+        if (D.levelById(id)) s.bonusClaimed[id] = String(raw.bonusClaimed[id] || "sword");
+      });
+    }
+    if (raw.correctWords && typeof raw.correctWords === "object") {
+      Object.keys(raw.correctWords).forEach(id => { if (D.WORD_BY_ID[id]) s.correctWords[id] = true; });
+    }
+    if (raw.achievements && typeof raw.achievements === "object") {
+      Object.keys(raw.achievements).forEach(id => {
+        if (D.ACHIEVEMENTS.some(a => a.id === id)) s.achievements[id] = Number(raw.achievements[id]) || Date.now();
+      });
+    }
+    if (raw.stats && typeof raw.stats === "object") {
+      Object.keys(s.stats).forEach(k => { s.stats[k] = Math.max(0, Math.floor(Number(raw.stats[k]) || 0)); });
+    }
+    return s;
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* private mode: keep playing */ }
+  }
+
+  // ===================================================================
+  // Levels & progression helpers (always sorted by level number)
+  // ===================================================================
+  function sortedLevels() { return D.LEVELS.slice().sort((a, b) => a.n - b.n); }
+  function levelIndex(id) { return sortedLevels().findIndex(l => l.id === id); }
+  function isCleared(id) { return !!state.cleared[id]; }
+  function isUnlocked(level) {
+    const idx = levelIndex(level.id);
+    if (idx <= 0) return true;
+    const prev = sortedLevels()[idx - 1];
+    return isCleared(prev.id);
+  }
+  function nextLevel(level) { return sortedLevels()[levelIndex(level.id) + 1] || null; }
+  function actById(id) { return D.ACTS.find(a => a.id === id) || D.ACTS[0]; }
+  function wordsForLevel(level) {
+    return (level.words || []).map(id => D.WORD_BY_ID[id]).filter(Boolean);
+  }
+  function poolForLevel(level) {
+    if (level.kind === "boss") {
+      const out = [];
+      const seen = {};
+      (level.pool || []).forEach(id => {
+        const lv = D.levelById(id);
+        if (!lv) return;
+        wordsForLevel(lv).forEach(w => {
+          if (!seen[w.id]) { seen[w.id] = true; out.push(w); }
+        });
+      });
+      return out;
+    }
+    return wordsForLevel(level);
+  }
+  function monsterHpFor(level) { return level.kind === "boss" ? level.bossHp : (level.hp || 3); }
+  function maxHp() { return D.BASE_HP + state.armor; }
+  function swordDamage() { return 1 + state.sword; }
+  function clearedCount() { return Object.keys(state.cleared).filter(id => D.levelById(id)).length; }
+  function totalStars() { return Object.values(state.cleared).reduce((sum, rec) => sum + (Number(rec.stars) || 0), 0); }
+  function correctWordCount() { return Object.keys(state.correctWords).length; }
+  function unlockedAchCount() { return D.ACHIEVEMENTS.filter(a => state.achievements[a.id]).length; }
+  function shuffled(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // ===================================================================
+  // Achievements (all derived from saved progress)
+  // ===================================================================
+  const ACH_RULES = {
+    first_strike: () => state.stats.fightsWon >= 1,
+    chain_5: () => state.stats.maxCombo >= 5,
+    chain_10: () => state.stats.maxCombo >= 10,
+    untouched: () => Object.values(state.cleared).some(rec => rec.stars === 3),
+    fallen: () => state.stats.deaths >= 1,
+    boss_slayer: () => !!state.cleared.b1,
+    collector_10: () => correctWordCount() >= 10,
+    collector_25: () => correctWordCount() >= 25,
+    collector_all: () => correctWordCount() >= D.WORDS.length,
+    armed: () => Object.keys(state.bonusClaimed).length >= 1,
+    blade_3: () => state.sword >= D.MAX_SWORD,
+    aegis_3: () => state.armor >= D.MAX_ARMOR,
+    star_gazer: () => Object.values(state.cleared).filter(rec => rec.stars === 3).length >= 5,
+    void_breaker: () => !!state.cleared.b3
+  };
+
+  function checkAchievements() {
+    let changed = false;
+    D.ACHIEVEMENTS.forEach(a => {
+      if (state.achievements[a.id]) return;
+      const rule = ACH_RULES[a.id];
+      if (rule && rule()) {
+        state.achievements[a.id] = Date.now();
+        changed = true;
+        pushAchievementToast(a);
+      }
+    });
+    if (changed) {
+      saveState();
+      renderAchCount();
+      if (currentScreen === "map") renderHeroPanel();
+      if (!$("overlay-ach").hidden) renderAchList();
+    }
+    return changed;
+  }
+
+  function pushAchievementToast(a) {
+    const stack = $("ach-toasts");
+    if (!stack) return;
+    const el = document.createElement("div");
+    el.className = "ach-toast";
+    el.innerHTML = `<span class="t-ico" aria-hidden="true">${esc(a.icon)}</span>
+      <div><small>Achievement unlocked</small><b>${esc(a.name)}</b><p>${esc(a.desc)}</p></div>`;
+    stack.append(el);
+    SFX.play("spark");
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
+  }
+
+  function renderAchCount() {
+    const el = $("ach-count");
+    if (el) el.textContent = `${unlockedAchCount()}/${D.ACHIEVEMENTS.length}`;
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 2300);
+  }
+
+  // ===================================================================
+  // Screen + overlay helpers
+  // ===================================================================
+  function blurActive() {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* ignore */ }
+  }
+  function showScreen(name) {
+    currentScreen = name;
+    SCREENS.forEach(s => {
+      const el = $("screen-" + s);
+      if (el) el.hidden = s !== name;
+    });
+    $("btn-map").hidden = !(name === "battle" || name === "study");
+    document.body.dataset.screen = name;
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+    blurActive();
+  }
+  function closeOverlays() {
+    document.querySelectorAll(".overlay").forEach(o => { o.hidden = true; });
+    blurActive();
+  }
+  function openOverlay(id) {
+    closeOverlays();
+    $(id).hidden = false;
+  }
+  function openConfirm(title, text, yesLabel, fn) {
+    $("confirm-title").textContent = title;
+    $("confirm-text").textContent = text;
+    $("btn-confirm-yes").textContent = yesLabel;
+    confirmAction = fn;
+    openOverlay("overlay-confirm");
+  }
+
+  // ===================================================================
+  // Ambient sky canvas: twinkling stars, wind streaks, shooting stars every ~10s,
+  // butterflies & birds passing every 5-10s. All drawn in code.
+  // ===================================================================
+  function initAmbient() {
+    const cv = $("ambient");
+    if (!cv) return;
+    const ctx = cv.getContext && cv.getContext("2d");
+    if (!ctx) return;
+    let W = 0, H = 0, dpr = 1;
+    let stars = [], winds = [], critters = [], shoot = null;
+    let nextShootAt = 0, nextCritterAt = 0, lastT = 0, started = false;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function initStars() {
+      const count = Math.round(clamp((W * H) / 8200, 60, 190));
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.96,
+          r: 0.5 + Math.random() * 1.6,
+          base: 0.25 + Math.random() * 0.62,
+          sp: 0.4 + Math.random() * 1.7,
+          ph: Math.random() * Math.PI * 2,
+          tint: Math.random() < 0.72 ? "#ffffff" : (Math.random() < 0.5 ? "#a6ecff" : "#ffd6fb"),
+          cross: Math.random() < 0.08
+        });
+      }
+    }
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, window.innerWidth);
+      H = Math.max(1, window.innerHeight);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initStars();
+      if (reduce) drawStatic();
+    }
+    function addWind() {
+      winds.push({
+        x: -160,
+        y: 30 + Math.random() * Math.max(80, H - 60),
+        len: 90 + Math.random() * 190,
+        speed: 26 + Math.random() * 48,
+        amp: 7 + Math.random() * 18,
+        ph: Math.random() * 6.28,
+        life: 0,
+        maxLife: 5 + Math.random() * 5,
+        alpha: 0.035 + Math.random() * 0.065
+      });
+    }
+    function spawnShootingStar() {
+      const dir = Math.random() < 0.55 ? 1 : -1;
+      const angle = (10 + Math.random() * 17) * Math.PI / 180;
+      const speed = 560 + Math.random() * 320;
+      const startY = 8 + Math.random() * Math.max(50, H * 0.32);
+      const startX = dir > 0 ? (-50 + Math.random() * W * 0.34) : (W + 50 - Math.random() * W * 0.34);
+      shoot = {
+        x: startX, y: startY,
+        vx: dir * Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0,
+        color: ["#ffffff", "#9ff3ff", "#ffe6a8", "#ffb8f4"][Math.floor(Math.random() * 4)]
+      };
+    }
+    function spawnCritter() {
+      const fromLeft = Math.random() < 0.5;
+      const kind = Math.random() < 0.58 ? "butterfly" : "bird";
+      const palette = ["#5ff0ff", "#ff8fe6", "#ffd166", "#a8ff9e", "#c4b5ff"];
+      const y = 36 + Math.random() * Math.max(80, H * 0.58);
+      const speed = (kind === "bird" ? 78 : 50) + Math.random() * 52;
+      critters.push({
+        kind,
+        x: fromLeft ? -60 : W + 60,
+        y,
+        dir: fromLeft ? 1 : -1,
+        speed, baseY: y,
+        ph: Math.random() * 6.28,
+        size: kind === "bird" ? 8 + Math.random() * 5 : 7 + Math.random() * 5,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        flap: Math.random() * 6.28
+      });
+    }
+    function drawCritter(c, y) {
+      ctx.save();
+      ctx.translate(c.x, y);
+      ctx.scale(c.dir, 1);
+      if (c.kind === "bird") {
+        const f = Math.sin(c.flap);
+        ctx.globalAlpha = 0.7;
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = Math.max(1.6, c.size * 0.24);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-c.size * 1.7, f * c.size * 0.55);
+        ctx.quadraticCurveTo(-c.size * 0.7, -f * c.size * 0.75, 0, 0);
+        ctx.quadraticCurveTo(c.size * 0.8, -f * c.size * 0.8, c.size * 1.9, f * c.size * 0.4);
+        ctx.stroke();
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, c.size * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const flap = 0.3 + 0.7 * Math.abs(Math.sin(c.flap));
+        const s = c.size;
+        ctx.globalAlpha = 0.68;
+        ctx.fillStyle = c.color;
+        ctx.beginPath(); ctx.ellipse(-s * 0.62 * flap, -s * 0.34, s * 0.72 * flap, s * 0.56, -0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(s * 0.62 * flap, -s * 0.34, s * 0.72 * flap, s * 0.56, 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.48;
+        ctx.beginPath(); ctx.ellipse(-s * 0.46 * flap, s * 0.36, s * 0.5 * flap, s * 0.38, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(s * 0.46 * flap, s * 0.36, s * 0.5 * flap, s * 0.38, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.88;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.ellipse(0, 0, s * 0.16, s * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    function drawStars(t) {
+      for (const s of stars) {
+        const a = s.base * (0.62 + 0.38 * Math.sin(t * s.sp + s.ph));
+        ctx.globalAlpha = Math.max(0.04, a);
+        ctx.fillStyle = s.tint;
+        if (s.cross) {
+          const r = s.r * 3.4;
+          ctx.fillRect(s.x - r, s.y - 0.5, r * 2, 1);
+          ctx.fillRect(s.x - 0.5, s.y - r, 1, r * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawStatic() {
+      ctx.clearRect(0, 0, W, H);
+      drawStars(0);
+    }
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!lastT) lastT = now;
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      if (!started) {
+        started = true;
+        nextShootAt = now + 3200;
+        nextCritterAt = now + 1900;
+        addWind(); addWind();
+      }
+      const t = now / 1000;
+      ctx.clearRect(0, 0, W, H);
+      drawStars(t);
+
+      // soft wind streaks
+      if (Math.random() < dt * 0.3 && winds.length < 4) addWind();
+      for (let i = winds.length - 1; i >= 0; i--) {
+        const w = winds[i];
+        w.life += dt;
+        w.x += w.speed * dt;
+        if (w.life > w.maxLife || w.x - w.len > W) { winds.splice(i, 1); continue; }
+        const fade = Math.min(1, w.life / 1.2) * Math.min(1, (w.maxLife - w.life) / 1.5);
+        ctx.globalAlpha = w.alpha * Math.max(0, fade);
+        ctx.strokeStyle = "#cfeeff";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let k = 0; k <= 20; k++) {
+          const px = w.x - (k / 20) * w.len;
+          const py = w.y + Math.sin(k * 0.45 + w.ph + t * 1.4) * w.amp * (k / 20);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // shooting star (random ~7.5-13s, first after ~3.2s)
+      if (!shoot && now > nextShootAt) {
+        spawnShootingStar();
+        nextShootAt = now + 7500 + Math.random() * 5500;
+      }
+      if (shoot) {
+        const st = shoot;
+        st.life += dt;
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+        const a = Math.min(1, st.life / 0.15) * Math.max(0, 1 - (st.life - 0.55) / 0.7);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, a);
+        const tailX = st.x - st.vx * 0.17;
+        const tailY = st.y - st.vy * 0.17;
+        const g = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+        g.addColorStop(0, st.color);
+        g.addColorStop(1, "rgba(95,240,255,0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (st.life > 1.3 || st.x < -140 || st.x > W + 140 || st.y > H + 140) shoot = null;
+      }
+
+      // butterflies / birds passing every 5-10s
+      if (now > nextCritterAt) {
+        spawnCritter();
+        if (Math.random() < 0.28) spawnCritter();
+        nextCritterAt = now + 5000 + Math.random() * 5000;
+      }
+      for (let i = critters.length - 1; i >= 0; i--) {
+        const c = critters[i];
+        c.x += c.dir * c.speed * dt;
+        c.flap += dt * (c.kind === "bird" ? 9 : 7);
+        if (c.x < -100 || c.x > W + 100) { critters.splice(i, 1); continue; }
+        const y = c.baseY + Math.sin(c.x * 0.012 + c.ph) * 18;
+        drawCritter(c, y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    if (reduce) drawStatic();
+    else requestAnimationFrame(frame);
+  }
+
+  // ===================================================================
+  // Story intro, hero select, sword awakening
+  // ===================================================================
+  let heroFlowMode = "new";
+  let storyReplay = false;
+
+  function renderStory(i) {
+    storyIndex = clamp(i, 0, D.STORY.length - 1);
+    const ch = D.STORY[storyIndex];
+    $("story-glyph").textContent = ch.glyph || "✦";
+    $("story-tag").textContent = ch.tag || "";
+    $("story-title").textContent = ch.title || "";
+    $("story-text").textContent = ch.text || "";
+    $("story-dots").innerHTML = D.STORY.map((_, k) => `<i${k === storyIndex ? ' class="on"' : ""}></i>`).join("");
+    const last = storyIndex === D.STORY.length - 1;
+    $("story-next").textContent = last ? (state.hero ? "Return to map →" : "Choose your hero →") : "Continue →";
+    $("story-skip").textContent = state.hero ? "Back to map" : "Skip intro";
+  }
+
+  function advanceStory() {
+    if (storyIndex < D.STORY.length - 1) {
+      storyIndex++;
+      SFX.play("click");
+      renderStory(storyIndex);
+    } else {
+      finishStory();
+    }
+  }
+
+  function finishStory() {
+    SFX.play("click");
+    state.seenIntro = true;
+    saveState();
+    if (state.hero) {
+      enterMap();
+    } else {
+      heroFlowMode = "new";
+      heroChoice = null;
+      renderHeroSelect();
+      showScreen("hero");
+    }
+  }
+
+  function renderHeroSelect() {
+    const grid = $("hero-grid");
+    grid.innerHTML = ART.HEROES.map(h => {
+      const selected = heroChoice === h.id;
+      const isCurrent = state.hero === h.id;
+      return `<button type="button" class="hero-choice${selected ? " is-selected" : ""}" data-hero="${h.id}" aria-pressed="${selected}">
+        <div class="hero-art">${ART.heroSVG(h.id, { sword: isCurrent ? state.sword : 0, armor: isCurrent ? state.armor : 0 })}</div>
+        <div class="hero-info">
+          <span class="hero-role">${esc(h.role)}</span>
+          <h3>${esc(h.name)}</h3>
+          <span class="hero-blade">⚔ ${esc(h.blade)}</span>
+          <span class="hero-quote">“${esc(h.quote)}”</span>
+          <span class="hero-desc">${esc(h.desc)}</span>
+        </div>
+      </button>`;
+    }).join("");
+    const btn = $("btn-hero-confirm");
+    btn.disabled = !heroChoice;
+    btn.textContent = heroFlowMode === "change" ? "Confirm hero ✓" : "Awaken my blade ⚔";
+  }
+
+  function confirmHero() {
+    if (!heroChoice) return;
+    state.hero = heroChoice;
+    saveState();
+    if (heroFlowMode === "change") {
+      SFX.play("spark");
+      const h = ART.heroById(heroChoice);
+      enterMap();
+      toast(`${h.name} the ${h.role} answers the call.`);
+    } else {
+      SFX.play("power");
+      renderBladeIntro();
+      showScreen("blade");
+    }
+  }
+
+  function renderBladeIntro() {
+    const h = ART.heroById(state.hero);
+    $("blade-hero").innerHTML = ART.heroSVG(h.id, { sword: state.sword, armor: state.armor });
+    $("blade-eyebrow").textContent = "Sword Awakening";
+    $("blade-title").textContent = `${h.name}'s blade awakens.`;
+    $("blade-text").textContent = `${h.name} lifts the ${h.blade} for the first time — and runes along its edge catch fire with light. “${h.quote}” Ahead waits the Glitch Dungeon, where every monster guards a word waiting to be won.`;
+    $("btn-blade-go").textContent = "Enter the Glitch Dungeon →";
+  }
+
+  // ===================================================================
+  // Dungeon map
+  // ===================================================================
+  const ROMAN = { 1: "I", 2: "II", 3: "III" };
+
+  function pipsHTML(level, armor) {
+    let out = "";
+    for (let i = 0; i < 3; i++) out += `<i class="pip${i < level ? " on" : ""}${armor ? " armor" : ""}"></i>`;
+    return out;
+  }
+
+  function renderHeroPanel() {
+    const panel = $("hero-panel");
+    if (!panel || !state.hero) return;
+    const h = ART.heroById(state.hero);
+    const totalStarsMax = D.LEVELS.length * 3;
+    panel.innerHTML = `
+      <div class="hp-art">${ART.heroSVG(h.id, { sword: state.sword, armor: state.armor })}</div>
+      <div class="hp-name">${esc(h.name)}</div>
+      <div class="hp-role">${esc(h.role)}</div>
+      <div class="hp-blade">${esc(h.blade)} · Lv ${state.sword}/${D.MAX_SWORD}</div>
+      <div class="gear-list">
+        <div class="gear-row"><span>⚔ Sword <small>${swordDamage()} dmg / hit</small></span><span class="pips" aria-label="Sword level ${state.sword} of ${D.MAX_SWORD}">${pipsHTML(state.sword, false)}</span></div>
+        <div class="gear-row"><span>🛡 Armor <small>${maxHp()} hearts / fight</small></span><span class="pips" aria-label="Armor level ${state.armor} of ${D.MAX_ARMOR}">${pipsHTML(state.armor, true)}</span></div>
+      </div>
+      <div class="hp-stats">
+        <div class="hp-stat"><b>${clearedCount()}/${D.LEVELS.length}</b><small>Levels</small></div>
+        <div class="hp-stat"><b>${totalStars()}/${totalStarsMax}</b><small>Stars</small></div>
+        <div class="hp-stat"><b>${correctWordCount()}/${D.WORDS.length}</b><small>Words</small></div>
+        <div class="hp-stat"><b>${state.stats.maxCombo}</b><small>Best combo</small></div>
+      </div>
+      <div class="hp-actions">
+        <button class="btn ghost" id="btn-change-hero" type="button">Change hero</button>
+      </div>`;
+    const change = $("btn-change-hero");
+    if (change) change.addEventListener("click", () => {
+      SFX.play("click");
+      heroFlowMode = "change";
+      heroChoice = state.hero;
+      renderHeroSelect();
+      showScreen("hero");
+    });
+  }
+
+  function renderMap() {
+    if (!state.hero) return;
+    renderAchCount();
+    renderHeroPanel();
+    const levels = sortedLevels();
+    let nextId = null;
+    for (const lv of levels) {
+      if (isUnlocked(lv) && !isCleared(lv.id)) { nextId = lv.id; break; }
+    }
+    let html = "";
+    D.ACTS.forEach(act => {
+      const items = levels.filter(l => l.act === act.id);
+      if (!items.length) return;
+      html += `<div class="act-block">
+        <div class="act-head"><h2>${esc(act.name)}</h2><p>${esc(act.sub)}</p></div>
+        <div class="act-path">`;
+      items.forEach(lv => {
+        const locked = !isUnlocked(lv);
+        const cleared = isCleared(lv.id);
+        const rec = state.cleared[lv.id];
+        const cls = ["level-node", lv.kind === "boss" ? "boss" : "", cleared ? "cleared" : "", lv.id === nextId ? "is-next" : "", locked ? "is-locked" : ""].filter(Boolean).join(" ");
+        const num = lv.kind === "boss" ? `BOSS ${lv.n}` : `LV ${lv.n}`;
+        const stars = cleared ? `<span class="node-stars" aria-label="${rec.stars} of 3 stars">${[0, 1, 2].map(k => `<span class="star-ico${k < rec.stars ? " on" : ""}">${ART.icon("star")}</span>`).join("")}</span>` : "";
+        const right = locked ? `<span class="node-lock" aria-hidden="true">${ART.icon("lock")}</span>` : `<span class="node-go" aria-hidden="true">${cleared ? "↻" : "▶"}</span>`;
+        const label = `${num} ${lv.title}${locked ? " (locked)" : cleared ? " (cleared)" : ""}`;
+        html += `<button type="button" class="${cls}" data-level="${lv.id}"${locked ? ' aria-disabled="true"' : ""} aria-label="${esc(label)}">
+          <span class="node-art">${ART.monsterSVG(lv.monster.type, lv.monster.palette, { boss: lv.kind === "boss", label: lv.monster.name })}</span>
+          <span class="node-info">
+            <span class="node-top"><span class="node-num">${num}</span><span class="node-act-ru">${esc(lv.ru)} · ${esc(lv.en)}</span></span>
+            <span class="node-title">${esc(lv.title)}</span>
+            ${stars}
+          </span>
+          ${right}
+        </button>`;
+      });
+      html += `</div></div>`;
+    });
+    $("map-acts").innerHTML = html;
+  }
+
+  function enterMap() {
+    battleToken++;
+    battle = null;
+    briefLevelId = null;
+    retryPlan = null;
+    storyReplay = false;
+    closeOverlays();
+    if (!state.hero) {
+      heroFlowMode = "new";
+      heroChoice = null;
+      renderHeroSelect();
+      showScreen("hero");
+      return;
+    }
+    showScreen("map");
+    renderMap();
+  }
+
+  function replayStory() {
+    storyReplay = true;
+    renderStory(0);
+    showScreen("story");
+  }
+
+  function openBrief(level) {
+    if (!level) return;
+    if (!isUnlocked(level)) {
+      const idx = levelIndex(level.id);
+      const prev = sortedLevels()[idx - 1];
+      toast(prev ? `Locked — clear ${prev.title} first.` : "Locked for now.");
+      SFX.play("nope");
+      return;
+    }
+    briefLevelId = level.id;
+    const pool = poolForLevel(level);
+    const hp = monsterHpFor(level);
+    const act = actById(level.act);
+    const handN = level.hand || 4;
+    const isBoss = level.kind === "boss";
+    const chips = pool.map(w => `<span class="word-chip">${esc(w.ru)} <small>${esc(w.en)}</small></span>`).join("");
+    $("brief-body").innerHTML = `
+      <div class="brief-head">
+        <div class="brief-art${isBoss ? " is-boss" : ""}">${ART.monsterSVG(level.monster.type, level.monster.palette, { boss: isBoss, label: level.monster.name })}</div>
+        <div class="brief-info">
+          <p class="eyebrow">${esc(act.name)}${isBoss ? " · Boss" : " · Level " + level.n}</p>
+          <h2 id="brief-title">${esc(level.title)}</h2>
+          <div class="brief-sub">${esc(level.ru)} · ${esc(level.en)}</div>
+          <div class="brief-meta">
+            <span class="meta-chip">❤ ${maxHp()} hearts</span>
+            <span class="meta-chip">👹 ${hp} monster HP</span>
+            <span class="meta-chip">🃏 ${handN} cards</span>
+            <span class="meta-chip">⭐ 3 stars if flawless</span>
+            ${isBoss ? `<span class="meta-chip boss">👑 Boss pool · ${pool.length} words</span>` : ""}
+          </div>
+        </div>
+      </div>
+      <p class="brief-tagline">${esc(level.tagline)}</p>
+      <div class="brief-words">
+        <h4>${isBoss ? "Every word from the levels before" : "Words in this fight"} · ${pool.length}</h4>
+        <div class="word-chips">${chips}</div>
+      </div>`;
+    $("brief-fight").textContent = isCleared(level.id) ? "Replay battle ⚔" : "Enter battle ⚔";
+    SFX.play("click");
+    openOverlay("overlay-brief");
+  }
+
+  // ===================================================================
+  // Achievements list
+  // ===================================================================
+  function renderAchList() {
+    const unlocked = unlockedAchCount();
+    $("ach-summary").textContent = `${unlocked} / ${D.ACHIEVEMENTS.length}`;
+    $("ach-grid").innerHTML = D.ACHIEVEMENTS.map(a => {
+      const u = !!state.achievements[a.id];
+      return `<div class="ach-item${u ? " is-unlocked" : ""}">
+        <div class="ach-ico" aria-hidden="true">${esc(a.icon)}</div>
+        <div class="ach-txt"><b>${esc(a.name)}</b><small>${esc(a.desc)}${u ? " · Unlocked ✓" : ""}</small></div>
+      </div>`;
+    }).join("");
+  }
+
+  // ===================================================================
+  // Study / Word Codex — plain flashcards sorted by level
+  // ===================================================================
+  const STUDY_ORDER = D.WORDS.map((w, i) => ({ w, i }))
+    .sort((a, b) => (a.w.lvl - b.w.lvl) || (a.i - b.i))
+    .map(x => x.w);
+
+  function ruForWordLevel(lvl) {
+    const lv = D.LEVELS.find(l => l.kind === "level" && l.n === lvl);
+    return lv ? lv.ru : "Words";
+  }
+
+  function studyList() {
+    if (study.filter === "all") return STUDY_ORDER;
+    const lvl = Number(study.filter);
+    return STUDY_ORDER.filter(w => w.lvl === lvl);
+  }
+
+  function cardInnerHTML(w, opts) {
+    const o = opts || {};
+    const mastered = !!state.correctWords[w.id];
+    return `<div class="fcard-inner">
+      <div class="fcard-face front">
+        ${mastered && !o.hideMastered ? '<span class="card-mastered">Mastered</span>' : ""}
+        <span class="card-rune" aria-hidden="true">✦</span>
+        <span class="card-word">${esc(w.ru)}</span>
+        <span class="card-foot">Russian · Level ${w.lvl}</span>
+      </div>
+      <div class="fcard-face back">
+        <span class="card-stamp" aria-hidden="true"></span>
+        ${o.hideEmoji ? "" : `<span class="card-emoji" aria-hidden="true">${esc(w.emoji || "")}</span>`}
+        <span class="card-tr">${esc(w.tr)}</span>
+        <span class="card-en">${esc(w.en)}</span>
+        <span class="card-ex">${esc(w.ex)}</span>
+        <span class="card-exen">${esc(w.exEn)}</span>
+        <span class="card-note">${esc(w.note)}</span>
+      </div>
+    </div>`;
+  }
+
+  function openStudy() {
+    battleToken++;
+    battle = null;
+    closeOverlays();
+    study.filter = "all";
+    study.index = 0;
+    study.flipped = false;
+    renderStudy();
+    showScreen("study");
+    SFX.play("click");
+  }
+
+  function renderStudyChips() {
+    const lvls = [];
+    STUDY_ORDER.forEach(w => { if (lvls.indexOf(w.lvl) < 0) lvls.push(w.lvl); });
+    let html = `<button type="button" class="chip${study.filter === "all" ? " is-active" : ""}" data-filter="all">All · ${STUDY_ORDER.length}</button>`;
+    lvls.forEach(lvl => {
+      const count = STUDY_ORDER.filter(w => w.lvl === lvl).length;
+      html += `<button type="button" class="chip${String(study.filter) === String(lvl) ? " is-active" : ""}" data-filter="${lvl}">Lv ${lvl} · ${esc(ruForWordLevel(lvl))} <span aria-hidden="true">(${count})</span></button>`;
+    });
+    $("study-chips").innerHTML = html;
+  }
+
+  function renderStudyCard() {
+    const list = studyList();
+    if (!list.length) return;
+    study.index = clamp(study.index, 0, list.length - 1);
+    const w = list[study.index];
+    const flip = !!study.flipped;
+    $("study-card-wrap").innerHTML = `<button type="button" class="fcard big-card${flip ? " is-flipped" : ""}" id="study-card" aria-label="${flip ? esc(w.ru + " — " + w.en) : esc("Flashcard " + w.ru + ". Press Space to flip.")}">${cardInnerHTML(w, {})}</button>`;
+    const card = $("study-card");
+    if (card) card.addEventListener("click", toggleStudyFlip);
+    $("study-count").textContent = `${study.index + 1} / ${list.length}`;
+    $("study-level-tag").textContent = `Level ${w.lvl} · ${ruForWordLevel(w.lvl)}`;
+    const speak = $("study-speak");
+    if (speak) {
+      speak.hidden = !canSpeak;
+      speak.onclick = () => speakWord(w);
+    }
+  }
+
+  function renderStudy() {
+    renderStudyChips();
+    renderStudyCard();
+  }
+
+  function toggleStudyFlip() {
+    const list = studyList();
+    const w = list[study.index];
+    if (!w) return;
+    study.flipped = !study.flipped;
+    const card = $("study-card");
+    if (card) {
+      card.classList.toggle("is-flipped", study.flipped);
+      card.setAttribute("aria-label", study.flipped ? `${w.ru} — ${w.en}` : `Flashcard ${w.ru}. Press Space to flip.`);
+    }
+    SFX.play(study.flipped ? "spark" : "swap");
+  }
+
+  function studyGo(delta) {
+    const list = studyList();
+    if (!list.length) return;
+    study.index = (study.index + delta + list.length) % list.length;
+    study.flipped = false;
+    renderStudyCard();
+    SFX.play("swap");
+  }
+
+  function setStudyFilter(filter) {
+    if (String(study.filter) === String(filter)) return;
+    study.filter = filter;
+    study.index = 0;
+    study.flipped = false;
+    renderStudy();
+    SFX.play("click");
+  }
+
+  function speakWord(w) {
+    if (!canSpeak || !w) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(w.ru);
+      u.lang = "ru-RU";
+      u.rate = 0.82;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* speech unavailable */ }
+    SFX.play("click");
+  }
+
+  // ===================================================================
+  // Battle: read the monster's demand, flip the matching Russian card
+  // ===================================================================
+  const SLASH_VARIANTS = [
+    { id: "upper", paths: ["M 608 108 C 702 176 812 288 936 446"] },
+    { id: "rising", paths: ["M 632 462 C 710 398 808 262 928 116"] },
+    { id: "side", paths: ["M 596 292 C 708 236 812 244 948 306"] },
+    { id: "back", paths: ["M 940 178 C 838 154 742 232 612 412"] },
+    { id: "cross", paths: ["M 618 126 C 722 204 812 314 926 444", "M 926 142 C 822 224 722 330 620 452"] }
+  ];
+  const FX_COLORS = ["#5ff0ff", "#ffd166", "#ff5ce1", "#5cffc8", "#a78bff"];
+
+  function canAct() {
+    if (!battle || battle.locked || battle.over || battle.ended) return false;
+    if (currentScreen !== "battle") return false;
+    return !document.querySelector(".overlay:not([hidden])");
+  }
+
+  function pulseClass(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(() => { if (el) el.classList.remove(cls); }, ms);
+  }
+
+  function renderHearts(breakIdx) {
+    const b = battle;
+    if (!b) return;
+    let html = "";
+    for (let i = 0; i < b.maxHearts; i++) {
+      const lost = i >= b.hearts;
+      const brk = typeof breakIdx === "number" && lost && i === breakIdx;
+      html += `<span class="heart${lost ? " is-lost" : ""}${brk ? " is-breaking" : ""}">${ART.icon("heart")}</span>`;
+    }
+    $("hud-hearts").innerHTML = html;
+  }
+
+  function renderMonsterHp() {
+    const b = battle;
+    if (!b) return;
+    const pct = b.monsterMaxHp ? (b.monsterHp / b.monsterMaxHp) * 100 : 0;
+    $("monster-hp-fill").style.width = pct + "%";
+    $("monster-hp-text").textContent = `${b.monsterHp} / ${b.monsterMaxHp}`;
+    const bar = $("monster-hp");
+    bar.setAttribute("aria-valuemax", String(b.monsterMaxHp));
+    bar.setAttribute("aria-valuenow", String(b.monsterHp));
+  }
+
+  function paintChips(bump) {
+    const b = battle;
+    if (!b) return;
+    $("hud-dmg").textContent = `x${b.isBonus ? 1 : swordDamage()}`;
+    $("hud-armor").textContent = String(state.armor);
+    const combo = $("hud-combo");
+    combo.textContent = `COMBO ${b.combo}`;
+    combo.classList.toggle("is-hot", b.combo >= 3);
+    if (bump) pulseClass(combo, "bump", 340);
+  }
+
+  function updateHandButtons() {
+    const b = battle;
+    const flip = $("btn-flip"), prev = $("btn-prev"), next = $("btn-next");
+    if (!flip || !prev || !next) return;
+    const c = b && b.hand[b.selected];
+    const can = canAct() && !!c && c.state === "idle";
+    flip.disabled = !can;
+    prev.disabled = !canAct();
+    next.disabled = !canAct();
+  }
+
+  function cardClassFor(c, i, selected) {
+    const cls = ["fcard", "hand-card"];
+    if (i === selected && c.state === "idle") cls.push("is-selected");
+    if (c.state === "correct") cls.push("is-flipped", "is-correct");
+    if (c.state === "wrong") cls.push("is-flipped", "is-wrong");
+    return cls.join(" ");
+  }
+
+  function renderHand() {
+    const b = battle;
+    if (!b) return;
+    const hand = $("hand");
+    hand.innerHTML = b.hand.map((c, i) =>
+      `<button type="button" class="${cardClassFor(c, i, b.selected)}" data-idx="${i}" aria-label="Card ${i + 1} of ${b.hand.length}" aria-pressed="${i === b.selected}">${cardInnerHTML(c.word, { hideEmoji: true })}</button>`
+    ).join("");
+    updateHandButtons();
+  }
+
+  function paintHand() {
+    const b = battle;
+    if (!b) return;
+    const cards = $("hand").children;
+    for (let i = 0; i < cards.length; i++) {
+      const el = cards[i], c = b.hand[i];
+      if (!c) continue;
+      const selected = i === b.selected && c.state === "idle";
+      el.className = cardClassFor(c, i, b.selected);
+      el.setAttribute("aria-pressed", selected ? "true" : "false");
+    }
+    updateHandButtons();
+  }
+
+  function buildNextDemand() {
+    const b = battle;
+    if (!b) return;
+    if (!b.deck.length) {
+      b.deck = shuffled(b.pool);
+      if (b.deck.length > 1 && b.deck[b.deck.length - 1].id === b.lastWordId) {
+        const j = Math.floor(Math.random() * (b.deck.length - 1));
+        const tmp = b.deck[b.deck.length - 1];
+        b.deck[b.deck.length - 1] = b.deck[j];
+        b.deck[j] = tmp;
+      }
+    }
+    const target = b.deck.pop();
+    if (!target) return;
+    b.lastWordId = target.id;
+    b.demandWord = target;
+    const handN = Math.min(b.handSize, b.pool.length);
+    const distractors = shuffled(b.pool.filter(w => w.id !== target.id)).slice(0, Math.max(0, handN - 1));
+    b.hand = shuffled([target].concat(distractors)).map(w => ({ word: w, state: "idle" }));
+    b.selected = 0;
+    $("demand-text").textContent = target.en;
+    const bubble = $("demand-bubble");
+    bubble.classList.remove("is-pop");
+    void bubble.offsetWidth;
+    bubble.classList.add("is-pop");
+    renderHand();
+  }
+
+  function startBattle(level, opts) {
+    if (!level || !state.hero) return;
+    const o = opts || {};
+    closeOverlays();
+    const isBonus = !!o.isBonus;
+    const parent = isBonus ? (o.parent || level) : null;
+    const baseLevel = isBonus ? parent : level;
+    const pool = poolForLevel(baseLevel);
+    const handSize = isBonus ? D.BONUS_HAND : (level.hand || 4);
+    const monster = isBonus ? D.BONUS_MONSTER : level.monster;
+    const maxMonsterHp = isBonus ? D.BONUS_HP : monsterHpFor(level);
+    const maxHearts = maxHp();
+    const hero = ART.heroById(state.hero);
+    battle = {
+      token: ++battleToken,
+      level: baseLevel, isBonus, parent, pool, handSize, monster, hero,
+      hearts: maxHearts, maxHearts,
+      monsterHp: maxMonsterHp, monsterMaxHp: maxMonsterHp,
+      combo: 0, maxCombo: 0, correctCount: 0, wrongCount: 0,
+      selected: 0, hand: [], demandWord: null, deck: [], lastWordId: null,
+      locked: true, over: false, ended: false, missed: []
+    };
+    const b = battle;
+    const heroFighter = $("hero-fighter"), monsterFighter = $("monster-fighter"), arena = $("arena");
+    $("hud-act").textContent = isBonus ? "BONUS" : `ACT ${ROMAN[baseLevel.act] || baseLevel.act}`;
+    $("hud-level-title").textContent = isBonus ? `Bonus · ${baseLevel.title}` : baseLevel.title;
+    $("battle-hero-name").textContent = hero.name;
+    $("battle-hero-role").textContent = hero.role;
+    heroFighter.className = "hero-fighter";
+    heroFighter.innerHTML = ART.heroSVG(hero.id, { sword: state.sword, armor: state.armor });
+    monsterFighter.className = "monster-fighter";
+    monsterFighter.innerHTML = ART.monsterSVG(monster.type, monster.palette, { boss: !isBonus && baseLevel.kind === "boss", label: monster.name });
+    $("monster-name").textContent = monster.name;
+    $("monster-hp").classList.toggle("is-boss", !isBonus && baseLevel.kind === "boss");
+    $("demand-text").textContent = "…";
+    $("demand-bubble").classList.remove("is-pop");
+    $("slash-layer").innerHTML = "";
+    $("fx-layer").innerHTML = "";
+    arena.classList.remove("is-danger", "is-shaking", "is-victory");
+    renderHearts();
+    renderMonsterHp();
+    paintChips(false);
+
+    const intro = $("battle-intro");
+    $("battle-intro-tag").textContent = isBonus ? "Bonus Encounter" : baseLevel.kind === "boss" ? `Boss Fight · Act ${ROMAN[baseLevel.act] || baseLevel.act}` : `Level ${baseLevel.n} · ${baseLevel.ru}`;
+    $("battle-intro-title").textContent = monster.name;
+    $("battle-intro-sub").textContent = isBonus
+      ? "A Treasure Specter guards a forge-spark. Two clean hits claim it — sword upgrades do not apply in bonus fights."
+      : (baseLevel.kind === "boss" ? "Every word from the levels before is in its deck. Remember them all!" : baseLevel.tagline);
+    intro.hidden = false;
+    intro.classList.remove("is-leaving");
+    void intro.offsetWidth;
+    showScreen("battle");
+    buildNextDemand();
+    SFX.play(isBonus || baseLevel.kind === "boss" ? "spark" : "intro");
+    setTimeout(() => {
+      if (battle !== b) return;
+      intro.classList.add("is-leaving");
+      SFX.play("go");
+      setTimeout(() => {
+        if (battle !== b) return;
+        intro.hidden = true;
+        intro.classList.remove("is-leaving");
+        b.locked = false;
+        paintHand();
+      }, 360);
+    }, 1250);
+  }
+
+  function moveSelection(dir) {
+    const b = battle;
+    if (!canAct()) return;
+    const n = b.hand.length;
+    for (let k = 1; k <= n; k++) {
+      const idx = (b.selected + dir * k + n * 2) % n;
+      if (b.hand[idx].state === "idle") {
+        if (idx !== b.selected) {
+          b.selected = idx;
+          paintHand();
+          SFX.play("swap");
+        }
+        return;
+      }
+    }
+  }
+
+  function onHandClick(idx) {
+    const b = battle;
+    if (!b || !b.hand[idx] || !canAct()) return;
+    const c = b.hand[idx];
+    const el = $("hand").children[idx];
+    if (c.state !== "idle") {
+      pulseClass(el, "is-shake", 360);
+      SFX.play("nope");
+      return;
+    }
+    if (idx === b.selected) {
+      flipSelected();
+    } else {
+      b.selected = idx;
+      paintHand();
+      SFX.play("swap");
+    }
+  }
+
+  function flipSelected() {
+    const b = battle;
+    if (!canAct()) return;
+    const c = b.hand[b.selected];
+    if (!c || c.state !== "idle") {
+      const el = $("hand").children[b.selected];
+      pulseClass(el, "is-shake", 360);
+      SFX.play("nope");
+      return;
+    }
+    if (c.word.id === b.demandWord.id) resolveCorrect(b.selected);
+    else resolveWrong(b.selected);
+  }
+
+  function resolveCorrect(idx) {
+    const b = battle;
+    if (!b) return;
+    const c = b.hand[idx];
+    if (!c || c.state !== "idle") return;
+    const word = c.word;
+    b.locked = true;
+    c.state = "correct";
+    b.combo++;
+    b.correctCount++;
+    b.maxCombo = Math.max(b.maxCombo, b.combo);
+    state.correctWords[word.id] = true;
+    state.stats.totalCorrect++;
+    state.stats.maxCombo = Math.max(state.stats.maxCombo || 0, b.maxCombo);
+    saveState();
+    paintHand();
+    paintChips(true);
+    const heroFighter = $("hero-fighter"), monsterFighter = $("monster-fighter"), arena = $("arena");
+    pulseClass(heroFighter, "is-slashing", 540);
+    SFX.play("shoot");
+    const color = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+    setTimeout(() => {
+      if (battle !== b) return;
+      spawnSlash();
+    }, 70);
+    setTimeout(() => {
+      if (battle !== b) return;
+      SFX.play("hit");
+      if (b.combo >= 3) SFX.play("combo", Math.min(b.combo, 10));
+      const dmg = b.isBonus ? 1 : swordDamage();
+      b.monsterHp = Math.max(0, b.monsterHp - dmg);
+      renderMonsterHp();
+      pulseClass(monsterFighter, "is-hit", 480);
+      pulseClass(arena, "is-shaking", 420);
+      burstFX({ dmg, word, color, killed: b.monsterHp <= 0 });
+      checkAchievements();
+    }, 190);
+    setTimeout(() => {
+      if (battle !== b) return;
+      if (b.monsterHp <= 0) {
+        startMonsterDeath(b);
+        return;
+      }
+      b.locked = false;
+      buildNextDemand();
+      paintHand();
+    }, 820);
+  }
+
+  function resolveWrong(idx) {
+    const b = battle;
+    if (!b) return;
+    const c = b.hand[idx];
+    if (!c || c.state !== "idle") return;
+    const word = c.word;
+    b.locked = true;
+    c.state = "wrong";
+    b.combo = 0;
+    b.wrongCount++;
+    state.stats.totalWrong++;
+    if (!b.missed.some(w => w.id === word.id)) b.missed.push(word);
+    saveState();
+    SFX.play("nope");
+    paintHand();
+    paintChips(true);
+    const heroFighter = $("hero-fighter"), monsterFighter = $("monster-fighter"), arena = $("arena");
+    setTimeout(() => {
+      if (battle !== b) return;
+      pulseClass(monsterFighter, "is-attacking", 620);
+    }, 230);
+    setTimeout(() => {
+      if (battle !== b) return;
+      b.hearts = Math.max(0, b.hearts - 1);
+      renderHearts(b.hearts);
+      SFX.play("hit");
+      SFX.play("danger");
+      pulseClass(heroFighter, "is-hurt", 640);
+      pulseClass(arena, "is-danger", 580);
+      spawnHurtBurst();
+    }, 390);
+    setTimeout(() => {
+      if (battle !== b) return;
+      if (b.hearts <= 0) {
+        startHeroDeath(b);
+        return;
+      }
+      const n = b.hand.length;
+      for (let k = 1; k <= n; k++) {
+        const j = (idx + k) % n;
+        if (b.hand[j].state === "idle") { b.selected = j; break; }
+      }
+      b.locked = false;
+      paintHand();
+    }, 860);
+  }
+
+  function spawnSlash() {
+    const b = battle;
+    const layer = $("slash-layer");
+    if (!b || !layer) return;
+    const variant = SLASH_VARIANTS[Math.floor(Math.random() * SLASH_VARIANTS.length)];
+    const color = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+    const secondary = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+    let paths = "";
+    variant.paths.forEach((d, i) => {
+      const c = i === 0 ? color : secondary;
+      const delay = i === 0 ? "" : ' style="animation-delay:.06s"';
+      paths += `<path class="slash-stroke slash-glow" d="${d}" pathLength="1000" stroke="${c}" vector-effect="non-scaling-stroke"${delay}/>`;
+      paths += `<path class="slash-stroke slash-mid" d="${d}" pathLength="1000" stroke="${c}" vector-effect="non-scaling-stroke"${delay}/>`;
+      paths += `<path class="slash-stroke slash-core" d="${d}" pathLength="1000" stroke="#ffffff" vector-effect="non-scaling-stroke"${delay}/>`;
+    });
+    const cx = 70 + Math.random() * 14, cy = 34 + Math.random() * 20;
+    layer.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">${paths}<circle class="slash-dot" cx="${(cx * 10).toFixed(0)}" cy="${(cy * 6).toFixed(0)}" r="16" fill="#ffffff" opacity=".9"/></svg>`;
+    setTimeout(() => {
+      if (battle === b && layer) layer.innerHTML = "";
+    }, 780);
+  }
+
+  function addFx(html, ms) {
+    const layer = $("fx-layer");
+    if (!layer) return;
+    layer.insertAdjacentHTML("beforeend", html);
+    const el = layer.lastElementChild;
+    if (ms) setTimeout(() => { if (el && el.parentNode) el.remove(); }, ms);
+  }
+
+  function spawnSparks(o) {
+    const colors = o.colors || ["#ffffff", "#5ff0ff"];
+    for (let i = 0; i < o.count; i++) {
+      const px = o.xRange ? o.xRange[0] + Math.random() * (o.xRange[1] - o.xRange[0]) : o.x + (Math.random() - 0.5) * 10;
+      const py = o.yRange ? o.yRange[0] + Math.random() * (o.yRange[1] - o.yRange[0]) : o.y + (Math.random() - 0.5) * 10;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = (o.spread || 90) * (0.35 + Math.random() * 0.85);
+      const dx = Math.cos(ang) * dist;
+      const dy = Math.sin(ang) * dist - 20;
+      const size = 4 + Math.random() * 7;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const dur = 0.45 + Math.random() * 0.45;
+      addFx(`<span class="fx-spark" style="--x:${px.toFixed(1)}%;--y:${py.toFixed(1)}%;--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--size:${size.toFixed(1)}px;--color:${color};--dur:${dur.toFixed(2)}s;--rot:${(Math.random() * 360).toFixed(0)}deg"></span>`, 1050);
+    }
+  }
+
+  function burstFX(o) {
+    const x = 67 + Math.random() * 9;
+    const y = 36 + Math.random() * 12;
+    addFx(`<div class="dmg-pop" style="--x:${x.toFixed(1)}%;--y:${(y - 8).toFixed(1)}%;--color:${o.color}">-${o.dmg}</div>`, 1000);
+    if (o.word) addFx(`<div class="slash-word" style="--x:${(x - 7).toFixed(1)}%;--y:${(y - 21).toFixed(1)}%;--color:${o.color}">${esc(o.word.ru.toUpperCase())}!</div>`, 950);
+    addFx(`<div class="fx-shock" style="--x:${x.toFixed(1)}%;--y:${(y + 5).toFixed(1)}%;--color:${o.color}"></div>`, 650);
+    spawnSparks({ count: o.killed ? 28 : 16, x, y, spread: o.killed ? 145 : 105, colors: [o.color, "#ffffff", "#ffd166"] });
+  }
+
+  function spawnHurtBurst() {
+    spawnSparks({ count: 10, xRange: [10, 26], yRange: [40, 74], spread: 70, colors: ["#ff5a72", "#ffb3c0", "#ffffff"] });
+  }
+
+  function startMonsterDeath(b) {
+    b.ended = true;
+    b.over = true;
+    b.locked = true;
+    const mf = $("monster-fighter"), arena = $("arena");
+    mf.classList.remove("is-hit", "is-attacking");
+    mf.classList.add("is-dead");
+    pulseClass(arena, "is-victory", 760);
+    SFX.play("boom");
+    addFx(`<div class="death-ring" style="--x:73%;--y:47%;--color:#ffd166"></div>`, 820);
+    addFx(`<div class="death-ring" style="--x:73%;--y:47%;--color:#5ff0ff"></div>`, 820);
+    spawnSparks({ count: 36, x: 73, y: 48, spread: 165, colors: ["#ffd166", "#ff5ce1", "#5ff0ff", "#ffffff"] });
+    updateHandButtons();
+    setTimeout(() => { if (battle === b) finishBattleVictory(b); }, 1050);
+  }
+
+  function nextUnlockText(parent) {
+    const n = nextLevel(parent);
+    return n ? ` Next stop: ${n.title}.` : "";
+  }
+
+  function finishBattleVictory(b) {
+    if (battle !== b) return;
+    if (b.isBonus) {
+      finishBonusVictory(b);
+      return;
+    }
+    const level = b.level;
+    const lost = b.maxHearts - b.hearts;
+    const stars = lost === 0 ? 3 : lost <= 2 ? 2 : 1;
+    const prev = state.cleared[level.id];
+    state.cleared[level.id] = {
+      stars: Math.max(prev ? prev.stars : 0, stars),
+      bestCombo: Math.max(prev ? prev.bestCombo : 0, b.maxCombo)
+    };
+    state.stats.fightsWon++;
+    saveState();
+    const canBonus = stars === 3 && !state.bonusClaimed[level.id] && (state.sword < D.MAX_SWORD || state.armor < D.MAX_ARMOR);
+    const maxedGear = state.sword >= D.MAX_SWORD && state.armor >= D.MAX_ARMOR;
+    const next = nextLevel(level);
+    const nextId = next ? next.id : null;
+    victoryContext = { levelId: level.id, nextId, stars, canBonus };
+    checkAchievements();
+    $("victory-kicker").textContent = level.kind === "boss" ? "Boss Vanquished" : "Level Clear";
+    $("victory-title").textContent = level.kind === "boss" ? `${level.title.replace(/^Boss · /, "")} defeated!` : `${level.title} cleared!`;
+    let line = level.clearLine || "The path ahead opens.";
+    if (stars === 3 && maxedGear) line += " Your blade and armor are already legendary — the dungeon has nothing left to forge.";
+    else if (stars === 3 && state.bonusClaimed[level.id]) line += " The Treasure Specter's reward for this level has already been claimed.";
+    $("victory-line").textContent = line;
+    $("victory-stars").innerHTML = [0, 1, 2].map(i =>
+      `<span class="big-star${i < stars ? " on" : ""}" style="animation-delay:${(0.12 + i * 0.16).toFixed(2)}s">${ART.icon("star")}</span>`
+    ).join("");
+    $("victory-stats").innerHTML = [
+      [`${stars}/3`, "Stars"],
+      [String(b.maxCombo), "Best combo"],
+      [String(b.correctCount), "Correct flips"],
+      [`${b.hearts}/${b.maxHearts}`, "Hearts left"]
+    ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
+    $("victory-bonus-box").hidden = !canBonus;
+    $("btn-victory-next").hidden = !nextId;
+    $("btn-victory-next").textContent = "Next level →";
+    SFX.play("win");
+    openOverlay("overlay-victory");
+  }
+
+  function pickUpgradeKind() {
+    const canSword = state.sword < D.MAX_SWORD;
+    const canArmor = state.armor < D.MAX_ARMOR;
+    if (!canSword && !canArmor) return "legendary";
+    if (!canSword) return "armor";
+    if (!canArmor) return "sword";
+    if (state.sword < state.armor) return "sword";
+    if (state.armor < state.sword) return "armor";
+    return Math.random() < 0.5 ? "sword" : "armor";
+  }
+
+  function finishBonusVictory(b) {
+    const parent = b.parent || b.level;
+    const kind = pickUpgradeKind();
+    let title, text, iconHTML;
+    if (kind === "sword") {
+      state.sword = Math.min(D.MAX_SWORD, state.sword + 1);
+      iconHTML = ART.icon("sword");
+      title = state.sword >= D.MAX_SWORD ? "Legendary blade forged!" : `Sword upgraded to Lv ${state.sword}!`;
+      text = `${b.hero.name}'s blade burns brighter. Every correct flip now deals ${1 + state.sword} damage.`;
+    } else if (kind === "armor") {
+      state.armor = Math.min(D.MAX_ARMOR, state.armor + 1);
+      iconHTML = ART.icon("shield");
+      title = state.armor >= D.MAX_ARMOR ? "Legendary armor forged!" : `Armor upgraded to Lv ${state.armor}!`;
+      text = `Runes knit around ${b.hero.name}'s shoulders. You now start every fight with ${maxHp()} hearts.`;
+    } else {
+      iconHTML = ART.icon("star");
+      title = "Already legendary!";
+      text = "Your sword and armor are both at maximum level — the Treasure Specter bows to you and dissolves into sparks.";
+    }
+    state.bonusClaimed[parent.id] = kind;
+    state.stats.fightsWon++;
+    saveState();
+    const next = nextLevel(parent);
+    const nextId = next ? next.id : null;
+    rewardContext = { parentId: parent.id, kind, nextId };
+    checkAchievements();
+    $("reward-kicker").textContent = "Bonus Cleared · Forge Reward";
+    $("reward-icon").innerHTML = iconHTML;
+    $("reward-hero").innerHTML = ART.heroSVG(b.hero.id, { sword: state.sword, armor: state.armor });
+    $("reward-title").textContent = title;
+    $("reward-text").textContent = `${text} The Treasure Specter dissolves into golden sparks.`;
+    $("btn-reward-next").hidden = !nextId;
+    $("btn-reward-next").textContent = "Next level →";
+    SFX.play("win");
+    openOverlay("overlay-reward");
+  }
+
+  function startHeroDeath(b) {
+    b.ended = true;
+    b.over = true;
+    b.locked = true;
+    state.stats.deaths = (state.stats.deaths || 0) + 1;
+    saveState();
+    const hf = $("hero-fighter");
+    hf.classList.remove("is-hurt", "is-slashing");
+    void hf.offsetWidth;
+    hf.classList.add("is-defeated");
+    SFX.play("lose");
+    retryPlan = b.isBonus ? { isBonus: true, level: b.level, parent: b.parent } : { isBonus: false, level: b.level };
+    checkAchievements();
+    updateHandButtons();
+    setTimeout(() => {
+      if (battle !== b) return;
+      $("death-kicker").textContent = b.isBonus ? "Bonus Defeat" : "Defeated";
+      $("death-title").textContent = b.isBonus
+        ? "The Treasure Specter slips away..."
+        : (state.stats.deaths <= 1 ? "You fell — and that's okay." : "You fell — rise again.");
+      $("death-text").textContent = b.isBonus
+        ? "The Specter escapes with its forge-spark — this time. Try the bonus fight again, or return to the map. The level stays cleared."
+        : "Every Wordrunner falls in the Glitch Dungeon; it is how the words stick. Nothing you learned is lost, and you can retry this fight right away.";
+      $("death-stats").innerHTML = [
+        [String(b.correctCount), "Correct flips"],
+        [String(b.maxCombo), "Best combo"],
+        [`${b.monsterHp}/${b.monsterMaxHp}`, "Monster HP left"],
+        [`${correctWordCount()}/${D.WORDS.length}`, "Words mastered"]
+      ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
+      const unique = [];
+      b.missed.forEach(w => { if (!unique.some(u => u.id === w.id)) unique.push(w); });
+      if (b.demandWord && !unique.some(u => u.id === b.demandWord.id)) unique.push(b.demandWord);
+      const show = unique.slice(0, 10);
+      $("death-words").innerHTML = `<h4>Words to remember</h4><div class="word-chips">${show.map(w =>
+        `<span class="word-chip">${esc(w.ru)} <small>${esc(w.en)}</small></span>`
+      ).join("")}</div>`;
+      openOverlay("overlay-death");
+    }, 850);
+  }
+
+  function requestLeaveBattle() {
+    if (!battle) { enterMap(); return; }
+    if (battle.locked && !battle.over && !battle.ended) {
+      toast("Hold on — finish the current strike first!");
+      return;
+    }
+    openConfirm("Leave this battle?", "Any progress in this fight will be lost. Words you already answered correctly stay mastered.", "Leave battle", () => {
+      enterMap();
+      SFX.play("click");
+    });
+  }
+
+  // ===================================================================
+  // Event wiring
+  // ===================================================================
+  function overlayVisible(id) {
+    const el = $(id);
+    return !!el && !el.hidden;
+  }
+
+  function onKeyDown(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key;
+    const isSpace = key === " " || key === "Spacebar" || e.code === "Space";
+    const isLeft = key === "ArrowLeft";
+    const isRight = key === "ArrowRight";
+    const isEsc = key === "Escape";
+
+    if (overlayVisible("overlay-confirm")) {
+      if (isEsc) { e.preventDefault(); $("btn-confirm-no").click(); }
+      return;
+    }
+    if (overlayVisible("overlay-how")) {
+      if (isEsc) { e.preventDefault(); $("btn-how-close").click(); }
+      return;
+    }
+    if (overlayVisible("overlay-ach")) {
+      if (isEsc) { e.preventDefault(); $("btn-ach-close").click(); }
+      return;
+    }
+    if (overlayVisible("overlay-brief")) {
+      if (isEsc) { e.preventDefault(); $("brief-back").click(); }
+      return;
+    }
+    if (overlayVisible("overlay-victory") || overlayVisible("overlay-reward") || overlayVisible("overlay-death")) {
+      if (isEsc) { e.preventDefault(); enterMap(); }
+      return;
+    }
+    if (currentScreen === "battle") {
+      if (!battle) return;
+      if (isLeft) { e.preventDefault(); moveSelection(-1); }
+      else if (isRight) { e.preventDefault(); moveSelection(1); }
+      else if (isSpace) { e.preventDefault(); if (!e.repeat) flipSelected(); }
+      else if (isEsc) { e.preventDefault(); requestLeaveBattle(); }
+      return;
+    }
+    if (currentScreen === "study") {
+      if (isLeft) { e.preventDefault(); if (!e.repeat) studyGo(-1); }
+      else if (isRight) { e.preventDefault(); if (!e.repeat) studyGo(1); }
+      else if (isSpace) { e.preventDefault(); if (!e.repeat) toggleStudyFlip(); }
+      else if (isEsc) { e.preventDefault(); enterMap(); }
+      return;
+    }
+    if (currentScreen === "story" && isRight && !e.repeat) {
+      e.preventDefault();
+      advanceStory();
+    }
+  }
+
+  function bindEvents() {
+    $("story-next").addEventListener("click", advanceStory);
+    $("story-skip").addEventListener("click", finishStory);
+
+    $("hero-grid").addEventListener("click", e => {
+      const btn = e.target.closest(".hero-choice");
+      if (!btn) return;
+      heroChoice = btn.dataset.hero;
+      SFX.play("click");
+      renderHeroSelect();
+    });
+    $("btn-hero-confirm").addEventListener("click", confirmHero);
+    $("btn-blade-go").addEventListener("click", () => {
+      SFX.play("go");
+      enterMap();
+      if (clearedCount() === 0) toast("Pick a glowing node to begin your first fight.");
+    });
+
+    $("btn-brand").addEventListener("click", () => {
+      if (currentScreen === "battle" && battle) { requestLeaveBattle(); return; }
+      if (state.hero) { enterMap(); return; }
+      if (!state.seenIntro) { storyReplay = false; renderStory(0); showScreen("story"); SFX.play("click"); }
+      else { heroFlowMode = "new"; heroChoice = null; renderHeroSelect(); showScreen("hero"); SFX.play("click"); }
+    });
+    $("btn-map").addEventListener("click", () => {
+      if (currentScreen === "battle") { requestLeaveBattle(); return; }
+      if (currentScreen === "study") { SFX.play("click"); enterMap(); }
+    });
+    $("btn-how").addEventListener("click", () => { SFX.play("click"); openOverlay("overlay-how"); });
+    $("btn-how-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
+
+    $("btn-study").addEventListener("click", openStudy);
+    $("btn-ach").addEventListener("click", () => { SFX.play("click"); renderAchList(); openOverlay("overlay-ach"); });
+    $("btn-ach-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
+    $("btn-story-replay").addEventListener("click", () => { SFX.play("click"); replayStory(); });
+    $("btn-reset").addEventListener("click", () => {
+      SFX.play("click");
+      openConfirm("Reset all progress?", "This clears your hero, sword, armor, stars, achievements and mastered words on this device. It cannot be undone.", "Reset everything", () => {
+        state = defaultState();
+        saveState();
+        battleToken++;
+        battle = null;
+        victoryContext = null;
+        rewardContext = null;
+        retryPlan = null;
+        heroFlowMode = "new";
+        heroChoice = null;
+        storyReplay = false;
+        closeOverlays();
+        renderStory(0);
+        showScreen("story");
+        SFX.play("rewind");
+      });
+    });
+
+    $("btn-confirm-yes").addEventListener("click", () => {
+      const fn = confirmAction;
+      confirmAction = null;
+      $("overlay-confirm").hidden = true;
+      if (fn) fn();
+    });
+    $("btn-confirm-no").addEventListener("click", () => {
+      confirmAction = null;
+      closeOverlays();
+      SFX.play("click");
+    });
+
+    $("map-acts").addEventListener("click", e => {
+      const btn = e.target.closest(".level-node");
+      if (!btn) return;
+      const lv = D.levelById(btn.dataset.level);
+      if (lv) openBrief(lv);
+    });
+
+    $("brief-back").addEventListener("click", () => { SFX.play("click"); briefLevelId = null; closeOverlays(); });
+    $("brief-fight").addEventListener("click", () => {
+      const lv = D.levelById(briefLevelId);
+      if (!lv) return;
+      briefLevelId = null;
+      SFX.play("go");
+      startBattle(lv);
+    });
+
+    $("btn-victory-map").addEventListener("click", () => { SFX.play("click"); enterMap(); });
+    $("btn-victory-next").addEventListener("click", () => {
+      const ctx = victoryContext;
+      SFX.play("click");
+      enterMap();
+      if (ctx && ctx.nextId) {
+        const next = D.levelById(ctx.nextId);
+        if (next) openBrief(next);
+      }
+    });
+    $("btn-bonus").addEventListener("click", () => {
+      if (!victoryContext) return;
+      const lv = D.levelById(victoryContext.levelId);
+      if (!lv) return;
+      SFX.play("go");
+      startBattle(lv, { isBonus: true, parent: lv });
+    });
+
+    $("btn-reward-map").addEventListener("click", () => { SFX.play("click"); enterMap(); });
+    $("btn-reward-next").addEventListener("click", () => {
+      const ctx = rewardContext;
+      SFX.play("click");
+      enterMap();
+      if (ctx && ctx.nextId) {
+        const next = D.levelById(ctx.nextId);
+        if (next) openBrief(next);
+      }
+    });
+
+    $("btn-death-retry").addEventListener("click", () => {
+      const plan = retryPlan;
+      if (!plan) return;
+      SFX.play("go");
+      if (plan.isBonus) startBattle(plan.parent || plan.level, { isBonus: true, parent: plan.parent || plan.level });
+      else startBattle(plan.level);
+    });
+    $("btn-death-map").addEventListener("click", () => { SFX.play("click"); enterMap(); });
+
+    $("hand").addEventListener("click", e => {
+      const el = e.target.closest(".hand-card");
+      if (!el) return;
+      onHandClick(Number(el.dataset.idx));
+    });
+    $("btn-prev").addEventListener("click", () => moveSelection(-1));
+    $("btn-next").addEventListener("click", () => moveSelection(1));
+    $("btn-flip").addEventListener("click", flipSelected);
+
+    $("study-chips").addEventListener("click", e => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      setStudyFilter(chip.dataset.filter);
+    });
+    $("study-prev").addEventListener("click", () => studyGo(-1));
+    $("study-next").addEventListener("click", () => studyGo(1));
+    $("study-flip").addEventListener("click", toggleStudyFlip);
+    $("study-map").addEventListener("click", () => { SFX.play("click"); enterMap(); });
+
+    document.addEventListener("keydown", onKeyDown);
+  }
+
+  // ===================================================================
+  // Boot
+  // ===================================================================
+  function init() {
+    if (!D || !ART) return;
+    if (typeof SFX !== "undefined" && SFX && SFX.bindButton) SFX.bindButton($("btn-sound"));
+    initAmbient();
+    bindEvents();
+    renderAchCount();
+    checkAchievements();
+    if (!state.seenIntro) {
+      storyReplay = false;
+      renderStory(0);
+      showScreen("story");
+    } else if (!state.hero) {
+      heroFlowMode = "new";
+      heroChoice = null;
+      renderHeroSelect();
+      showScreen("hero");
+    } else {
+      enterMap();
+    }
+  }
+
+  init();
+})();

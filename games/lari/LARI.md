@@ -42,6 +42,7 @@ The game should feel alive and polished: bouncy runners, little dust puffs, obst
 - Finish line = **10 correct answers**.
 - Each lane has its own question index; every answer attempt (right or wrong) moves that player to the next question in the same deterministic deck (seed).
 - Right answer: runner jumps ahead, progress +1, obstacle cleared. Wrong answer: runner wobbles/stumbles, correct option glows briefly, no progress; next question comes after a short feedback pause.
+- **Wrong-answer dismemberment:** every wrong answer randomly knocks off one body part (`leg-b`, `leg-a`, `arm-b`, `arm-a` — each one once), shown as a label in the feedback ("Oops! Right leg gone") and by hiding that SVG part. On the **5th wrong answer** the runner loses their **ears** and is out of parts → automatic loss (results show "Out of parts" and the winner is the other player). The random order is seeded per race (`seed` + seat) so both online clients remove the same parts; the 5th miss syncs `wrong = 5` and the winner transaction awards the race to the other runner without needing 10 correct answers. Limbs reset on Race Again / a new race.
 - Questions have 2–3 options. Options are shuffled deterministically per seed so both online players get the same fair deck.
 - Local: first lane to reach 10 wins (answers lock as soon as a winner is decided).
 - Online: first `winner` transaction commits wins; both devices show the same result.
@@ -78,7 +79,7 @@ The game should feel alive and polished: bouncy runners, little dust puffs, obst
 - `games/lari/questions.js` — early-reader question bank.
 - `games/lari/art.js` — inline SVG runners, obstacles, menu hero and match modal runners.
 - `games/lari/lari.js` — game state, rendering, local mode, online Firebase logic, matchmaking, lobby.
-- Repo links: `data/todos.js` (home cards "Lari Lari" and "Lari Lari 3D"), `sw.js` (precache entries + cache version, now `saraapp-shell-v18`), `GUIDE.md` (project hint workflow + Lari notes), `games/lari/LARI.md` (this file), `games/lari3d/LARI3D.md` (3D edition plan & log).
+- Repo links: `data/todos.js` (home cards "Lari Lari" and "Lari Lari 3D", plus Slovo), `sw.js` (precache entries + cache version, now `saraapp-shell-v20`), `GUIDE.md` (project hint workflow + Lari notes), `games/lari/LARI.md` (this file), `games/lari3d/LARI3D.md` (3D edition plan & log).
 
 ## 7. Firebase plan
 - Reuse `ONLINE_URL = https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app`, Firebase compat 10.12.2 scripts.
@@ -108,7 +109,9 @@ The game should feel alive and polished: bouncy runners, little dust puffs, obst
 - [x] Online live race: progress sync, opponent jump/trip feedback, banners/ranks, winner on both screens, Play Again → fresh Quick Game, cancel cleanup.
 - [x] Quick Game: waiting host gets joined; simultaneous Quick Game clicks auto-match; leaving mid-race shows "Opponent left" and cleans up rooms + lobby.
 - [x] No page errors; JS syntax checks (`node --check`) pass.
-- [x] PWA `sw.js` precache includes new files and cache version bumped to `v17`.
+- [x] Dismemberment (local): 5 wrong answers remove the 4 limbs one by one in a random order (label + hidden SVG part), 5th removes ears → auto-loss after a beat, result "Out of parts"; Race Again resets everything; P2 limbs independent.
+- [x] Dismemberment (online, two isolated clients): loser's 5th wrong syncs to the opponent (same limbs hidden via seeded order), both screens show the elimination result ("Out of parts", winner stays at their real progress e.g. 2/10, no fake 10/10), winner/loser status texts correct, rooms/lobby cleaned up; normal online race flow re-tested and passing.
+- [x] PWA `sw.js` precache includes Slovo files and cache version bumped to `v20` (2D Lari changed files already precached).
 - [x] `data/todos.js` card added with Lari Lari description and asset todo items.
 - [ ] Optional follow-up: test on two physical phones on the live GitHub Pages URL.
 - [x] GitHub Pages push to `main`.
@@ -147,3 +150,11 @@ The game should feel alive and polished: bouncy runners, little dust puffs, obst
 - Added a `✦ 3D` link pill in the 2D top bar pointing to `../lari3d/index.html`; everything else in `games/lari/` and the 2D `lariRooms` flow is untouched.
 - The 3D edition lives in `games/lari3d/` (own hint file `LARI3D.md`, own Firebase path `lari3dRooms`, own `saraapp-shell` cache entries bumped to `v18`). It reuses `questions.js`, `art.js` names and `js/sfx.js`.
 - Added a separate "Lari Lari 3D" card in `data/todos.js`; 2D card unchanged. `GUIDE.md` now documents the 3D edition.
+
+### 2027-01-02 — Step 5: Wrong-answer dismemberment (2D)
+- `lari.js`: added `LIMB_PARTS` / `LIMB_LABELS` / `MAX_WRONGS` (5), seeded `limbOrder(seed, seat)` (mulberry32 over seed + seat, so online clients agree), `lostParts(lane)`, `partLabelAt(lane, n)`, `syncRunnerLimbs(i)` and `eliminated` on lanes.
+- `lari.css`: `.runner.lost-leg-b/.lost-leg-a/.lost-arm-b/.lost-arm-a/.lost-ears` hide the matching SVG parts; `.runner.piece-less` dims the remaining blob.
+- Local: feedback shows "Oops! Right leg gone" etc. (5th = "Ears gone!"), 5th wrong ends the race for the other lane and opens the result after ~980ms with "Out of parts" and elimination subtitle.
+- Online: `handleOnlineAnswer` records the 5th wrong, locks options, pushes `wrong: 5`, then claims the win for the opponent seat via `claimOnlineWin(oppSeat)`; `syncOpponentFromRoom` shows "Opponent lost their ears!"; `deliverOnlineResult(winnerSeat, room)` detects elimination from room `wrong` counts or local lane state, does not fake the winner's progress, marks the loser `eliminated`, updates the loser's opponent panel with "Opponent won — you lost your ears!" and uses elimination copy in the result modal. Updated how-to text.
+- Tests (headless Firefox): local `test_lari_limbs.py` passed (random order/determinism per race, labels, hidden parts, 5th auto-loss, result text, Race Again reset, P2 order); existing `test_lari_ff.py` passed; online `test_lari_online_elim.py` passed both directions (loser = host / loser = guest with mixed progress 2/10) and the existing full `test_lari_online.py` passed; temporary `games/lari/_online_test_.html` harness removed.
+- `data/todos.js` 2D Lari card gained a done item; `GUIDE.md` mentions the dismemberment; Slovo added (cache `v20`).

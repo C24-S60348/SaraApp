@@ -58,7 +58,7 @@ Files are in `games/lari/` (`index.html`, `lari.css`, `questions.js`, `art.js`, 
 - **Quick Game** — online auto-match (no codes).
 - **Search Lobby** — live list of open races; tap Join, or Open a Room to host.
 - **2 Players, 1 Screen** — local split screen (P2 flipped on upright phones, same as Tanam Tanam).
-Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and update its progress log afterward. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`. The top bar also has a **✦ 3D** link to the 3D edition.
+Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and update its progress log afterward. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`. The top bar also has a **✦ 3D** link to the 3D edition. **Wrong-answer twist:** every wrong answer randomly knocks off a leg or hand (SVG part hidden + feedback label), and the 5th wrong answer takes the ears and loses the race — in local and online modes (elimination is synced to the other player).
 
 ## Lari Lari 3D
 Files are in `games/lari3d/` (`index.html`, `lari3d.css`, `engine.js`, `world.js`, `game.js` and the project plan/hint file **`LARI3D.md`**). It is the same two-player reading race (same questions, sounds, friendly names and 3 modes: Quick Game, Search Lobby, 2 Players 1 Screen) but rendered in a custom WebGL2 engine with no 3D library and no binary assets:
@@ -77,10 +77,23 @@ Files are in `games/chess/` (`index.html`, `chess.css`, `engine.js`, `data.js`, 
 - **Puzzles** — 3 packs (Mate in 1, Tactics, Endgames), 13 verified puzzles with hints and solutions.
 Content (openings, puzzles, feedback texts, levels) lives in `data.js`. Progress is saved in the browser and can be synced with a 4-letter code at `chessCoachRooms/<CODE>` (no rule change). Read `CHESS.md` before editing. Top bar links to the game from the home page "Chess Coach" card.
 
+## Слово (Slovo) — Russian flashcard dungeon
+Files are in `games/slovo/` (`index.html`, `slovo.css`, `data.js`, `art.js`, `slovo.js` and the project plan/hint file **`SLOVO.md`**). A single-player flashcard dungeon adventure (Bookworm-style) for learning Russian; a Chinese pack is planned next.
+- **Controls:** `←` / `→` change card, `Space` flips (also click/tap cards and on-screen buttons). No "I know / I didn't know" buttons.
+- **Flow:** story intro → choose hero → sword awakening → dungeon map → battle → next level. Levels are sorted by level number: 8 word levels (greetings, numbers, food, people, world, actions, colors, travel) with 6 words each + 3 bosses in between. Bosses pull words from **all** earlier levels.
+- **Battle:** the monster demands an English meaning; flip the matching Russian card from your hand to cast. Correct = random slash FX + damage; wrong = the card stays revealed, the monster hits you and you lose a heart. Dying is okay — the game encourages a retry and lists words to remember.
+- **Stars & bonus fights:** 0 hearts lost = 3 stars. A flawless clear unlocks a Treasure Specter bonus fight; winning it upgrades your sword (+1 damage) or armor (+1 heart), whichever is lower. 14 small achievements unlock along the way.
+- **Study / Word Codex:** free flashcard browser sorted by level with filter chips, flip and a "Hear it" speech button.
+- **Look:** neon glass UI, procedural SVG heroes/monsters, canvas sky with stars, wind, shooting stars and passing birds/butterflies. All art/sound is code-generated (shared `js/sfx.js`); progress is saved in this browser only (`localStorage` key `saraapp-slovo-v1`), no Firebase needed. Read `SLOVO.md` before editing and update its progress log afterward.
+
 ## Home page = list of apps
 Each card on the home page is one app (Tanam Tanam, Pet Puzzle Battle, Zuma Duo). "Read more" shows what is still to do inside it. The data is in `data/todos.js`.
 
 ## More games
+- `games/lari/` : Lari Lari reading race (Quick Game, Search Lobby, 2 Players 1 Screen)
+- `games/lari3d/` : Lari Lari 3D (WebGL2 edition)
+- `games/chess/` : Chess Coach (adaptive AI games, openings, puzzles)
+- `games/slovo/` : Слово (Slovo) Russian flashcard dungeon adventure
 - `games/pets/` : Pet Puzzle Battle (2 players, take turns on one screen)
 - `games/zuma/` : Zuma Duo (P1 keyboard on the left, P2 mouse on the right)
 
