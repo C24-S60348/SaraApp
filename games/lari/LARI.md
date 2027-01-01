@@ -78,7 +78,7 @@ The game should feel alive and polished: bouncy runners, little dust puffs, obst
 - `games/lari/questions.js` — early-reader question bank.
 - `games/lari/art.js` — inline SVG runners, obstacles, menu hero and match modal runners.
 - `games/lari/lari.js` — game state, rendering, local mode, online Firebase logic, matchmaking, lobby.
-- Repo links: `data/todos.js` (home card), `sw.js` (precache entries + cache version `saraapp-shell-v17`), `GUIDE.md` (project hint workflow + Lari Lari notes), `games/lari/LARI.md` (this file).
+- Repo links: `data/todos.js` (home cards "Lari Lari" and "Lari Lari 3D"), `sw.js` (precache entries + cache version, now `saraapp-shell-v18`), `GUIDE.md` (project hint workflow + Lari notes), `games/lari/LARI.md` (this file), `games/lari3d/LARI3D.md` (3D edition plan & log).
 
 ## 7. Firebase plan
 - Reuse `ONLINE_URL = https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app`, Firebase compat 10.12.2 scripts.
@@ -142,3 +142,8 @@ The game should feel alive and polished: bouncy runners, little dust puffs, obst
 - Record question voice-over and/or add background music.
 - Add more question packs or a question editor (needs password/admin like Tanam Kuiz if shared).
 - Optional: automatic old-room cleanup for rooms abandoned by both players at once.
+
+### 2027-01-01 — Step 4: 3D edition added alongside (2D unchanged)
+- Added a `✦ 3D` link pill in the 2D top bar pointing to `../lari3d/index.html`; everything else in `games/lari/` and the 2D `lariRooms` flow is untouched.
+- The 3D edition lives in `games/lari3d/` (own hint file `LARI3D.md`, own Firebase path `lari3dRooms`, own `saraapp-shell` cache entries bumped to `v18`). It reuses `questions.js`, `art.js` names and `js/sfx.js`.
+- Added a separate "Lari Lari 3D" card in `data/todos.js`; 2D card unchanged. `GUIDE.md` now documents the 3D edition.

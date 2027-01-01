@@ -87,6 +87,27 @@ window.APPS = [
     ]
   },
   {
+    id: "lari3d",
+    title: "Lari Lari 3D",
+    desc: "The Lari Lari reading race in full 3D! Sprint along a tropical sunset boardwalk with bloom, reflections and streamed scenery — Quick Game, Search Lobby or 2 players on one screen.",
+    link: "games/lari3d/index.html",
+    items: [
+      { t: "Procedural WebGL2 world: no 3D library, no model/texture files", done: true },
+      { t: "Procedural animated runners (bunny Mimo, fox Kiko) and 10 obstacle models", done: true },
+      { t: "Procedural textures, baked vertex lighting, emissive glow, exponential fog", done: true },
+      { t: "Planar water reflections, HDR bloom, motion blur, ACES color grade & vignette", done: true },
+      { t: "GPU instancing for railings, lights, reeds, fireflies, confetti and shadows", done: true },
+      { t: "Ahead-only chunk streaming: build ahead, free GPU buffers behind the camera", done: true },
+      { t: "FX panel with effect toggles, quality presets and live render stats", done: true },
+      { t: "Same 3 modes as 2D: Quick Game, Search Lobby, 2 Players 1 Screen (flipped on upright phones)", done: true },
+      { t: "Online race over lari3dRooms: synced countdown, live progress, winner on both screens", done: true },
+      { t: "WebGL2 fallback card linking to the 2D game", done: true },
+      { t: "Test online on two real devices", done: false },
+      { t: "Background music / recorded voice-over", done: false },
+      { t: "Optional: custom Canva art to replace procedural characters", done: false }
+    ]
+  },
+  {
     id: "pets",
     title: "Pet Puzzle Battle",
     desc: "Two players, two pets. Take turns matching blocks. Match your pet's colour to hit the enemy.",

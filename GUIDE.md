@@ -58,7 +58,16 @@ Files are in `games/lari/` (`index.html`, `lari.css`, `questions.js`, `art.js`, 
 - **Quick Game** — online auto-match (no codes).
 - **Search Lobby** — live list of open races; tap Join, or Open a Room to host.
 - **2 Players, 1 Screen** — local split screen (P2 flipped on upright phones, same as Tanam Tanam).
-Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and update its progress log afterward. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`.
+Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and update its progress log afterward. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`. The top bar also has a **✦ 3D** link to the 3D edition.
+
+## Lari Lari 3D
+Files are in `games/lari3d/` (`index.html`, `lari3d.css`, `engine.js`, `world.js`, `game.js` and the project plan/hint file **`LARI3D.md`**). It is the same two-player reading race (same questions, sounds, friendly names and 3 modes: Quick Game, Search Lobby, 2 Players 1 Screen) but rendered in a custom WebGL2 engine with no 3D library and no binary assets:
+- **World:** a tropical sunset boardwalk over a reflective lagoon, built entirely in code. Procedural models, textures, animation, emissive glow, baked vertex lighting, exponential fog, planar water reflection, HDR bloom, motion blur, ACES color grade and GPU instancing.
+- **Streaming:** 20-unit chunks are generated only ahead of the racers; chunks the camera has passed are deleted and their GPU buffers freed. Per-view culling skips anything behind the camera.
+- **FX panel:** the **✦ FX** button opens effect toggles (Bloom, Motion blur, Planar reflection, Exponential fog, Color grade, Baked lighting), quality presets (High / Balanced / Performance) and live stats. URL hooks: `?quality=high|balanced|perf`, `?fx=off`, `?noadapt=1`, `?dpr=1`, `?debug=1`.
+- **Online:** `lari3dRooms/<4-letter code>` + `lari3dRooms/LOBB/rooms` in the same Firebase database (no rule change). Opponent strip on top, your 3D chase view below.
+- **Fallback:** if WebGL2 is missing, a card links to the 2D game. The 2D top bar links here with **✦ 3D**.
+Read `LARI3D.md` before editing and update its progress log afterward.
 
 ## Home page = list of apps
 Each card on the home page is one app (Tanam Tanam, Pet Puzzle Battle, Zuma Duo). "Read more" shows what is still to do inside it. The data is in `data/todos.js`.
