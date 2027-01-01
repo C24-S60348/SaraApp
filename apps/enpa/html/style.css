@@ -152,6 +152,7 @@ body {
 
 .check-btn {
   z-index: 60;
+  pointer-events: auto;
 }
 
 .hidden {
