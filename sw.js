@@ -1,6 +1,6 @@
 // App-shell service worker: the installed PWA opens immediately and works offline
 // after the first visit. Pages still update from the network when online.
-const CACHE = "saraapp-shell-v15";
+const CACHE = "saraapp-shell-v16";
 const CORE = [
   "./",
   "./index.html",
@@ -29,6 +29,12 @@ const CORE = [
   "./apps/enpa/html/style.css",
   "./apps/enpa/html/content.js",
   "./apps/enpa/html/app.js",
+  // Versioned URLs used by the ENPA launcher and HTML edition, so a stale
+  // cache from an older build can never be served for these files.
+  "./apps/enpa/html/index.html?v=16",
+  "./apps/enpa/html/style.css?v=16",
+  "./apps/enpa/html/content.js?v=16",
+  "./apps/enpa/html/app.js?v=16",
   "./apps/enpa/html/assets/bg-cream.png",
   "./apps/enpa/html/assets/bg-main.png",
   "./apps/enpa/html/assets/btn-arrow.png",
@@ -66,7 +72,19 @@ const CORE = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE).then(c =>
+      Promise.all(CORE.map(url => {
+        const abs = new URL(url, self.registration.scope).href;
+        // cache: "reload" bypasses the HTTP cache so a new SW version never
+        // pre-caches stale files from a previous deploy.
+        return fetch(new Request(abs, { cache: "reload" })).then(res => {
+          if (!res.ok) throw new Error("Precache failed: " + url + " (" + res.status + ")");
+          return c.put(abs, res);
+        });
+      }))
+    ).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {
@@ -111,19 +129,17 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Static files: serve from cache right away, refresh in the background.
+  // Static files: network-first so updates show up right away; fall back to
+  // the cache when offline (and refresh the cache with each fresh response).
   e.respondWith(
-    caches.match(req).then(cached => {
-      const fresh = fetch(req)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached || Response.error());
-      return cached || fresh;
-    })
+    fetch(req)
+      .then(res => {
+        if (res.ok && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then(cached => cached || Response.error()))
   );
 });

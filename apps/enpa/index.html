@@ -82,7 +82,7 @@
       stageNote.innerHTML = "Showing the editable HTML edition — same look and mechanics, with all four games playable to the end. Use <strong>Fullscreen</strong> for a bigger view.";
     }
     btnStart.addEventListener("click", () => {
-      if (!frame.src || mode !== "html") frame.src = "html/index.html";
+      if (!frame.src || mode !== "html") frame.src = "html/index.html?v=16";
       showStage("html");
     });
     btnIntro.addEventListener("click", () => {
