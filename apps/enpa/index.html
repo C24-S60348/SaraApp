@@ -14,10 +14,6 @@
     .enpa-hero h1 { font-weight: 800; letter-spacing: .04em; }
     .enpa-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: .6rem; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
     .enpa-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .enpa-compare { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-    .enpa-compare .enpa-stage { aspect-ratio: 16 / 9; }
-    .enpa-compare .enpa-tag { font-size: .75rem; font-weight: 700; color: #1f7a6d; padding: .25rem .4rem 0; }
-    @media (max-width: 768px) { .enpa-compare { grid-template-columns: 1fr; } }
     .enpa-feature { background: #fff; border: 1px solid var(--bs-border-color); border-radius: .6rem; padding: .9rem 1rem; height: 100%; }
     .enpa-feature strong { color: var(--bs-primary); }
   </style>
@@ -36,13 +32,10 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
         <h1 class="page-title h2 mb-0">ENPA</h1>
-        <p class="text-secondary mb-0 small">Akaun Pertubuhan Bukan Kerajaan (NPO) · HTML Edition &amp; Original Construct 3 Export</p>
+        <p class="text-secondary mb-0 small">Akaun Pertubuhan Bukan Kerajaan (NPO) · HTML Edition</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-primary" id="btnStart" type="button">▶ Start</button>
-        <button class="btn btn-outline-primary" id="btnOriginal" type="button">▶ Start with Original File</button>
-        <button class="btn btn-outline-secondary" id="btnCompare" type="button">⇄ Compare</button>
-        <a class="btn btn-outline-success" href="enpa-export.zip" download="Enpa-Construct3-HTML5.zip" title="Download the original Construct 3 HTML5 export as a ZIP">⬇ Export to HTML</a>
         <button class="btn btn-outline-secondary" id="btnFullscreen" type="button" hidden>⛶ Fullscreen</button>
         <button class="btn btn-outline-secondary" id="btnIntro" type="button" hidden>↩ Intro</button>
       </div>
@@ -51,52 +44,29 @@
     <section id="introPanel">
       <div class="enpa-hero mb-3">
         <h1 class="h3 mb-2">ENPA — Educational NPO Accounting App</h1>
-        <p class="mb-0">Interactive learning app about Non-Profit Organization accounts (Chess Club worked example: Receipts &amp; Payments, Subscriptions, Trading, Income &amp; Expenditure, Statement of Financial Position). The editable <strong>Start</strong> edition follows the original Construct 3 lesson screen-for-screen.</p>
+        <p class="mb-0">Interactive learning app about Non-Profit Organization accounts (Chess Club worked example: Receipts &amp; Payments, Subscriptions, Trading, Income &amp; Expenditure, Statement of Financial Position).</p>
       </div>
       <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>▶ Start</strong><div class="small text-secondary">Editable HTML/CSS/JS recreation of the original — same layouts, typewriter text, sounds, drag-and-drop Mix &amp; Match games and pop-up questions</div></div></div>
-        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>▶ Start with Original File</strong><div class="small text-secondary">The real Construct 3 export from <code>enpa_project</code>, unchanged</div></div></div>
-        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>⇄ Compare</strong><div class="small text-secondary">Both versions side by side so you can spot differences and improvements</div></div></div>
-        <div class="col-6 col-md-3"><div class="enpa-feature"><strong>⬇ Export to HTML</strong><div class="small text-secondary">Download the genuine Construct 3 HTML5 ZIP for itch.io</div></div></div>
+        <div class="col-12"><div class="enpa-feature"><strong>▶ Start</strong><div class="small text-secondary">Editable HTML/CSS/JS edition — same layouts, typewriter text, sounds, drag-and-drop Mix &amp; Match games and pop-up questions</div></div></div>
       </div>
-      <p class="small text-secondary">The editable HTML version lives in <code>apps/enpa/html/</code>: edit <code>content.js</code> for all wording, menu links, chip labels and Mix &amp; Match answer keys, and <code>style.css</code> for colours and type. In this edition the game path continues through all four activities (Subscription → Trading → Income &amp; Expenditure → Statement of Financial Position → Thank You) with the real answer totals; set <code>settings.flow = "original"</code> in <code>content.js</code> to mirror the export's shorter path.</p>
+      <p class="small text-secondary">The editable HTML version lives in <code>apps/enpa/html/</code>: edit <code>content.js</code> for all wording, menu links, chip labels and Mix &amp; Match answer keys, and <code>style.css</code> for colours and type. The game path continues through all four activities (Subscription → Trading → Income &amp; Expenditure → Statement of Financial Position → Thank You) with the real answer totals.</p>
     </section>
 
     <section id="stagePanel" hidden>
-      <div id="singleStage">
-        <div class="enpa-stage" id="enpaStage">
-          <iframe id="enpaFrame" title="ENPA app" allow="fullscreen; autoplay" allowfullscreen></iframe>
-        </div>
-      </div>
-      <div id="compareStage" hidden>
-        <div class="enpa-compare">
-          <div>
-            <div class="enpa-tag">HTML EDITION (EDITABLE)</div>
-            <div class="enpa-stage" id="enpaStageA"><iframe id="enpaFrameA" title="ENPA HTML edition" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
-          </div>
-          <div>
-            <div class="enpa-tag">ORIGINAL CONSTRUCT 3 FILE</div>
-            <div class="enpa-stage" id="enpaStageB"><iframe id="enpaFrameB" title="ENPA original Construct 3 export" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
-          </div>
-        </div>
+      <div class="enpa-stage" id="enpaStage">
+        <iframe id="enpaFrame" title="ENPA app" allow="fullscreen; autoplay" allowfullscreen></iframe>
       </div>
       <p class="small text-secondary mt-2 mb-0" id="stageNote">Landscape works best. Use <strong>Fullscreen</strong> for the full view.</p>
     </section>
   </main>
 
-  <footer>Built with HTML, CSS and JavaScript · ENPA made with Construct 3</footer>
+  <footer>Built with HTML, CSS and JavaScript</footer>
   <script>
     const intro = document.getElementById("introPanel");
     const stage = document.getElementById("stagePanel");
     const frame = document.getElementById("enpaFrame");
-    const frameA = document.getElementById("enpaFrameA");
-    const frameB = document.getElementById("enpaFrameB");
-    const singleStage = document.getElementById("singleStage");
-    const compareStage = document.getElementById("compareStage");
     const stageNote = document.getElementById("stageNote");
     const btnStart = document.getElementById("btnStart");
-    const btnOriginal = document.getElementById("btnOriginal");
-    const btnCompare = document.getElementById("btnCompare");
     const btnIntro = document.getElementById("btnIntro");
     const btnFullscreen = document.getElementById("btnFullscreen");
     let mode = "";
@@ -106,27 +76,12 @@
       intro.hidden = true;
       stage.hidden = false;
       btnIntro.hidden = false;
-      btnFullscreen.hidden = which === "compare";
-      singleStage.hidden = which === "compare";
-      compareStage.hidden = which !== "compare";
-      stageNote.innerHTML = which === "compare"
-        ? "Both versions are live — tap Start in each to compare the flow, look and content."
-        : which === "original"
-          ? "Showing the original Construct 3 export. Use <strong>Fullscreen</strong> for the full 1920×1080 view."
-          : "Showing the editable HTML edition — same look and mechanics as the original, with all four games playable to the end. Use <strong>Fullscreen</strong> for a bigger view.";
+      btnFullscreen.hidden = false;
+      stageNote.innerHTML = "Showing the editable HTML edition — same look and mechanics, with all four games playable to the end. Use <strong>Fullscreen</strong> for a bigger view.";
     }
     btnStart.addEventListener("click", () => {
       if (!frame.src || mode !== "html") frame.src = "html/index.html";
       showStage("html");
-    });
-    btnOriginal.addEventListener("click", () => {
-      if (!frame.src || mode !== "original") frame.src = "export/index.html";
-      showStage("original");
-    });
-    btnCompare.addEventListener("click", () => {
-      if (!frameA.src) frameA.src = "html/index.html";
-      if (!frameB.src) frameB.src = "export/index.html";
-      showStage("compare");
     });
     btnIntro.addEventListener("click", () => {
       intro.hidden = false;
@@ -135,7 +90,7 @@
       btnFullscreen.hidden = true;
     });
     btnFullscreen.addEventListener("click", () => {
-      const el = mode === "compare" ? document.getElementById("compareStage") : document.getElementById("enpaStage");
+      const el = document.getElementById("enpaStage");
       if (document.fullscreenElement) document.exitFullscreen();
       else if (el.requestFullscreen) el.requestFullscreen();
     });
