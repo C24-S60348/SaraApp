@@ -39,4 +39,4 @@ An adaptive chess coach inside SaraApp: play against an AI coach with move-by-mo
 - More openings (e.g. King's Indian, Queen's Gambit Declined) and more puzzle packs.
 - Optional: move list click-to-review past positions; per-game history view; timed puzzles.
 - If feedback feels noisy, deepen the eval search used for classification (currently shallow depth 2 / ~90 ms).
-- Cache: `sw.js` cache is `saraapp-shell-v19` and includes all 5 app files (html, css, engine, data, coach) — bump it when editing.
+- Cache: `sw.js` cache is `saraapp-shell-v21` and includes all 5 app files (html, css, engine, data, coach) — bump it when editing.
