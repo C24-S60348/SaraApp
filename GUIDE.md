@@ -8,7 +8,7 @@
 - Read only what the task needs: grep for the relevant lines/section instead of loading whole files; open a project's hint file only when editing that project.
 - Confirm ambiguous rules with the user before coding — avoid rework.
 - Keep `GUIDE.md` high-level; detailed feature notes/progress belong in each project's `.md` and `docs/PROGRESS.md`.
-- Run targeted checks; delegate noisy browser/test output to a subagent or summarize it; avoid pasting long logs.
+- Use tiered checks: docs-only = no browser test; JS/logic = `node --check` + one short targeted test; UI = desktop + phone smoke test with short PASS/FAIL output. Skip full/online suites unless that flow changed; avoid pasting long logs.
 - Use concise English for notes. Chinese characters are not reliably cheaper in tokens (often equal or worse), so stick to short English.
 
 # Beginner guide

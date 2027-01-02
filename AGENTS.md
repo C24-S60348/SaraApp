@@ -17,10 +17,11 @@ Static HTML/CSS/JS site on GitHub Pages (branch `main` only). No build step or n
 - Increment `CACHE = "saraapp-shell-vNN"` in `sw.js`; add any new runtime files to `sw.js` `CORE`.
 - Update `GUIDE.md` feature notes, the app card in `data/todos.js`, and in-app Help copy for user-visible changes.
 
-## Checks
-- `node --check` every changed JS file, e.g. `node --check games/slovo/slovo.js games/slovo/data.js sw.js data/todos.js`.
-- Local UI test: `python3 -m http.server 8794 --bind 127.0.0.1` from the repo root, then `http://127.0.0.1:8794/...`.
-- Browser checks use headless Firefox (`/Applications/Firefox.app/Contents/MacOS/firefox`), desktop + phone widths. Keep throwaway test scripts in the temp dir, not the repo; stop servers/Firefox when done.
+## Checks (tiered — keep token use low)
+- Docs-only changes: no browser test; just check the diff/links.
+- JS/logic changes: `node --check` changed JS files; run one short targeted headless Firefox test if behavior changed.
+- UI/layout changes: headless Firefox (`/Applications/Firefox.app/Contents/MacOS/firefox`) at desktop + phone width, short PASS/FAIL output; screenshots only when visual review is really needed.
+- Skip full/online tests unless that flow changed. Redirect logs to `/dev/null`, keep throwaway scripts in the temp dir, stop servers/Firefox when done.
 
 ## Commit, push, verify
 - Run `git fetch` first (remote may have concurrent commits; never overwrite them), commit, then `git push origin main`.
