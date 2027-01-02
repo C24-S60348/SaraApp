@@ -12,7 +12,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const STORE_KEY = "saraapp-slovo-v1";
-  const SCREENS = ["story", "hero", "blade", "map", "battle", "study"];
+  const SCREENS = ["story", "hero", "blade", "map", "battle"];
   const canSpeak = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
   const URL_DB = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app";
   const LEADER_ROOT = "slovoRooms/RANK/players";
@@ -321,7 +321,7 @@
       const el = $("screen-" + s);
       if (el) el.hidden = s !== name;
     });
-    $("btn-map").hidden = !(name === "battle" || name === "study");
+    $("btn-map").hidden = name !== "battle";
     document.body.dataset.screen = name;
     try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
     blurActive();
@@ -1026,12 +1026,11 @@
   function openStudy() {
     battleToken++;
     battle = null;
-    closeOverlays();
     study.filter = "all";
     study.index = 0;
     study.flipped = false;
+    openOverlay("overlay-study");
     renderStudy();
-    showScreen("study");
     SFX.play("click");
   }
 
@@ -3660,6 +3659,13 @@
       }
       return;
     }
+    if (overlayVisible("overlay-study")) {
+      if (isLeft) { e.preventDefault(); if (!e.repeat) studyGo(-1); }
+      else if (isRight) { e.preventDefault(); if (!e.repeat) studyGo(1); }
+      else if (isSpace) { e.preventDefault(); if (!e.repeat) toggleStudyFlip(); }
+      else if (isEsc) { e.preventDefault(); SFX.play("click"); closeOverlays(); }
+      return;
+    }
     if (overlayVisible("overlay-victory") || overlayVisible("overlay-reward") || overlayVisible("overlay-death")) {
       if (isEsc) { e.preventDefault(); enterMap(); }
       return;
@@ -3670,13 +3676,6 @@
       else if (isRight) { e.preventDefault(); moveSelection(1); }
       else if (isSpace) { e.preventDefault(); if (!e.repeat) flipSelected(); }
       else if (isEsc) { e.preventDefault(); requestLeaveBattle(); }
-      return;
-    }
-    if (currentScreen === "study") {
-      if (isLeft) { e.preventDefault(); if (!e.repeat) studyGo(-1); }
-      else if (isRight) { e.preventDefault(); if (!e.repeat) studyGo(1); }
-      else if (isSpace) { e.preventDefault(); if (!e.repeat) toggleStudyFlip(); }
-      else if (isEsc) { e.preventDefault(); enterMap(); }
       return;
     }
     if (currentScreen === "map") {
@@ -3707,7 +3706,7 @@
     state.romanize = !!on;
     saveState();
     syncRomanizeToggle();
-    if (currentScreen === "study") renderStudy();
+    if (overlayVisible("overlay-study")) renderStudy();
     if (battle && battle.online) {
       if (!duelAnimating) {
         renderDuelBoard(online && online.room && online.room.game);
@@ -3831,8 +3830,7 @@
       playNextLevel();
     });
     $("btn-map").addEventListener("click", () => {
-      if (currentScreen === "battle") { requestLeaveBattle(); return; }
-      if (currentScreen === "study") { SFX.play("click"); enterMap(); }
+      if (currentScreen === "battle") requestLeaveBattle();
     });
     $("btn-how").addEventListener("click", () => { SFX.play("click"); openOverlay("overlay-how"); });
     $("btn-how-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
@@ -4007,10 +4005,17 @@
       if (!chip) return;
       setStudyFilter(chip.dataset.filter);
     });
+    $("study-chips").addEventListener("wheel", e => {
+      const el = e.currentTarget;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const next = clamp(el.scrollLeft + e.deltaY, 0, max);
+      if (next !== el.scrollLeft) { e.preventDefault(); el.scrollLeft = next; }
+    }, { passive: false });
     $("study-prev").addEventListener("click", () => studyGo(-1));
     $("study-next").addEventListener("click", () => studyGo(1));
     $("study-flip").addEventListener("click", toggleStudyFlip);
-    $("study-map").addEventListener("click", () => { SFX.play("click"); enterMap(); });
+    $("study-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
 
     document.addEventListener("keydown", onKeyDown);
   }

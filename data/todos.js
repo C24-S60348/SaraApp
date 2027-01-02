@@ -147,7 +147,7 @@ window.APPS = [
       { t: "Flashcard controls everywhere: Left/Right change card, Space flips (plus click/tap and on-screen buttons; no self-report)", done: true },
       { t: "Story intro (3 chapters), choose 1 of 3 heroes with different weapons (sword, mage staff, longbow), weapon awakening scene, then the dungeon map", done: true },
       { t: "24 titled word levels + 6 bosses across 6 acts (bosses pull all previous words; boss HP = 1 damage per correct flip)", done: true },
-      { t: "144 Russian words with pronunciation, emoji, example sentence and memory note; Study / Word Codex sorted by titled levels with topic + title labels; Слово = Word explained in story, Study and Help", done: true },
+      { t: "144 Russian words with pronunciation, emoji, example sentence and memory note; Study / Word Codex popup (like Duels, from the map toolbar) sorted by titled levels with topic + title labels; Слово = Word explained in story, Study and Help", done: true },
       { t: "Battle: monster demands the English meaning, flip the matching Russian card to cast; wrong flip reveals the word and costs a heart; normal monster HP scales with weapon damage so every level still asks all 6 words", done: true },
       { t: "Randomized slash FX (5 variants) with sparks, shock rings, damage pops, combo callouts, low-HP enrage cue and monster dissolve; lively random sky (shooting stars, birds, butterflies, wind)", done: true },
       { t: "1-3 star ratings, death is okay (encouraging retry + 'words to remember'), levels replayable", done: true },

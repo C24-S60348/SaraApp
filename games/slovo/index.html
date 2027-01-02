@@ -185,30 +185,6 @@
     </div>
   </section>
 
-  <!-- ============ STUDY / CODEX ============ -->
-  <section class="screen screen-study" id="screen-study" hidden>
-    <div class="map-head study-head">
-      <div>
-        <p class="eyebrow">Flashcards · Русский · Слово = Word</p>
-        <h1>Word Codex</h1>
-        <p class="sub">Sorted by level, with each level's title. <kbd>◀</kbd> <kbd>▶</kbd> change card, <kbd>Space</kbd> flip. No quizzes, no pressure — just flip and remember.</p>
-      </div>
-    </div>
-    <div class="study-chips" id="study-chips"></div>
-    <div class="study-stage">
-      <button type="button" class="study-arrow" id="study-prev" aria-label="Previous card">◀</button>
-      <div class="study-card-wrap" id="study-card-wrap"></div>
-      <button type="button" class="study-arrow" id="study-next" aria-label="Next card">▶</button>
-    </div>
-    <div class="study-meta"><span id="study-count">1 / 144</span><span class="dot">·</span><span id="study-level-tag">Lv 1 · Echo Gate · Привет</span></div>
-    <div class="study-actions">
-      <button type="button" class="btn primary" id="study-flip">Flip card <kbd>Space</kbd></button>
-      <button type="button" class="btn ghost" id="study-speak" hidden>🔊 Hear it</button>
-      <button type="button" class="btn ghost" id="study-map">← Back to map</button>
-    </div>
-    <p class="lang-note">Russian pack active · a Chinese (中文) pack is planned next</p>
-  </section>
-
   <!-- ============ OVERLAYS ============ -->
   <div class="overlay" id="overlay-brief" hidden>
     <div class="modal glass brief-card" role="dialog" aria-modal="true" aria-labelledby="brief-title">
@@ -338,6 +314,28 @@
   <div class="overlay" id="overlay-duel" hidden>
     <div class="modal glass duel-card" role="dialog" aria-modal="true" aria-labelledby="duel-title">
       <div id="duel-content"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-study" hidden>
+    <div class="modal glass study-modal" role="dialog" aria-modal="true" aria-labelledby="study-title">
+      <div class="study-head">
+        <p class="eyebrow">Flashcards · Русский · Слово = Word</p>
+        <h2 id="study-title">Word Codex</h2>
+        <p class="modal-line">Sorted by level, with each level's title. <kbd>◀</kbd> <kbd>▶</kbd> change card, <kbd>Space</kbd> flip. No quizzes, no pressure — just flip and remember.</p>
+      </div>
+      <div class="study-chips" id="study-chips"></div>
+      <div class="study-stage">
+        <button type="button" class="study-arrow" id="study-prev" aria-label="Previous card">◀</button>
+        <div class="study-card-wrap" id="study-card-wrap"></div>
+        <button type="button" class="study-arrow" id="study-next" aria-label="Next card">▶</button>
+      </div>
+      <div class="study-meta"><span id="study-count">1 / 144</span><span class="dot">·</span><span id="study-level-tag">Lv 1 · Echo Gate · Привет</span></div>
+      <div class="study-actions">
+        <button type="button" class="btn primary" id="study-flip">Flip card <kbd>Space</kbd></button>
+        <button type="button" class="btn ghost" id="study-speak" hidden>🔊 Hear it</button>
+        <button type="button" class="btn ghost" id="study-close">Close</button>
+      </div>
     </div>
   </div>
 
