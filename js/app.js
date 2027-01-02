@@ -35,8 +35,24 @@ let order = [];
 try { order = JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch (e) { /* ignore */ }
 
 function sortedApps() {
-  const all = window.APPS, rank = id => { const i = order.indexOf(id); return i < 0 ? 1e6 : i; };
-  return all.map((a, i) => [a, i]).sort((x, y) => rank(x[0].id) - rank(y[0].id) || x[1] - y[1]).map(x => x[0]);
+  const all = window.APPS;
+  const byId = new Map(all.map(a => [a.id, a]));
+  const seq = [];
+  const seen = new Set();
+  // Keep the shared order, then slot in any app it does not know yet
+  // (at the position of the nearest earlier app in data/todos.js).
+  order.forEach(id => { if (byId.has(id) && !seen.has(id)) { seen.add(id); seq.push(byId.get(id)); } });
+  all.forEach((app, i) => {
+    if (seen.has(app.id)) return;
+    let at = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      const k = seq.indexOf(byId.get(all[j].id));
+      if (k >= 0) { at = k + 1; break; }
+    }
+    seq.splice(at, 0, app);
+    seen.add(app.id);
+  });
+  return seq;
 }
 
 function move(app, dir) {

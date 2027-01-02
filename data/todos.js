@@ -3,6 +3,21 @@
 // done: true  = finished,  done: false = still to do
 window.APPS = [
   {
+    id: "enpa",
+    title: "ENPA",
+    desc: "Learn Non-Profit Organization accounts with the Chess Club example: play the editable HTML edition — Mix & Match games for Subscription, Trading, Income & Expenditure and Statement of Financial Position.",
+    link: "apps/enpa/index.html",
+    linkLabel: "Open",
+    items: [
+      { t: "Editable HTML edition recreating the original Construct 3 lesson screen-for-screen (same layouts, typewriter text, sounds, pop-ups)", done: true },
+      { t: "Editable HTML launcher and ZIP export", done: true },
+      { t: "Mix & Match drag-and-drop games: Subscription, Trading, Income & Expenditure, Statement of Financial Position, with CHECK ANSWERS scoring", done: true },
+      { t: "All wording, menu links and answer keys editable in apps/enpa/html/content.js", done: true },
+      { t: "Built-in Quiz and Exercise menu buttons point to the real quiz/exercise pages (currently external placeholder links)", done: false },
+      { t: "Test the full lesson flow on a real phone and tablet", done: false }
+    ]
+  },
+  {
     id: "mainpage",
     title: "Main Page",
     desc: "A page of tiles (image, title, link) that you edit yourself in Settings. Shared for everyone through Firebase.",
