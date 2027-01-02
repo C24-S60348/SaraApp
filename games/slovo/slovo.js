@@ -913,7 +913,7 @@
         html += `<button type="button" class="${cls}" data-level="${lv.id}"${locked ? ' aria-disabled="true"' : ""} aria-label="${esc(label)}">
           <span class="node-art">${ART.monsterSVG(lv.monster.type, lv.monster.palette, { boss: lv.kind === "boss", label: lv.monster.name })}</span>
           <span class="node-info">
-            <span class="node-top"><span class="node-num">${num}</span><span class="node-act-ru">${esc(lv.ru)} · ${esc(lv.en)}</span></span>
+            <span class="node-top"><span class="node-num">${num}</span><span class="node-act-ru">${esc(lv.ru)}${lv.tr && state.romanize ? ` · <span class="node-roman">${esc(lv.tr)}</span>` : ""} · ${esc(lv.en)}</span></span>
             <span class="node-title">${esc(lv.title)}</span>
             ${stars}
           </span>
@@ -3861,6 +3861,7 @@
     state.romanize = !!on;
     saveState();
     syncRomanizeToggle();
+    if (currentScreen === "map") renderMap();
     if (overlayVisible("overlay-study")) renderStudy();
     if (battle && battle.online) {
       if (!duelAnimating) {

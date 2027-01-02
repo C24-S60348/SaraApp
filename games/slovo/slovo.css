@@ -647,6 +647,7 @@ kbd {
   letter-spacing: .08em;
 }
 .node-act-ru { color: var(--muted); font-size: .68rem; letter-spacing: .03em; }
+.node-roman { font-style: italic; }
 .node-title { font-size: .96rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .node-stars { display: flex; gap: 2px; margin-top: 1px; }
 .node-stars .star-ico { width: 15px; height: 15px; color: rgba(255, 255, 255, .14); }

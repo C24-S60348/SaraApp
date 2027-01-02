@@ -53,7 +53,7 @@ Project hint file. Read with `AGENTS.md` before editing. Step history is in `doc
 - **Story** (`#screen-story`): 3 cards. `→` or Continue advances. Skip intro button. Shown once from Dungeon/Play, not on launch.
 - **Hero** (`#screen-hero`): 6 heroes. Confirm disabled until one is picked. Re-openable from map "Change hero".
 - **Blade** (`#screen-blade`): weapon awakening scene, then Enter the Glitch Dungeon → map.
-- **Map** (`#screen-map`): hero panel with gear pips and stats, toolbar (Study, Duels, Achievements, Players), Dungeon/Play button, 8 act pages with 40 nodes, pager dots. Next node glows. Locked node explains the gate boss.
+- **Map** (`#screen-map`): hero panel with gear pips and stats, toolbar (Study, Duels, Achievements, Players), Dungeon/Play button, 8 act pages with 40 nodes, pager dots. Next node glows. Locked node explains the gate boss. With Aa Roman on, node titles include the romanized Russian theme (`LV 1 Привет · privet · Greetings`); toggling re-renders the map.
 - **Briefing** (`#overlay-brief`): title, tagline, monster, HP/damage/pool info, word preview chips (12 sample for big boss pools), Fight / Replay button.
 - **Battle** (`#screen-battle`): HUD (act, title, hearts, sword, armor, combo), hero vs monster, demand bubble, monster HP bar, hand cards, Flip & Cast controls.
 - **Victory** (`#overlay-victory`): title, clear line, stars, stats, bonus box, Next level →, Map.
@@ -72,8 +72,8 @@ Project hint file. Read with `AGENTS.md` before editing. Step history is in `doc
 
 - Exports `window.SLOVO_DATA`: `lang`, `langLabel`, `APP_VERSION`, `APP_UPDATED`, `WORDS` (192), `WORD_BY_ID`, `ACTS` (8), `LEVELS` (40), `BONUS_MONSTER`, `BONUS_HP`, `BONUS_HAND`, `MAX_SWORD` (3), `MAX_ARMOR` (3), `BASE_HP` (5), `STORY` (3), `ACHIEVEMENTS` (19), `levelById(id)`.
 - Word shape: `{ id, lvl, ru, tr, en, emoji, ex, exEn, note }`. `lvl` matches the word level `n`.
-- Word level shape: `{ id, n, act, kind: "level", ru, en, title, tagline, clearLine, words, hp, hand, monster }`.
-- Boss shape: `{ id, n, act, kind: "boss", ru, en, title, tagline, clearLine, pool, bossHp, hand, monster }`.
+- Word level shape: `{ id, n, act, kind: "level", ru, tr, en, title, tagline, clearLine, words, hp, hand, monster }`.
+- Boss shape: `{ id, n, act, kind: "boss", ru, tr, en, title, tagline, clearLine, pool, bossHp, hand, monster }`.
 - Node order (by `n`): Act I `l1-l4,b1` (1-5), Act II `l5-l8,b2` (6-10), Act III `l9-l12,b3` (11-15), Act IV `l13-l16,b4` (16-20), Act V `l17-l20,b5` (21-25), Act VI `l21-l24,b6` (26-30), Act VII `l25-l28,b7` (31-35), Act VIII `l29-l32,b8` (36-40).
 - Word level ids map to UI labels `LV n`: `l1` = LV 1, ..., `b1` = BOSS 5, `l5` = LV 6, `b2` = BOSS 10, ..., `b8` = BOSS 40.
 - Bosses: `b1` Glitch Dragon, `b2` Echo Devourer, `b3` Void Emperor, `b4` The Silent King, `b5` Sky Warden, `b6` The First Word, `b7` The Star Archivist, `b8` The Last Word.
@@ -98,7 +98,7 @@ Project hint file. Read with `AGENTS.md` before editing. Step history is in `doc
 - `games/slovo/manifest.webmanifest` — PWA manifest.
 - `games/slovo/SLOVO.md` — this hint file.
 - `games/slovo/AGENTS.md` — short agent rules.
-- `games/slovo/docs/PROGRESS.md` — step history (Steps 1-29).
+- `games/slovo/docs/PROGRESS.md` — step history (Steps 1-30).
 - Repo wiring: `data/todos.js` Slovo card; `sw.js` CORE includes Slovo files + manifest and tracks shell cache; `GUIDE.md` has a Slovo section.
 - Page registers root `sw.js` (cache-first shell + background refresh). Version/date in Help footer from `APP_VERSION` / `APP_UPDATED`.
 

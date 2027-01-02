@@ -280,280 +280,280 @@
   // Boss HP is the number of questions: every correct flip deals exactly 1 damage in boss fights.
   const LEVELS = [
     {
-      id: "l1", n: 1, act: 1, kind: "level", ru: "Привет", en: "Greetings", title: "Echo Gate",
+      id: "l1", n: 1, act: 1, kind: "level", ru: "Привет", tr: "privet", en: "Greetings", title: "Echo Gate",
       tagline: "Six forgotten greetings echo in the gate. Listen, flip, strike!",
       clearLine: "The Echo Gate falls silent. The first words are yours again.",
       words: ["privet", "spasibo", "pozhaluysta", "da", "net", "zdravstvuyte"], hp: 6, hand: 3,
       monster: { type: "slime", name: "Echo Slime", palette: { a: "#63f6ff", b: "#3a6bff", glow: "#b8fdff", eye: "#061026" } }
     },
     {
-      id: "l2", n: 2, act: 1, kind: "level", ru: "Числа", en: "Numbers", title: "Cipher Vault",
+      id: "l2", n: 2, act: 1, kind: "level", ru: "Числа", tr: "chisla", en: "Numbers", title: "Cipher Vault",
       tagline: "Count the runes before the vault counts you out.",
       clearLine: "The Cipher Vault unlocks — numbers spin back into place.",
       words: ["odin", "dva", "tri", "chetyre", "pyat", "shest"], hp: 6, hand: 3,
       monster: { type: "drone", name: "Digit Drone", palette: { a: "#a9ff68", b: "#19c6a4", glow: "#e2ffb0", eye: "#062018" } }
     },
     {
-      id: "l3", n: 3, act: 1, kind: "level", ru: "Еда", en: "Food", title: "Hunger Halls",
+      id: "l3", n: 3, act: 1, kind: "level", ru: "Еда", tr: "yeda", en: "Food", title: "Hunger Halls",
       tagline: "The Mimic is hungry for the right word. Feed it steel.",
       clearLine: "The Hunger Halls are quiet. Even the Mimic burps politely.",
       words: ["voda", "khleb", "chay", "kofe", "moloko", "yabloko"], hp: 7, hand: 4,
       monster: { type: "mimic", name: "Munch Mimic", palette: { a: "#ffc24a", b: "#ff6a3d", glow: "#ffe7a8", eye: "#271003" } }
     },
     {
-      id: "l4", n: 4, act: 1, kind: "level", ru: "Дом", en: "Home", title: "Hall of Keys",
+      id: "l4", n: 4, act: 1, kind: "level", ru: "Дом", tr: "dom", en: "Home", title: "Hall of Keys",
       tagline: "Doors slam and keys rattle — name the things in the room to pass.",
       clearLine: "Every lock clicks open. The Hall of Keys is quiet again.",
       words: ["okno", "dver", "stol", "stul", "komnata", "klyuch"], hp: 7, hand: 4,
       monster: { type: "imp", name: "Latch Imp", palette: { a: "#ffd166", b: "#ff7a3d", glow: "#fff0c2", eye: "#2a1204" } }
     },
     {
-      id: "b1", n: 5, act: 1, kind: "boss", ru: "Глюк-Дракон", en: "Glitch Dragon", title: "Boss · Glitch Dragon",
+      id: "b1", n: 5, act: 1, kind: "boss", ru: "Глюк-Дракон", tr: "glyuk-drakon", en: "Glitch Dragon", title: "Boss · Glitch Dragon",
       tagline: "A boss made of every glitch — and every word from Act I. Its armor turns each right flip into one hit, so its HP is the number of questions you must answer.",
       clearLine: "The Glitch Dragon shatters into pixels. Act I is clear!",
       pool: ["l1", "l2", "l3", "l4"], bossHp: 10, hand: 4,
       monster: { type: "dragon", name: "Glitch Dragon", palette: { a: "#ff5ce1", b: "#6f4cff", glow: "#ffb8f4", eye: "#190a33" } }
     },
     {
-      id: "l5", n: 6, act: 2, kind: "level", ru: "Семья", en: "People", title: "Kin Crypt",
+      id: "l5", n: 6, act: 2, kind: "level", ru: "Семья", tr: "sem'ya", en: "People", title: "Kin Crypt",
       tagline: "A stone guardian remembers every face. Give the words back.",
       clearLine: "The Kin Crypt glows warm again. Names have power.",
       words: ["mama", "papa", "drug", "brat", "sestra", "rebyonok"], hp: 8, hand: 4,
       monster: { type: "golem", name: "Shadow Golem", palette: { a: "#9d8cff", b: "#4b3fd6", glow: "#d7ccff", eye: "#0e0930" } }
     },
     {
-      id: "l6", n: 7, act: 2, kind: "level", ru: "Мир", en: "World", title: "Starfall Bay",
+      id: "l6", n: 7, act: 2, kind: "level", ru: "Мир", tr: "mir", en: "World", title: "Starfall Bay",
       tagline: "Sun, moon, sea and sky — the Wraith has swallowed them all.",
       clearLine: "Starfall Bay shines once more. The sky remembers its words.",
       words: ["solntse", "luna", "zvezda", "nebo", "more", "dom"], hp: 8, hand: 4,
       monster: { type: "wraith", name: "Star Wraith", palette: { a: "#67e8ff", b: "#7a5cff", glow: "#d6fbff", eye: "#0b0a2e" } }
     },
     {
-      id: "l7", n: 8, act: 2, kind: "level", ru: "Действия", en: "Actions", title: "Pulse Foundry",
+      id: "l7", n: 8, act: 2, kind: "level", ru: "Действия", tr: "deystviya", en: "Actions", title: "Pulse Foundry",
       tagline: "The foundry runs on verbs. Keep moving or get zapped.",
       clearLine: "The Pulse Foundry restarts — every action hums with new energy.",
       words: ["idti", "yest", "pit", "chitat", "govorit", "lyubit"], hp: 9, hand: 4,
       monster: { type: "imp", name: "Spark Imp", palette: { a: "#ffb04d", b: "#ff4f6d", glow: "#ffe4b0", eye: "#2a0713" } }
     },
     {
-      id: "l8", n: 9, act: 2, kind: "level", ru: "Вопросы", en: "Questions", title: "Riddle Array",
+      id: "l8", n: 9, act: 2, kind: "level", ru: "Вопросы", tr: "voprosy", en: "Questions", title: "Riddle Array",
       tagline: "A humming drone answers every question with another question.",
       clearLine: "The Riddle Array settles. Who, what, where, when, why, how — all yours.",
       words: ["kto", "chto", "gde", "kogda", "pochemu", "kak"], hp: 9, hand: 4,
       monster: { type: "drone", name: "Riddle Drone", palette: { a: "#b6ff7a", b: "#20c9a0", glow: "#e8ffc4", eye: "#052018" } }
     },
     {
-      id: "b2", n: 10, act: 2, kind: "boss", ru: "Пожиратель Эха", en: "Echo Devourer", title: "Boss · Echo Devourer",
+      id: "b2", n: 10, act: 2, kind: "boss", ru: "Пожиратель Эха", tr: "pozhiratel' ekha", en: "Echo Devourer", title: "Boss · Echo Devourer",
       tagline: "It eats echoes and spits static. Every word you know is a weapon — and every right flip is one hit.",
       clearLine: "The Echo Devourer is silenced. Act II is clear!",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"], bossHp: 14, hand: 4,
       monster: { type: "serpent", name: "Echo Devourer", palette: { a: "#5cffc8", b: "#2a7dff", glow: "#c9fff0", eye: "#041a1d" } }
     },
     {
-      id: "l9", n: 11, act: 3, kind: "level", ru: "Цвета", en: "Colors", title: "Prism Chasm",
+      id: "l9", n: 11, act: 3, kind: "level", ru: "Цвета", tr: "tsveta", en: "Colors", title: "Prism Chasm",
       tagline: "A crystal jelly splits the light into missing colors.",
       clearLine: "Prism Chasm blazes with colour. Red, blue, white — all restored.",
       words: ["krasnyy", "siniy", "belyy", "chyornyy", "bolshoy", "malenkiy"], hp: 10, hand: 4,
       monster: { type: "jelly", name: "Prism Jelly", palette: { a: "#ff7ad9", b: "#57c7ff", glow: "#fff0b8", eye: "#141034" } }
     },
     {
-      id: "l10", n: 12, act: 3, kind: "level", ru: "Путешествие", en: "Travel", title: "Rift Road",
+      id: "l10", n: 12, act: 3, kind: "level", ru: "Путешествие", tr: "puteshestviye", en: "Travel", title: "Rift Road",
       tagline: "A shadow stalks the road between today and tomorrow.",
       clearLine: "The Rift Road opens. Every journey starts with a single word.",
       words: ["segodnya", "zavtra", "utro", "noch", "gorod", "doroga"], hp: 10, hand: 4,
       monster: { type: "stalker", name: "Rift Stalker", palette: { a: "#ff5ce1", b: "#ffb04d", glow: "#ffe0f8", eye: "#1c0620" } }
     },
     {
-      id: "l11", n: 13, act: 3, kind: "level", ru: "Тело", en: "Body", title: "Bone Cloister",
+      id: "l11", n: 13, act: 3, kind: "level", ru: "Тело", tr: "telo", en: "Body", title: "Bone Cloister",
       tagline: "A pale guardian made of parts asks you to name them all.",
       clearLine: "The Bone Cloister bows. Head, hand, heart — the words fit together.",
       words: ["golova", "ruka", "noga", "glaz", "serdtse", "litso"], hp: 11, hand: 4,
       monster: { type: "golem", name: "Bone Golem", palette: { a: "#d8e6c8", b: "#5d8f8a", glow: "#f5fff0", eye: "#081713" } }
     },
     {
-      id: "l12", n: 14, act: 3, kind: "level", ru: "Одежда", en: "Clothes", title: "Thread Wraith's Wardrobe",
+      id: "l12", n: 14, act: 3, kind: "level", ru: "Одежда", tr: "odezhda", en: "Clothes", title: "Thread Wraith's Wardrobe",
       tagline: "Coats and hats float in the dark. Pick the right word before it unravels.",
       clearLine: "The Thread Wraith stitches itself back together and lets you pass.",
       words: ["rubashka", "plate", "obuv", "shapka", "kurtka", "palto"], hp: 11, hand: 4,
       monster: { type: "wraith", name: "Thread Wraith", palette: { a: "#ff8bd8", b: "#6a4bff", glow: "#ffe0f8", eye: "#180832" } }
     },
     {
-      id: "b3", n: 15, act: 3, kind: "boss", ru: "Император Пустоты", en: "Void Emperor", title: "Boss · Void Emperor",
+      id: "b3", n: 15, act: 3, kind: "boss", ru: "Император Пустоты", tr: "imperator pustoty", en: "Void Emperor", title: "Boss · Void Emperor",
       tagline: "The master of the Void Spire. All 72 words stand with you now — each right flip is one hit against its 18 HP.",
       clearLine: "The Void Emperor dissolves into stardust. Act III is clear — but a colder silence waits above.",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12"], bossHp: 18, hand: 5,
       monster: { type: "emperor", name: "Void Emperor", palette: { a: "#a78bff", b: "#3b1cff", glow: "#ffe680", eye: "#06031c" } }
     },
     {
-      id: "l13", n: 16, act: 4, kind: "level", ru: "Животные", en: "Animals", title: "Wild Warren",
+      id: "l13", n: 16, act: 4, kind: "level", ru: "Животные", tr: "zhivotnyye", en: "Animals", title: "Wild Warren",
       tagline: "Eyes glint between the roots. Name the creatures to calm them.",
       clearLine: "The Wild Warren settles. Cats purr, birds sing, the bear wanders off.",
       words: ["kot", "sobaka", "ptitsa", "ryba", "loshad", "medved"], hp: 12, hand: 4,
       monster: { type: "stalker", name: "Wild Stalker", palette: { a: "#a8ff6a", b: "#e08b2d", glow: "#f4ffd0", eye: "#14200a" } }
     },
     {
-      id: "l14", n: 17, act: 4, kind: "level", ru: "Школа", en: "School & work", title: "Ink Library",
+      id: "l14", n: 17, act: 4, kind: "level", ru: "Школа", tr: "shkola", en: "School & work", title: "Ink Library",
       tagline: "A slime has swallowed the lesson book. Flip the words back out.",
       clearLine: "The Ink Library is legible again. Class is in session.",
       words: ["kniga", "slovo", "urok", "rabota", "uchitel", "yazyk"], hp: 12, hand: 4,
       monster: { type: "slime", name: "Ink Slime", palette: { a: "#6ac8ff", b: "#3d5cff", glow: "#e0f4ff", eye: "#06102a" } }
     },
     {
-      id: "l15", n: 18, act: 4, kind: "level", ru: "Погода", en: "Weather", title: "Storm Terrace",
+      id: "l15", n: 18, act: 4, kind: "level", ru: "Погода", tr: "pogoda", en: "Weather", title: "Storm Terrace",
       tagline: "Rain, snow and wind hammer the terrace. A storm jelly crackles above.",
       clearLine: "The storm passes and the clouds part. The terrace is warm again.",
       words: ["dozhd", "sneg", "veter", "oblako", "tyoplyy", "kholodnyy"], hp: 13, hand: 4,
       monster: { type: "jelly", name: "Storm Jelly", palette: { a: "#7de8ff", b: "#8b6cff", glow: "#eafcff", eye: "#0b0c2e" } }
     },
     {
-      id: "l16", n: 19, act: 4, kind: "level", ru: "Чувства", en: "Feelings", title: "Hall of Hearts",
+      id: "l16", n: 19, act: 4, kind: "level", ru: "Чувства", tr: "chuvstva", en: "Feelings", title: "Hall of Hearts",
       tagline: "A dream serpent coils around the last door, tasting every feeling.",
       clearLine: "The Hall of Hearts glows softly. Every feeling has a name now.",
       words: ["schastye", "grustnyy", "vesyolyy", "ustalyy", "strakh", "mechta"], hp: 13, hand: 4,
       monster: { type: "serpent", name: "Dream Serpent", palette: { a: "#c79cff", b: "#ff6fae", glow: "#f3e4ff", eye: "#180a2e" } }
     },
     {
-      id: "b4", n: 20, act: 4, kind: "boss", ru: "Король Тишины", en: "The Silent King", title: "Boss · The Silent King",
+      id: "b4", n: 20, act: 4, kind: "boss", ru: "Король Тишины", tr: "korol' tishiny", en: "The Silent King", title: "Boss · The Silent King",
       tagline: "The last silence at the top of the Citadel. Every word you have learned answers the call — 24 HP means 24 questions.",
       clearLine: "The Silent King falls and every word rings out at once. The Citadel is clear — but above it, the Lexicon Core still waits.",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16"], bossHp: 24, hand: 5,
       monster: { type: "emperor", name: "The Silent King", palette: { a: "#d7ecff", b: "#4a6cff", glow: "#ffffff", eye: "#040a20" } }
     },
     {
-      id: "l17", n: 21, act: 5, kind: "level", ru: "Технологии", en: "Technology", title: "Circuit Bazaar",
+      id: "l17", n: 21, act: 5, kind: "level", ru: "Технологии", tr: "tekhnologii", en: "Technology", title: "Circuit Bazaar",
       tagline: "Neon cables hum in the market stalls. Name the gadgets to power the gate.",
       clearLine: "The Circuit Bazaar lights up. Every screen and button answers your call.",
       words: ["kompyuter", "telefon", "internet", "ekran", "knopka", "parol"], hp: 14, hand: 4,
       monster: { type: "drone", name: "Circuit Drone", palette: { a: "#7ff5ff", b: "#5b6cff", glow: "#e6fbff", eye: "#080b2e" } }
     },
     {
-      id: "l18", n: 22, act: 5, kind: "level", ru: "Распорядок", en: "Daily routine", title: "Clockwork Lane",
+      id: "l18", n: 22, act: 5, kind: "level", ru: "Распорядок", tr: "rasporyadok", en: "Daily routine", title: "Clockwork Lane",
       tagline: "A clockwork imp races the hands around the lane. Keep pace with the day.",
       clearLine: "The Clockwork Lane clicks into rhythm. Your day is yours to command.",
       words: ["vstavat", "umyvatsya", "zavtrakat", "speshit", "otdykhat", "lozhitsya"], hp: 14, hand: 4,
       monster: { type: "imp", name: "Clockwork Imp", palette: { a: "#ffd166", b: "#ff7a3d", glow: "#fff1c4", eye: "#2a1204" } }
     },
     {
-      id: "l19", n: 23, act: 5, kind: "level", ru: "Природа", en: "Nature", title: "Mosslight Grove",
+      id: "l19", n: 23, act: 5, kind: "level", ru: "Природа", tr: "priroda", en: "Nature", title: "Mosslight Grove",
       tagline: "Roots shift and flowers glow in the dark. A moss golem guards the grove.",
       clearLine: "The Mosslight Grove breathes easy again. Trees, river and mountain stand in harmony.",
       words: ["derevo", "tsvetok", "trava", "reka", "gora", "les"], hp: 15, hand: 4,
       monster: { type: "golem", name: "Moss Golem", palette: { a: "#8dffb0", b: "#2f9e6b", glow: "#e2ffe9", eye: "#061a10" } }
     },
     {
-      id: "l20", n: 24, act: 5, kind: "level", ru: "Профессии", en: "Jobs", title: "Guild of Makers",
+      id: "l20", n: 24, act: 5, kind: "level", ru: "Профессии", tr: "professii", en: "Jobs", title: "Guild of Makers",
       tagline: "The guild hall is loud with hammers and orders. A mimic has taken the workshop.",
       clearLine: "The Guild of Makers cheers. Every craftsman gets back to work.",
       words: ["vrach", "povar", "voditel", "inzhener", "khudozhnik", "prodavets"], hp: 15, hand: 4,
       monster: { type: "mimic", name: "Guild Mimic", palette: { a: "#ffb86b", b: "#b85cff", glow: "#ffe6d6", eye: "#1b0b2a" } }
     },
     {
-      id: "b5", n: 25, act: 5, kind: "boss", ru: "Небесный Страж", en: "Sky Warden", title: "Boss · Sky Warden",
+      id: "b5", n: 25, act: 5, kind: "boss", ru: "Небесный Страж", tr: "nebesnyy strazh", en: "Sky Warden", title: "Boss · Sky Warden",
       tagline: "The warden of Aurora Heights spreads wings of crackling light. Every word from the first 20 levels is your weapon — 28 HP means 28 questions.",
       clearLine: "The Sky Warden's wings dissolve into a curtain of aurora. Act V is clear!",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20"], bossHp: 28, hand: 5,
       monster: { type: "dragon", name: "Sky Warden", palette: { a: "#7ff5ff", b: "#ffd166", glow: "#fff7cc", eye: "#0b1a2e" } }
     },
     {
-      id: "l21", n: 26, act: 6, kind: "level", ru: "Вкусы", en: "Tastes", title: "Flavour Foundry",
+      id: "l21", n: 26, act: 6, kind: "level", ru: "Вкусы", tr: "vkusy", en: "Tastes", title: "Flavour Foundry",
       tagline: "Vats of salt, sugar and spice bubble around a hungry slime. Get the tastes right.",
       clearLine: "The Flavour Foundry settles. Sweet, salty, spicy, fresh — every taste has a name.",
       words: ["sladkiy", "solyonyy", "ostryy", "svezhiy", "vkusnyy", "goryachiy"], hp: 16, hand: 4,
       monster: { type: "slime", name: "Flavour Slime", palette: { a: "#ff9f6b", b: "#ff5c8a", glow: "#ffe0cc", eye: "#2b0714" } }
     },
     {
-      id: "l22", n: 27, act: 6, kind: "level", ru: "Транспорт", en: "Transport", title: "Magnetic Rails",
+      id: "l22", n: 27, act: 6, kind: "level", ru: "Транспорт", tr: "transport", en: "Transport", title: "Magnetic Rails",
       tagline: "Cars, trains and planes loop along glowing rails. A stalker races you through the junction.",
       clearLine: "The Magnetic Rails spark and hum. Every route out of the Core is open.",
       words: ["mashina", "avtobus", "poyezd", "samolyot", "velosiped", "metro"], hp: 16, hand: 4,
       monster: { type: "stalker", name: "Rail Stalker", palette: { a: "#6be8ff", b: "#ff7ad9", glow: "#e9fbff", eye: "#0c0b2c" } }
     },
     {
-      id: "l23", n: 28, act: 6, kind: "level", ru: "Общение", en: "Communication", title: "Signal Spire",
+      id: "l23", n: 28, act: 6, kind: "level", ru: "Общение", tr: "obshcheniye", en: "Communication", title: "Signal Spire",
       tagline: "A phantom jelly echoes every question with static. Answer clearly to break through.",
       clearLine: "The Signal Spire clears and the echoes turn into friendly voices.",
       words: ["izvinite", "konechno", "soglasen", "vopros", "otvet", "pravda"], hp: 17, hand: 4,
       monster: { type: "jelly", name: "Echo Jelly", palette: { a: "#b79cff", b: "#5cffc8", glow: "#efe6ff", eye: "#10092e" } }
     },
     {
-      id: "l24", n: 29, act: 6, kind: "level", ru: "Время", en: "Time", title: "Chrono Crown",
+      id: "l24", n: 29, act: 6, kind: "level", ru: "Время", tr: "vremya", en: "Time", title: "Chrono Crown",
       tagline: "Hours, weeks and years spiral around a wraith made of ticking clocks.",
       clearLine: "The Chrono Crown stops spinning and the final door opens. Only the First Word remains.",
       words: ["chas", "minuta", "nedelya", "mesyats", "god", "seychas"], hp: 17, hand: 4,
       monster: { type: "wraith", name: "Chrono Wraith", palette: { a: "#ffd98a", b: "#6f6cff", glow: "#fff4d6", eye: "#120e30" } }
     },
     {
-      id: "b6", n: 30, act: 6, kind: "boss", ru: "Первое Слово", en: "The First Word", title: "Boss · The First Word",
+      id: "b6", n: 30, act: 6, kind: "boss", ru: "Первое Слово", tr: "pervoye slovo", en: "The First Word", title: "Boss · The First Word",
       tagline: "The source of every word in the Lexicon Core. All 144 words answer your call — 30 HP means 30 questions.",
       clearLine: "The First Word falls — and the whole city speaks again. Слово means “word”, and every word in the Lexicon Core is yours, Wordrunner!",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24"], bossHp: 30, hand: 5,
       monster: { type: "emperor", name: "The First Word", palette: { a: "#ffe680", b: "#5ff0ff", glow: "#ffffff", eye: "#0a0f2a" } }
     },
     {
-      id: "l25", n: 31, act: 7, kind: "level", ru: "Космос", en: "Space", title: "Starfall Observatory",
+      id: "l25", n: 31, act: 7, kind: "level", ru: "Космос", tr: "kosmos", en: "Space", title: "Starfall Observatory",
       tagline: "Comets trace silent letters across the dome. Name the cosmos to steady the sky.",
       clearLine: "The observatory dome swings open. Every star has a name again.",
       words: ["kosmos", "planeta", "raketa", "sputnik", "kosmonavt", "teleskop"], hp: 18, hand: 4,
       monster: { type: "drone", name: "Orbit Drone", palette: { a: "#9bb8ff", b: "#5c6cff", glow: "#e8edff", eye: "#070a2a" } }
     },
     {
-      id: "l26", n: 32, act: 7, kind: "level", ru: "Музыка", en: "Music", title: "Resonance Hall",
+      id: "l26", n: 32, act: 7, kind: "level", ru: "Музыка", tr: "muzyka", en: "Music", title: "Resonance Hall",
       tagline: "Notes hang in the air like fireflies. A jelly hums every tune at once.",
       clearLine: "The Resonance Hall settles into harmony. Every song has its name again.",
       words: ["muzyka", "pesnya", "gitara", "baraban", "skripka", "pianino"], hp: 18, hand: 4,
       monster: { type: "jelly", name: "Melody Jelly", palette: { a: "#ff9edb", b: "#8b6cff", glow: "#ffe6f7", eye: "#1c0a2e" } }
     },
     {
-      id: "l27", n: 33, act: 7, kind: "level", ru: "Кухня", en: "Kitchen", title: "Sizzling Galley",
+      id: "l27", n: 33, act: 7, kind: "level", ru: "Кухня", tr: "kukhnya", en: "Kitchen", title: "Sizzling Galley",
       tagline: "Pots clatter and steam curls through the galley. A mimic is raiding the pantry.",
       clearLine: "The kitchen quiets down. Every dish and spoon is back in its place.",
       words: ["lozhka", "vilka", "tarelka", "chashka", "nozh", "sakhar"], hp: 19, hand: 4,
       monster: { type: "mimic", name: "Pantry Mimic", palette: { a: "#ffcf70", b: "#ff7a4d", glow: "#fff0d2", eye: "#281203" } }
     },
     {
-      id: "l28", n: 34, act: 7, kind: "level", ru: "Покупки", en: "Shopping", title: "Market of Mirrors",
+      id: "l28", n: 34, act: 7, kind: "level", ru: "Покупки", tr: "pokupki", en: "Shopping", title: "Market of Mirrors",
       tagline: "Stalls glitter with strange coins and mirrored signs. A golem guards the till.",
       clearLine: "The Market of Mirrors clears. Every price tag reads true again.",
       words: ["magazin", "dengi", "tsena", "kupit", "prodavat", "dorogoy"], hp: 19, hand: 4,
       monster: { type: "golem", name: "Coin Golem", palette: { a: "#ffd98a", b: "#b8843d", glow: "#fff3cc", eye: "#241505" } }
     },
     {
-      id: "b7", n: 35, act: 7, kind: "boss", ru: "Звёздный Архивариус", en: "The Star Archivist", title: "Boss · The Star Archivist",
+      id: "b7", n: 35, act: 7, kind: "boss", ru: "Звёздный Архивариус", tr: "zvyozdnyy arkhivarius", en: "The Star Archivist", title: "Boss · The Star Archivist",
       tagline: "The keeper of the Astral Archive opens every book you have ever studied. All 168 words answer your call — 32 HP means 32 questions.",
       clearLine: "The Star Archivist closes the great ledger. Act VII is clear — and one blank page still waits below.",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24", "l25", "l26", "l27", "l28"], bossHp: 32, hand: 5,
       monster: { type: "wraith", name: "Star Archivist", palette: { a: "#c9d4ff", b: "#7a5cff", glow: "#f0f4ff", eye: "#0a0b2e" } }
     },
     {
-      id: "l29", n: 36, act: 8, kind: "level", ru: "Сказки", en: "Fairy tales", title: "Everafter Keep",
+      id: "l29", n: 36, act: 8, kind: "level", ru: "Сказки", tr: "skazki", en: "Fairy tales", title: "Everafter Keep",
       tagline: "Towers rise out of storybook mist. A dragon stirs above the castle walls.",
       clearLine: "The fairy tale ends happily. The keep's banners fly bright again.",
       words: ["zamok", "drakon", "rytsar", "mech", "korona", "volshebnik"], hp: 20, hand: 4,
       monster: { type: "dragon", name: "Storybook Dragon", palette: { a: "#ffb3c7", b: "#c05cff", glow: "#ffe4ef", eye: "#1a0826" } }
     },
     {
-      id: "l30", n: 37, act: 8, kind: "level", ru: "Праздник", en: "Celebration", title: "Lantern Festival",
+      id: "l30", n: 37, act: 8, kind: "level", ru: "Праздник", tr: "prazdnik", en: "Celebration", title: "Lantern Festival",
       tagline: "Paper lanterns bob over a crowded square. A mischievous imp snuffs the candles.",
       clearLine: "The Lantern Festival glows brighter than ever. Every guest has a seat.",
       words: ["prazdnik", "podarok", "tort", "svecha", "tanets", "gost"], hp: 20, hand: 4,
       monster: { type: "imp", name: "Lantern Imp", palette: { a: "#ffdd7a", b: "#ff6a8a", glow: "#fff2cc", eye: "#260c12" } }
     },
     {
-      id: "l31", n: 38, act: 8, kind: "level", ru: "Спорт", en: "Sport", title: "Champion's Colosseum",
+      id: "l31", n: 38, act: 8, kind: "level", ru: "Спорт", tr: "sport", en: "Sport", title: "Champion's Colosseum",
       tagline: "The crowd roars as a trophy golem charges down the track. Keep your footing.",
       clearLine: "The colosseum erupts in cheers. The champion's cup is yours.",
       words: ["sport", "futbol", "myach", "plyvat", "begat", "komanda"], hp: 21, hand: 4,
       monster: { type: "golem", name: "Trophy Golem", palette: { a: "#ffe07a", b: "#ff9a3d", glow: "#fff6cf", eye: "#2a1603" } }
     },
     {
-      id: "l32", n: 39, act: 8, kind: "level", ru: "Характер", en: "Character", title: "Mirror of Selves",
+      id: "l32", n: 39, act: 8, kind: "level", ru: "Характер", tr: "kharakter", en: "Character", title: "Mirror of Selves",
       tagline: "A thousand reflections watch from the glass. A stalker wears your own face.",
       clearLine: "The mirrors clear and every reflection smiles back. You know who you are.",
       words: ["dobryy", "smelyy", "umnyy", "chestnyy", "lenivyy", "silnyy"], hp: 21, hand: 4,
       monster: { type: "stalker", name: "Mirror Stalker", palette: { a: "#a9f0ff", b: "#7f6cff", glow: "#eefcff", eye: "#0a0a2e" } }
     },
     {
-      id: "b8", n: 40, act: 8, kind: "boss", ru: "Последнее Слово", en: "The Last Word", title: "Boss · The Last Word",
+      id: "b8", n: 40, act: 8, kind: "boss", ru: "Последнее Слово", tr: "posledneye slovo", en: "The Last Word", title: "Boss · The Last Word",
       tagline: "The final page turns and the Last Word rises. All 192 words answer your call — 36 HP means 36 questions.",
       clearLine: "The Last Word falls and every page in the dungeon belongs to you. You are the Living Lexicon, Wordrunner!",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24", "l25", "l26", "l27", "l28", "l29", "l30", "l31", "l32"], bossHp: 36, hand: 5,
@@ -614,8 +614,8 @@
   window.SLOVO_DATA = {
     lang: "ru",
     langLabel: "Russian",
-    APP_VERSION: "1.7.1",
-    APP_UPDATED: "2 Jan 2027, 8:00PM",
+    APP_VERSION: "1.7.2",
+    APP_UPDATED: "2 Jan 2027, 8:10PM",
     futureNote: "Russian pack active. A Chinese (zh) pack can be added later with the same data shape.",
     WORDS, WORD_BY_ID, ACTS, LEVELS, BONUS_MONSTER, BONUS_HP, BONUS_HAND,
     MAX_SWORD, MAX_ARMOR, BASE_HP, STORY, ACHIEVEMENTS,

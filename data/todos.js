@@ -160,7 +160,7 @@ window.APPS = [
       { t: "Help (?) modal shows app version and last-updated date at the bottom", done: true },
       { t: "Online turn-based Word Duels: 4-char room code, both connected players vote for the level (random tie-break), fixed own-hero + smaller rival beside/behind you in the arena, presence/rejoin, rematch and disconnect handling (Firebase slovoDuelRooms)", done: true },
       { t: "Duel level voting includes All levels (all 192 words mixed, 5-card hands, 14 HP, Lexicon Dragon) for both online rooms and Byte Bot; Quick Play bot offer opens a level vote picker with preview, rematch keeps the level, and Change level returns to the picker", done: true },
-      { t: "Romanized words setting (show “Slovo” with «слово» on cards and word chips; saved and kept across reset)", done: true },
+      { t: "Romanized words setting (show “Slovo” with «слово» on cards/word chips and map level titles like Привет · privet · Greetings; saved and kept across reset)", done: true },
       { t: "Performance pass: light low-power sky/FX, no backdrop blur, cleaner map/study renders, snappier battle turns and cache-first service worker", done: true },
       { t: "Flat neon UI with solid panels and buttons plus a subtle top reflection (gradients removed from decorative surfaces)", done: true },
       { t: "Add the Chinese (中文 / pinyin) language pack next", done: false },

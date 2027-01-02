@@ -144,3 +144,7 @@
 - Fixed progression so clearing a regular level also opens the next regular level in line (`Level 1 → 2 → 3 → 4`, `Level 6 → 7 → 8 → 9`, …) via `prevRegularLevel()`. Previously only a cleared boss opened the next level, so after clearing Levels 1-2 a player still saw Level 3 locked until Boss 5 was beaten.
 - `isUnlocked()` now accepts a regular level when its previous regular level (`n - 1`), the boss right before it, or the next higher boss is cleared. Locked toast now names both choices when both apply (e.g. "clear Level 2 or defeat Boss · Glitch Dragon first").
 - Updated map sub, Help step 5, `GUIDE.md`, `data/todos.js`, `SLOVO.md`; bumped `APP_VERSION` to `1.7.1`, `APP_UPDATED` to `2 Jan 2027, 8:00PM`, service-worker cache to `saraapp-shell-v46`.
+
+### 2027-01-02 — Step 30: Romanized level titles on the map
+- Added `tr` romanization to all 40 level definitions in `data.js`. With the Aa Roman toggle on, map nodes show `LV 1 Привет · privet · Greetings` (Russian · romanized · English), and boss nodes show the same three-part line. Toggling re-renders the map immediately; `.node-roman` is italic.
+- Updated Settings copy, `GUIDE.md`, `data/todos.js`, `SLOVO.md`; bumped `APP_VERSION` to `1.7.2`, `APP_UPDATED` to `2 Jan 2027, 8:10PM`, service-worker cache to `saraapp-shell-v47`.
