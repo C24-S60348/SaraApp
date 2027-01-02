@@ -28,10 +28,10 @@ Just tell Claude, e.g. "make the title red" or "add a Gallery page". Claude edit
 Every project in this repo keeps a `.md` hint file inside its own folder, for example **`games/lari/LARI.md`**. It records the goal, plan, Firebase paths, asset todo list, test checklist and next steps.
 
 **For every AI / future project:**
-1. **Search first.** Before changing anything, look for the project's `.md` hint file (search all `*.md` files, skipping `.git`, e.g. `find . -path ./.git -prune -o -name '*.md' -print`). Read the matching project `.md` in full before opening or editing its code.
+1. **Search first.** Before changing anything, read root `AGENTS.md` and look for the project's `.md` hint file (search all `*.md` files, skipping `.git`, e.g. `find . -path ./.git -prune -o -name '*.md' -print`). Read the matching project `.md` in full before opening or editing its code.
 2. **Follow it.** Treat its Goal, plan, todo list and rules as the project brief. Do not skip steps or delete its notes.
-3. **Update it every step** (or every few steps). Mark finished items, add decisions/bugs/files changed, and write the next move so a fresh chat can continue without guessing.
-4. **Compact after updating.** Remind me to run `/compact` on the chat after updating the hint file, especially before starting a new big step, so the updated `.md` carries the plan forward.
+3. **Update it every step** (or every few steps). Keep current architecture, state and the open checklist in the hint file; append step history to a progress log (Slovo: `games/slovo/docs/PROGRESS.md`). Mark finished items, add decisions/bugs/files changed, and write the next move so a fresh chat can continue without guessing.
+4. **Start fresh for a new big step.** The updated hint file carries the plan forward; use a new chat/session to keep context small.
 5. If a project has no `.md` yet, create one in its folder (e.g. `games/lari/LARI.md`) before starting work.
 
 The casual notes below are still useful; the project `.md` is the detailed working plan.
@@ -109,7 +109,7 @@ Files are in `games/slovo/` (`index.html`, `slovo.css`, `data.js`, `art.js`, `sl
 
 Both modes share the same core logic (turn-based flip, 1 damage correct, 1 heart wrong, monster HP capped at 14; All levels mixes all 144 words with 14 HP and 5-card hands). Romanized words setting (`state.romanize`) is preserved across reset and shows e.g. «слово → Slovo». No Firebase needed for offline single-player.
 
-Read `SLOVO.md` before editing and update its progress log afterward.
+Read `games/slovo/AGENTS.md` and `SLOVO.md` before editing; keep current state in `SLOVO.md` and append step history to `games/slovo/docs/PROGRESS.md`.
 
 ### Pet Puzzle Battle
 Files are in `games/pets/` (`index.html`, `pets.css`, `pets.js`, `pets-ai.js`, `pets-online.js`). Two players, two pets; take turns matching blocks on one screen. Open the game, press "Play online", and create or join a room with a 4-letter code. Online code: `games/pets/pets-online.js`. The database is Firebase project `saraapp`; the rules are in `firebase.rules.json`.
