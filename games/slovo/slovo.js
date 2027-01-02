@@ -46,8 +46,9 @@
   let duelMenuMsg = "";
   let duelMenuBad = false;
   let duelWorking = false;
-  let duelView = "menu"; // menu | searching | bot-offer
+  let duelView = "menu"; // menu | searching | bot-offer | bot-lobby
   let duelBotOfferMsg = "";
+  let botVoteId = "";
   let duelSearch = null;
   let duelQuickGen = 0;
   let duelSkipRooms = {};
@@ -152,6 +153,17 @@
     (LEVELS_BY_ACT[lv.act] = LEVELS_BY_ACT[lv.act] || []).push(lv);
   });
   function sortedLevels() { return SORTED_LEVELS; }
+  // Special "All levels" choice for Duels (online vote + bot duels): every word in one mixed deck.
+  const ALL_LEVEL_ID = "all";
+  const ALL_DUEL_LEVEL = {
+    id: ALL_LEVEL_ID, kind: "all", n: 0, act: 0,
+    ru: "Все уровни", en: "All levels", title: "All levels",
+    tagline: "Every word from all 24 levels in one mixed deck — 144 words, 5 cards per hand.",
+    hand: 5, hp: 14,
+    monster: { type: "dragon", name: "Lexicon Dragon", palette: { a: "#ffd166", b: "#ff5ce1", glow: "#fff0b8", eye: "#170a33" } }
+  };
+  function isDuelLevelId(id) { return id === ALL_LEVEL_ID || (!!id && !!D.levelById(id)); }
+  function duelLevelById(id) { return id === ALL_LEVEL_ID ? ALL_DUEL_LEVEL : (id ? D.levelById(id) : null); }
   function levelIndex(id) {
     const i = LEVEL_INDEX[id];
     return i == null ? -1 : i;
@@ -168,6 +180,8 @@
     return (level.words || []).map(id => D.WORD_BY_ID[id]).filter(Boolean);
   }
   function poolForLevel(level) {
+    if (!level) return [];
+    if (level.kind === "all") return D.WORDS.slice();
     if (level.kind === "boss") {
       const out = [];
       const seen = {};
@@ -1287,7 +1301,7 @@
           code,
           hostName: cleanName(e.hostName) || "Host",
           hero: ART.HEROES.some(h => h.id === e.hero) ? e.hero : ART.HEROES[0].id,
-          levelId: D.levelById(e.levelId) ? e.levelId : sortedLevels()[0].id,
+          levelId: isDuelLevelId(e.levelId) ? e.levelId : sortedLevels()[0].id,
           quick: !!e.quick,
           createdAt: Number(e.createdAt) || 0,
           updatedAt: Number(e.updatedAt || e.createdAt) || 0
@@ -1312,7 +1326,7 @@
     if (waiting) {
       const hostName = cleanName(host.name) || state.name || "Host";
       const hero = ART.HEROES.some(h => h.id === host.hero) ? host.hero : (state.hero || ART.HEROES[0].id);
-      const levelId = D.levelById(room.levelId) ? room.levelId : "l1";
+      const levelId = isDuelLevelId(room.levelId) ? room.levelId : "l1";
       if (!o.lobbyCreatedAt) o.lobbyCreatedAt = Number(room.created) || Date.now();
       entry = { hostName, hero, levelId, quick: !!o.quick, createdAt: o.lobbyCreatedAt, updatedAt: Date.now() };
       sig = [hostName, hero, levelId].join("|");
@@ -1484,7 +1498,7 @@
   function syncDuelFull(game) {
     const b = battle;
     if (!b || !b.online || !online || !game) return;
-    const level = D.levelById(game.levelId) || b.level;
+    const level = duelLevelById(game.levelId) || b.level;
     b.level = level;
     b.game = game;
     b.seq = game.seq;
@@ -1519,7 +1533,8 @@
   function startDuelView(game, opts) {
     if (!online || !online.room || !game) return;
     const o = opts || {};
-    const level = D.levelById(game.levelId) || sortedLevels()[0];
+    const level = duelLevelById(game.levelId) || sortedLevels()[0];
+    const bossLike = level.kind === "boss" || level.kind === "all";
     const myTurn = game.status === "playing" && game.turn === online.role;
     const b = {
       online: true, seq: game.seq, round: game.round, level, game,
@@ -1549,11 +1564,11 @@
     if (heroFighter) heroFighter.className = "hero-fighter";
     if (monsterFighter) {
       monsterFighter.className = "monster-fighter";
-      monsterFighter.innerHTML = ART.monsterSVG(level.monster.type, level.monster.palette, { boss: level.kind === "boss", label: level.monster.name });
+      monsterFighter.innerHTML = ART.monsterSVG(level.monster.type, level.monster.palette, { boss: bossLike, label: level.monster.name });
     }
     $("monster-name").textContent = level.monster.name;
     const hpBar = $("monster-hp");
-    if (hpBar) hpBar.classList.toggle("is-boss", level.kind === "boss");
+    if (hpBar) hpBar.classList.toggle("is-boss", bossLike);
     $("slash-layer").innerHTML = "";
     $("fx-layer").innerHTML = "";
     if (arena) arena.classList.remove("is-danger", "is-shaking", "is-victory", "is-enraged");
@@ -1790,7 +1805,7 @@
     const cards = duelCards(g);
     const idx = cards.findIndex(c => c && c.id === cardId && c.state === "idle");
     if (idx < 0) return false;
-    const level = D.levelById(g.levelId) || sortedLevels()[0];
+    const level = duelLevelById(g.levelId) || sortedLevels()[0];
     const correct = cardId === g.demand;
     const hand = cards.map(c => ({ id: c.id, state: c.state === "correct" ? "correct" : c.state === "wrong" ? "wrong" : "idle" }));
     hand[idx].state = correct ? "correct" : "wrong";
@@ -2001,13 +2016,13 @@
 
   function duelVoteFor(role, room) {
     const id = room && room.votes && room.votes[role];
-    return id && D.levelById(id) ? id : "";
+    return id && isDuelLevelId(id) ? id : "";
   }
   function duelVotesInfo(room) {
     const r = room || {};
     const host = duelVoteFor("host", r);
     const guest = duelVoteFor("guest", r);
-    const fallbackId = D.levelById(r.levelId) ? r.levelId : sortedLevels()[0].id;
+    const fallbackId = isDuelLevelId(r.levelId) ? r.levelId : sortedLevels()[0].id;
     if (host && guest && host === guest) return { host, guest, agreed: true, split: false, levelId: host, fallbackId };
     if (host && guest) return { host, guest, agreed: false, split: true, levelId: "", fallbackId };
     if (host) return { host, guest: "", agreed: false, split: false, levelId: host, fallbackId };
@@ -2024,7 +2039,7 @@
   }
   function duelVoteLevel(levelId) {
     if (!online || !online.ref) return;
-    const lv = D.levelById(levelId);
+    const lv = duelLevelById(levelId);
     if (!lv) return;
     if (online.room && online.room.game) return;
     const role = online.role === "guest" ? "guest" : "host";
@@ -2043,10 +2058,10 @@
     const room = online.room || {};
     const guestHere = !!(room.guest && room.guest.here);
     if (!guestHere) { toast("Waiting for an opponent to join."); return; }
-    const chosenId = preferredLevelId && D.levelById(preferredLevelId)
+    const chosenId = preferredLevelId && isDuelLevelId(preferredLevelId)
       ? preferredLevelId
       : duelChosenLevelId(room);
-    const level = D.levelById(chosenId) || sortedLevels()[0];
+    const level = duelLevelById(chosenId) || sortedLevels()[0];
     const round = Math.max(Math.floor(Number(room.round) || 0), Math.floor(Number(room.game && room.game.round) || 0)) + 1;
     duelHostDeck = { round, deck: [], lastId: null };
     const q = drawDuelQuestion(level, round);
@@ -2576,6 +2591,19 @@
   }
 
   // ---------- Local bot duel (reuses the host-authoritative duel engine) ----------
+  function openBotLobby(levelId) {
+    SFX.play("click");
+    endQuickSearch();
+    duelWorking = false;
+    if (online) teardownDuel(true, false);
+    const pick = isDuelLevelId(levelId) ? levelId : (isDuelLevelId(botVoteId) ? botVoteId : (nextLevelId() || "l1"));
+    botVoteId = pick;
+    duelView = "bot-lobby";
+    duelMenuMsg = "";
+    duelMenuBad = false;
+    openOverlay("overlay-duel");
+    renderDuelOverlay();
+  }
   function makeBotDuelRef(o) {
     const applyPatch = patch => {
       const next = Object.assign({}, o.room || {});
@@ -2604,9 +2632,10 @@
     if (online) teardownDuel(true, false);
     duelQuickGen++;
     endQuickSearch();
-    const lvId = levelId || nextLevelId() || "l1";
-    const level = D.levelById(lvId) || sortedLevels()[0];
+    const lvId = isDuelLevelId(levelId) ? levelId : (isDuelLevelId(botVoteId) ? botVoteId : (nextLevelId() || "l1"));
+    const level = duelLevelById(lvId) || sortedLevels()[0];
     if (!level) return;
+    botVoteId = level.id;
     const heroId = state.hero || ART.HEROES[0].id;
     const others = ART.HEROES.filter(h => h.id !== heroId);
     const botHero = (others[Math.floor(Math.random() * others.length)] || ART.HEROES[0]).id;
@@ -2632,7 +2661,7 @@
     duelWorking = false;
     clearQuickTimeout();
     stopQuickWatcher();
-    startDuelRound();
+    startDuelRound(level.id);
   }
   function scheduleBotTurn() {
     const o = online;
@@ -2665,7 +2694,7 @@
     const savedBtn = saved ? `<button class="btn ghost" type="button" data-duel-action="rejoin">↻ Rejoin room ${esc(saved.code)}</button>` : "";
     return `<p class="eyebrow">Turn-based online</p>
       <h2 id="duel-title">Word Duel</h2>
-      <p class="modal-line">Take turns with a friend on two devices. Correct flips hit the monster and pass the turn; wrong flips cost a heart. Once you're connected, both players vote for the level and the host starts the duel.</p>
+      <p class="modal-line">Take turns with a friend on two devices. Correct flips hit the monster and pass the turn; wrong flips cost a heart. Once you're connected, both players vote for a level (All levels included) and the host starts the duel.</p>
       <div class="duel-name-row">
         <label for="duel-name-input">Your name</label>
         <input id="duel-name-input" class="name-input" maxlength="16" placeholder="Wordrunner" autocomplete="nickname" spellcheck="false" value="${esc(state.name || "")}">
@@ -2674,7 +2703,7 @@
         <button class="btn primary duel-quick-btn" type="button" data-duel-action="quick"${duelWorking ? " disabled" : ""}>⚡ Quick Play</button>
         ${savedBtn}
       </div>
-      <p class="duel-quick-hint">Quick Play searches for a random opponent online. If nobody is found, you can choose to play with a bot.</p>
+      <p class="duel-quick-hint">Quick Play searches for a random opponent online. If nobody is found, you can vote for a level and play with Byte Bot.</p>
       <div class="duel-menu-actions">
         <button class="btn ghost" type="button" data-duel-action="create"${duelWorking ? " disabled" : ""}>Create a room ⚔</button>
       </div>
@@ -2716,11 +2745,44 @@
       <p class="modal-line">${esc(duelBotOfferMsg || "No random player is available right now.")} Do you want to play with a bot?</p>
       <div class="duel-bot-card">
         <span class="duel-bot-ico" aria-hidden="true">🤖</span>
-        <div><b>Byte Bot</b><small>A friendly duel bot: right flips hit, wrong flips cost a heart. Same rules, same level.</small></div>
+        <div><b>Byte Bot</b><small>A friendly duel bot: right flips hit, wrong flips cost a heart. On the next screen you vote for the level — including All levels.</small></div>
       </div>
       <div class="modal-actions">
         <button class="btn primary" type="button" data-duel-action="play-bot">🤖 Play with bot</button>
         <button class="btn ghost" type="button" data-duel-action="back-menu">No, back</button>
+      </div>`;
+  }
+
+  function botLobbyHTML() {
+    const lv = duelLevelById(botVoteId) || sortedLevels()[0];
+    const hero = ART.heroById(state.hero || ART.HEROES[0].id);
+    const myName = cleanName(state.name) || "You";
+    const voteDetail = lv.kind === "all"
+      ? `all ${poolForLevel(lv).length} words mixed together`
+      : (lv.kind === "boss" ? `boss · ${lv.ru}` : `level ${lv.n} · ${lv.ru}`);
+    return `<p class="eyebrow">Quick Play · Bot duel</p>
+      <h2 id="duel-title">Vote for the level</h2>
+      <p class="modal-line">No human opponent answered, so Byte Bot stepped in. Pick any level — including All levels — then start the duel.</p>
+      <div class="duel-seats">
+        <div class="duel-seat is-here is-me">
+          <div class="duel-seat-art">${ART.heroSVG(hero.id, { sword: 0, armor: 0 })}</div>
+          <div class="duel-seat-info"><small>P1 · You</small><b>${esc(myName)}</b><span>Connected</span></div>
+        </div>
+        <div class="duel-seat is-here">
+          <div class="duel-seat-art" aria-hidden="true">🤖</div>
+          <div class="duel-seat-info"><small>P2 · Bot</small><b>Byte Bot</b><span>Ready to duel</span></div>
+        </div>
+      </div>
+      <div class="duel-level-box">
+        <label class="duel-pick-label" for="duel-level-select">Vote for the level</label>
+        <select id="duel-level-select" class="duel-select">${duelLevelOptionsHTML(lv.id)}</select>
+        <p class="duel-vote-line">Your vote: ${esc(lv.title.replace(/^Boss · /, ""))} — ${esc(voteDetail)}.</p>
+        ${duelLevelPreviewHTML(lv)}
+        <p class="duel-rules">Turns alternate. Correct flip: +1 hit, 1 monster damage. Wrong flip: lose 1 heart and the turn passes. Monster defeated or opponent out of hearts ends the duel; more hits wins (final hit breaks a tie).</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" type="button" data-duel-action="start-bot">Start duel vs Byte Bot ⚔</button>
+        <button class="btn ghost" type="button" data-duel-action="bot-back">Back</button>
       </div>`;
   }
 
@@ -2741,14 +2803,24 @@
     </div>`;
   }
 
+  function duelLevelOptionsHTML(selectId) {
+    const allOpt = `<option value="${ALL_LEVEL_ID}"${selectId === ALL_LEVEL_ID ? " selected" : ""}>✦ All levels · Все уровни — every word (${D.WORDS.length})</option>`;
+    const opts = sortedLevels().map(lv =>
+      `<option value="${lv.id}"${lv.id === selectId ? " selected" : ""}>${lv.kind === "boss" ? "Boss " : "Level "}${lv.n} · ${esc(lv.title.replace(/^Boss · /, ""))} — ${esc(lv.ru)}</option>`
+    ).join("");
+    return allOpt + opts;
+  }
+
   function duelLevelPreviewHTML(level) {
     const hp = duelMonsterMaxHp(level);
     const pool = poolForLevel(level);
-    const isBoss = level.kind === "boss";
+    const isAll = level.kind === "all";
+    const isBoss = level.kind === "boss" || isAll;
+    const tag = isAll ? "Mixed deck" : (level.kind === "boss" ? "Boss" : "Level " + level.n);
     return `<div class="duel-preview">
       <div class="duel-preview-art${isBoss ? " is-boss" : ""}">${ART.monsterSVG(level.monster.type, level.monster.palette, { boss: isBoss, label: level.monster.name })}</div>
       <div class="duel-preview-info">
-        <small>${isBoss ? "Boss" : "Level " + level.n} · ${esc(level.ru)}</small>
+        <small>${tag} · ${esc(level.ru)}</small>
         <b>${esc(level.title)}</b>
         <div class="duel-preview-meta">
           <span>👹 ${hp} monster HP</span>
@@ -2762,20 +2834,20 @@
   }
 
   function duelLevelTitle(levelId) {
-    const lv = D.levelById(levelId);
+    const lv = duelLevelById(levelId);
     return lv ? lv.title.replace(/^Boss · /, "") : "";
   }
 
   function duelVoteCardHTML(role, room, info) {
     const voteId = info[role];
-    const lv = voteId ? D.levelById(voteId) : null;
+    const lv = voteId ? duelLevelById(voteId) : null;
     const me = online && role === online.role;
     const here = !!(room[role] && room[role].here);
     const label = lv
       ? esc(lv.title.replace(/^Boss · /, ""))
       : (here ? "No vote yet" : "Waiting to join");
     const sub = lv
-      ? esc((lv.kind === "boss" ? "Boss" : "Lv " + lv.n) + " · " + lv.ru)
+      ? esc((lv.kind === "boss" ? "Boss" : lv.kind === "all" ? poolForLevel(lv).length + " words" : "Lv " + lv.n) + " · " + lv.ru)
       : (here ? "Pick a level below" : "Not connected");
     return `<div class="duel-vote-card${lv ? " has-vote" : ""}${me ? " is-me" : ""}${here ? " is-here" : " is-empty"}">
       <small>${role === "host" ? "P1 · Host" : "P2 · Guest"}${me ? " · you" : ""}</small>
@@ -2792,11 +2864,8 @@
     const info = duelVotesInfo(room);
     const myVote = info[online.role === "guest" ? "guest" : "host"];
     const selectId = myVote || info.host || info.guest || info.fallbackId;
-    const opts = sortedLevels().map(lv =>
-      `<option value="${lv.id}"${lv.id === selectId ? " selected" : ""}>${lv.kind === "boss" ? "Boss " : "Level "}${lv.n} · ${esc(lv.title.replace(/^Boss · /, ""))} — ${esc(lv.ru)}</option>`
-    ).join("");
     const picker = `<label class="duel-pick-label" for="duel-level-select">${myVote ? "Change your level vote" : "Vote for the level"}</label>
-      <select id="duel-level-select" class="duel-select">${opts}</select>`;
+      <select id="duel-level-select" class="duel-select">${duelLevelOptionsHTML(selectId)}</select>`;
     const hostTitle = info.host ? duelLevelTitle(info.host) : "";
     const guestTitle = info.guest ? duelLevelTitle(info.guest) : "";
     let voteLine;
@@ -2813,14 +2882,14 @@
       : "Share the room code with a friend. You can already vote for a level while you wait.";
     let preview;
     if (info.split) {
-      const hostLevel = D.levelById(info.host) || sortedLevels()[0];
-      const guestLevel = D.levelById(info.guest) || sortedLevels()[0];
+      const hostLevel = duelLevelById(info.host) || sortedLevels()[0];
+      const guestLevel = duelLevelById(info.guest) || sortedLevels()[0];
       preview = `<div class="duel-vote-previews">
         <div class="duel-vote-preview"><span class="duel-vote-tag host">Host vote</span>${duelLevelPreviewHTML(hostLevel)}</div>
         <div class="duel-vote-preview"><span class="duel-vote-tag guest">Guest vote</span>${duelLevelPreviewHTML(guestLevel)}</div>
       </div>`;
     } else {
-      const level = D.levelById(info.levelId) || sortedLevels()[0];
+      const level = duelLevelById(info.levelId) || sortedLevels()[0];
       preview = duelLevelPreviewHTML(level);
     }
     const startLabel = info.split ? "Start duel (random vote) ⚔" : "Start duel ⚔";
@@ -2855,7 +2924,7 @@
   function duelResultHTML() {
     const room = duelRoom();
     const g = room.game || {};
-    const level = D.levelById(g.levelId) || sortedLevels()[0];
+    const level = duelLevelById(g.levelId) || sortedLevels()[0];
     if (online.leftNotice) {
       const who = online.leftName || "Your opponent";
       return `<p class="eyebrow">Duel room ${esc(online.code)}</p>
@@ -2882,6 +2951,7 @@
     };
     const actions = online.bot
       ? `<button class="btn primary" type="button" data-duel-action="rematch">Rematch ⚔</button>
+         <button class="btn ghost" type="button" data-duel-action="change-level">Change level</button>
          <button class="btn ghost" type="button" data-duel-action="leave">Back to Duels</button>`
       : online.role === "host"
       ? `<button class="btn primary" type="button" data-duel-action="rematch">Rematch ⚔</button>
@@ -2902,6 +2972,7 @@
     if (!box) return;
     if (!online) {
       if (duelView === "bot-offer") box.innerHTML = duelBotOfferHTML();
+      else if (duelView === "bot-lobby") box.innerHTML = botLobbyHTML();
       else if (duelView === "searching") box.innerHTML = duelSearchingHTML();
       else box.innerHTML = duelMenuHTML();
       return;
@@ -3649,7 +3720,7 @@
     if (overlayVisible("overlay-duel")) {
       if (isEsc) {
         e.preventDefault();
-        if (duelView === "bot-offer") backToDuelMenu();
+        if (duelView === "bot-offer" || duelView === "bot-lobby") backToDuelMenu();
         else if (duelView === "searching" && !duelAnimating) cancelQuickSearch();
         else if (!online && !duelWorking) { SFX.play("click"); closeOverlays(); }
         else if (online && online.role === "host" && online.room && online.room.game && online.room.game.status === "over") {
@@ -3850,7 +3921,10 @@
         const action = btn.dataset.duelAction;
         if (action === "quick") { SFX.play("click"); startQuickPlay(); }
         else if (action === "cancel-search") { SFX.play("click"); cancelQuickSearch(); }
-        else if (action === "play-bot") { SFX.play("click"); startBotDuel(); }
+        else if (action === "play-bot") openBotLobby();
+        else if (action === "start-bot") { SFX.play("go"); startBotDuel(botVoteId); }
+        else if (action === "bot-back") { SFX.play("click"); backToDuelMenu(); }
+        else if (action === "change-level") openBotLobby(online && online.room && online.room.game ? online.room.game.levelId : botVoteId);
         else if (action === "back-menu") { SFX.play("click"); backToDuelMenu(); }
         else if (action === "create") { SFX.play("click"); createDuelRoom(); }
         else if (action === "join") {
@@ -3865,7 +3939,17 @@
         else if (action === "to-lobby") duelBackToLobby();
       });
       duelContent.addEventListener("change", e => {
-        if (e.target && e.target.id === "duel-level-select") duelVoteLevel(e.target.value);
+        if (!e.target || e.target.id !== "duel-level-select") return;
+        if (!online && duelView === "bot-lobby") {
+          const v = e.target.value;
+          if (isDuelLevelId(v)) {
+            botVoteId = v;
+            SFX.play("click");
+            renderDuelOverlay();
+          }
+          return;
+        }
+        duelVoteLevel(e.target.value);
       });
       duelContent.addEventListener("keydown", e => {
         if (e.key !== "Enter" || !e.target) return;
