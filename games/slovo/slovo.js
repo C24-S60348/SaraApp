@@ -46,7 +46,7 @@
   let duelMenuMsg = "";
   let duelMenuBad = false;
   let duelWorking = false;
-  let duelView = "menu"; // menu | searching | bot-offer | bot-lobby
+  let duelView = "menu"; // menu | private | searching | bot-offer | bot-lobby
   let duelBotOfferMsg = "";
   let botVoteId = "";
   let duelSearch = null;
@@ -158,7 +158,7 @@
   const ALL_DUEL_LEVEL = {
     id: ALL_LEVEL_ID, kind: "all", n: 0, act: 0,
     ru: "Все уровни", en: "All levels", title: "All levels",
-    tagline: "Every word from all 24 levels in one mixed deck — 144 words, 5 cards per hand.",
+    tagline: "Every word from all 32 word levels in one mixed deck — 192 words, 5 cards per hand.",
     hand: 5, hp: 14,
     monster: { type: "dragon", name: "Lexicon Dragon", palette: { a: "#ffd166", b: "#ff5ce1", glow: "#fff0b8", eye: "#170a33" } }
   };
@@ -171,10 +171,11 @@
   function isCleared(id) { return !!state.cleared[id]; }
   // Boss-gated progression:
   // - Level 1 and Boss 5 are open from a fresh start.
-  // - Bosses unlock in order (Boss 5 -> Boss 10 -> ... -> Boss 30).
+  // - Bosses unlock in order (Boss 5 -> Boss 10 -> ... -> Boss 40).
   // - Beating a boss unlocks every regular level below it, the regular level
   //   immediately after it, and the next boss.
-  //   Boss 5 -> levels 2-4 + level 6 + Boss 10; Boss 10 -> levels 6-9 + level 11 + Boss 15; ...
+  //   Boss 5 -> levels 2-4 + level 6 + Boss 10; Boss 10 -> levels 6-9 + level 11 + Boss 15;
+  //   ... Boss 30 -> level 31 + Boss 35; Boss 35 -> levels 31-34 + level 36 + Boss 40.
   const BOSS_LEVELS = SORTED_LEVELS.filter(lv => lv.kind === "boss");
   const BOSS_INDEX = {};
   BOSS_LEVELS.forEach((lv, i) => { BOSS_INDEX[lv.id] = i; });
@@ -307,7 +308,9 @@
     void_breaker: () => !!state.cleared.b3,
     silent_breaker: () => !!state.cleared.b4,
     sky_breaker: () => !!state.cleared.b5,
-    first_word: () => !!state.cleared.b6
+    first_word: () => !!state.cleared.b6,
+    star_archivist: () => !!state.cleared.b7,
+    last_word: () => !!state.cleared.b8
   };
 
   function checkAchievements() {
@@ -795,7 +798,7 @@
   // ===================================================================
   // Dungeon map
   // ===================================================================
-  const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" };
+  const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI", 7: "VII", 8: "VIII" };
 
   function pipsHTML(level, armor) {
     let out = "";
@@ -2727,23 +2730,53 @@
   }
 
   // ---------- overlay rendering ----------
+  function duelNameRowHTML() {
+    return `<div class="duel-name-row">
+      <label for="duel-name-input">Your name</label>
+      <input id="duel-name-input" class="name-input" maxlength="16" placeholder="Wordrunner" autocomplete="nickname" spellcheck="false" value="${esc(state.name || "")}">
+    </div>`;
+  }
+
+  function captureDuelNameInput() {
+    const input = $("duel-name-input");
+    if (!input) return;
+    const val = cleanName(input.value);
+    if (!val || state.name === val) return;
+    state.name = val;
+    saveState();
+    const pn = $("player-name");
+    if (pn) pn.value = val;
+    const ln = $("leader-name-input");
+    if (ln) ln.value = val;
+    renderHeroPanel();
+  }
+
   function duelMenuHTML() {
-    const saved = savedDuelRoom();
-    const savedBtn = saved ? `<button class="btn ghost" type="button" data-duel-action="rejoin">↻ Rejoin room ${esc(saved.code)}</button>` : "";
     return `<p class="eyebrow">Turn-based online</p>
       <h2 id="duel-title">Word Duel</h2>
       <p class="modal-line">Take turns with a friend on two devices. Correct flips hit the monster and pass the turn; wrong flips cost a heart. Once you're connected, both players vote for a level (All levels included) and the host starts the duel.</p>
-      <div class="duel-name-row">
-        <label for="duel-name-input">Your name</label>
-        <input id="duel-name-input" class="name-input" maxlength="16" placeholder="Wordrunner" autocomplete="nickname" spellcheck="false" value="${esc(state.name || "")}">
-      </div>
+      ${duelNameRowHTML()}
       <div class="duel-menu-actions">
         <button class="btn primary duel-quick-btn" type="button" data-duel-action="quick"${duelWorking ? " disabled" : ""}>⚡ Quick Play</button>
-        ${savedBtn}
+        <button class="btn ghost duel-quick-btn" type="button" data-duel-action="private"${duelWorking ? " disabled" : ""}>🔒 Private Game</button>
       </div>
-      <p class="duel-quick-hint">Quick Play searches for a random opponent online. If nobody is found, you can vote for a level and play with Byte Bot.</p>
+      <p class="duel-quick-hint">Quick Play finds a random opponent — or lets you try Byte Bot. Private Game creates a room code or joins a friend's room.</p>
+      <p class="duel-status${duelMenuBad ? " is-bad" : ""}" role="status">${esc(duelMenuMsg || "Both players need an internet connection. No account required.")}</p>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" data-duel-action="close"${duelWorking ? " disabled" : ""}>Close</button>
+      </div>`;
+  }
+
+  function duelPrivateHTML() {
+    const saved = savedDuelRoom();
+    const savedBtn = saved ? `<button class="btn ghost" type="button" data-duel-action="rejoin"${duelWorking ? " disabled" : ""}>↻ Rejoin room ${esc(saved.code)}</button>` : "";
+    return `<p class="eyebrow">Private Game</p>
+      <h2 id="duel-title">Play with a friend</h2>
+      <p class="modal-line">Create a room and share the 4-letter code, or enter a friend's code to join their room. Both players need to be online to connect.</p>
+      ${duelNameRowHTML()}
       <div class="duel-menu-actions">
-        <button class="btn ghost" type="button" data-duel-action="create"${duelWorking ? " disabled" : ""}>Create a room ⚔</button>
+        <button class="btn primary" type="button" data-duel-action="create"${duelWorking ? " disabled" : ""}>Create a room ⚔</button>
+        ${savedBtn}
       </div>
       <div class="duel-join-row">
         <label for="duel-code-input">Join with a room code</label>
@@ -2752,8 +2785,9 @@
           <button class="btn ghost" type="button" data-duel-action="join"${duelWorking ? " disabled" : ""}>Join</button>
         </div>
       </div>
-      <p class="duel-status${duelMenuBad ? " is-bad" : ""}" role="status">${esc(duelWorking ? duelMenuMsg : duelMenuMsg || "Both players need an internet connection. No account required.")}</p>
+      <p class="duel-status${duelMenuBad ? " is-bad" : ""}" role="status">${esc(duelWorking ? duelMenuMsg : duelMenuMsg || "Create a room code or enter one to join.")}</p>
       <div class="modal-actions">
+        <button class="btn ghost" type="button" data-duel-action="back-menu"${duelWorking ? " disabled" : ""}>← Back</button>
         <button class="btn ghost" type="button" data-duel-action="close"${duelWorking ? " disabled" : ""}>Close</button>
       </div>`;
   }
@@ -3012,6 +3046,7 @@
       if (duelView === "bot-offer") box.innerHTML = duelBotOfferHTML();
       else if (duelView === "bot-lobby") box.innerHTML = botLobbyHTML();
       else if (duelView === "searching") box.innerHTML = duelSearchingHTML();
+      else if (duelView === "private") box.innerHTML = duelPrivateHTML();
       else box.innerHTML = duelMenuHTML();
       return;
     }
@@ -3758,7 +3793,7 @@
     if (overlayVisible("overlay-duel")) {
       if (isEsc) {
         e.preventDefault();
-        if (duelView === "bot-offer" || duelView === "bot-lobby") backToDuelMenu();
+        if (duelView === "bot-offer" || duelView === "bot-lobby" || duelView === "private") backToDuelMenu();
         else if (duelView === "searching" && !duelAnimating) cancelQuickSearch();
         else if (!online && !duelWorking) { SFX.play("click"); closeOverlays(); }
         else if (online && online.role === "host" && online.room && online.room.game && online.room.game.status === "over") {
@@ -3958,12 +3993,13 @@
         if (!btn || btn.disabled) return;
         const action = btn.dataset.duelAction;
         if (action === "quick") { SFX.play("click"); startQuickPlay(); }
+        else if (action === "private") { SFX.play("click"); captureDuelNameInput(); duelView = "private"; duelMenuMsg = ""; duelMenuBad = false; renderDuelOverlay(); }
         else if (action === "cancel-search") { SFX.play("click"); cancelQuickSearch(); }
         else if (action === "play-bot") openBotLobby();
         else if (action === "start-bot") { SFX.play("go"); startBotDuel(botVoteId); }
         else if (action === "bot-back") { SFX.play("click"); backToDuelMenu(); }
         else if (action === "change-level") openBotLobby(online && online.room && online.room.game ? online.room.game.levelId : botVoteId);
-        else if (action === "back-menu") { SFX.play("click"); backToDuelMenu(); }
+        else if (action === "back-menu") { SFX.play("click"); captureDuelNameInput(); backToDuelMenu(); }
         else if (action === "create") { SFX.play("click"); createDuelRoom(); }
         else if (action === "join") {
           SFX.play("click");
@@ -3997,8 +4033,7 @@
           joinDuelRoom(e.target.value);
         } else if (e.target.id === "duel-name-input") {
           e.preventDefault();
-          SFX.play("click");
-          if (!duelWorking) createDuelRoom();
+          if (duelView === "private" && !duelWorking) { SFX.play("click"); createDuelRoom(); }
         }
       });
     }

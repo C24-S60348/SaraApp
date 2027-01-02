@@ -3,7 +3,7 @@
 Read `SLOVO.md` before editing (current architecture, balance, state, open checklist). Step history lives in `docs/PROGRESS.md` — read it only when you need a past decision; append new steps there, not in `SLOVO.md`.
 
 ## Files
-- `index.html` — all screens/overlays; `slovo.css` — theme/layout/FX; `data.js` — 144 words, 30 levels, story, achievements, `APP_VERSION`/`APP_UPDATED`; `art.js` — procedural SVG heroes/monsters/icons; `slovo.js` — state, rendering, battle engine, duels, bot; `manifest.webmanifest`.
+- `index.html` — all screens/overlays; `slovo.css` — theme/layout/FX; `data.js` — 192 words, 40 levels, story, achievements, `APP_VERSION`/`APP_UPDATED`; `art.js` — procedural SVG heroes/monsters/icons; `slovo.js` — state, rendering, battle engine, duels, bot; `manifest.webmanifest`.
 - `docs/PROGRESS.md` — Step 1+ log. Keep `SLOVO.md` short.
 
 ## Rules

@@ -2049,7 +2049,7 @@ kbd {
 .duel-name-row .name-input, .duel-join-line .name-input { padding: 8px 10px; font-size: .9rem; }
 .duel-menu-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .duel-menu-actions .btn { flex: 1 1 170px; padding: 10px 14px; font-size: .82rem; }
-.duel-menu-actions .duel-quick-btn { flex: 1 1 230px; font-size: .9rem; }
+.duel-menu-actions .duel-quick-btn { flex: 1 1 160px; font-size: .9rem; }
 .duel-quick-hint { margin: -6px 0 12px; font-size: .68rem; line-height: 1.45; color: var(--muted); text-align: left; }
 .duel-search { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0 2px; }
 .duel-search .modal-line { margin-bottom: 0; }

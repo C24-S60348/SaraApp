@@ -193,7 +193,71 @@
     { id: "nedelya", lvl: 29, ru: "Неделя", tr: "nedelya", en: "Week", emoji: "🗓️", ex: "На следующей неделе.", exEn: "Next week.", note: "Неделя = week." },
     { id: "mesyats", lvl: 29, ru: "Месяц", tr: "mesyats", en: "Month", emoji: "🌙", ex: "Месяц прошёл быстро.", exEn: "The month passed quickly.", note: "Месяц = month; also means moon." },
     { id: "god", lvl: 29, ru: "Год", tr: "god", en: "Year", emoji: "🎆", ex: "С Новым годом!", exEn: "Happy New Year!", note: "Год = year; plural годы." },
-    { id: "seychas", lvl: 29, ru: "Сейчас", tr: "seychas", en: "Now", emoji: "⏳", ex: "Сделай это сейчас.", exEn: "Do it now.", note: "Сейчас = now / right now." }
+    { id: "seychas", lvl: 29, ru: "Сейчас", tr: "seychas", en: "Now", emoji: "⏳", ex: "Сделай это сейчас.", exEn: "Do it now.", note: "Сейчас = now / right now." },
+
+    // ---------- Level 31 · Космос · Space (Act VII) ----------
+    { id: "kosmos", lvl: 31, ru: "Космос", tr: "kosmos", en: "Space", emoji: "🌌", ex: "Космос полон звёзд.", exEn: "Space is full of stars.", note: "Космос = space / the cosmos." },
+    { id: "planeta", lvl: 31, ru: "Планета", tr: "planeta", en: "Planet", emoji: "🪐", ex: "Наша планета — Земля.", exEn: "Our planet is Earth.", note: "Планета = planet." },
+    { id: "raketa", lvl: 31, ru: "Ракета", tr: "raketa", en: "Rocket", emoji: "🚀", ex: "Ракета летит в космос.", exEn: "The rocket flies into space.", note: "Ракета = rocket." },
+    { id: "sputnik", lvl: 31, ru: "Спутник", tr: "sputnik", en: "Satellite", emoji: "🛰️", ex: "Спутник летит над Землёй.", exEn: "The satellite flies over Earth.", note: "Спутник = satellite; also travelling companion." },
+    { id: "kosmonavt", lvl: 31, ru: "Космонавт", tr: "kosmonavt", en: "Cosmonaut", emoji: "👨‍🚀", ex: "Космонавт видит Землю.", exEn: "The cosmonaut sees Earth.", note: "Космонавт = cosmonaut / astronaut (the Russian term)." },
+    { id: "teleskop", lvl: 31, ru: "Телескоп", tr: "teleskop", en: "Telescope", emoji: "🔭", ex: "В телескоп видно луну.", exEn: "The moon is visible through the telescope.", note: "Телескоп = telescope." },
+
+    // ---------- Level 32 · Музыка · Music (Act VII) ----------
+    { id: "muzyka", lvl: 32, ru: "Музыка", tr: "muzyka", en: "Music", emoji: "🎵", ex: "Я слушаю музыку.", exEn: "I listen to music.", note: "Музыка = music." },
+    { id: "pesnya", lvl: 32, ru: "Песня", tr: "pesnya", en: "Song", emoji: "🎤", ex: "Эта песня красивая.", exEn: "This song is beautiful.", note: "Песня = song." },
+    { id: "gitara", lvl: 32, ru: "Гитара", tr: "gitara", en: "Guitar", emoji: "🎸", ex: "Он играет на гитаре.", exEn: "He plays the guitar.", note: "Гитара = guitar; играть на гитаре = to play the guitar." },
+    { id: "baraban", lvl: 32, ru: "Барабан", tr: "baraban", en: "Drum", emoji: "🥁", ex: "Барабан громко звучит.", exEn: "The drum sounds loud.", note: "Барабан = drum." },
+    { id: "skripka", lvl: 32, ru: "Скрипка", tr: "skripka", en: "Violin", emoji: "🎻", ex: "Скрипка поёт нежно.", exEn: "The violin sings softly.", note: "Скрипка = violin." },
+    { id: "pianino", lvl: 32, ru: "Пианино", tr: "pianino", en: "Piano", emoji: "🎹", ex: "Пианино стоит в зале.", exEn: "The piano stands in the hall.", note: "Пианино = upright piano; its form never changes." },
+
+    // ---------- Level 33 · Кухня · Kitchen (Act VII) ----------
+    { id: "lozhka", lvl: 33, ru: "Ложка", tr: "lozhka", en: "Spoon", emoji: "🥄", ex: "Дай мне ложку.", exEn: "Give me a spoon.", note: "Ложка = spoon; ж sounds like the 's' in 'measure'." },
+    { id: "vilka", lvl: 33, ru: "Вилка", tr: "vilka", en: "Fork", emoji: "🍴", ex: "Вилка лежит справа.", exEn: "The fork is on the right.", note: "Вилка = fork." },
+    { id: "tarelka", lvl: 33, ru: "Тарелка", tr: "tarelka", en: "Plate", emoji: "🍽️", ex: "Тарелка стоит на столе.", exEn: "The plate is on the table.", note: "Тарелка = plate / dish." },
+    { id: "chashka", lvl: 33, ru: "Чашка", tr: "chashka", en: "Cup", emoji: "☕", ex: "Чашка чая согреет.", exEn: "A cup of tea will warm you.", note: "Чашка = cup; ч sounds like 'ch'." },
+    { id: "nozh", lvl: 33, ru: "Нож", tr: "nozh", en: "Knife", emoji: "🔪", ex: "Нож острый.", exEn: "The knife is sharp.", note: "Нож = knife; final ж sounds like the 's' in 'measure'." },
+    { id: "sakhar", lvl: 33, ru: "Сахар", tr: "sakhar", en: "Sugar", emoji: "🍬", ex: "Сахар сладкий.", exEn: "Sugar is sweet.", note: "Сахар = sugar." },
+
+    // ---------- Level 34 · Покупки · Shopping (Act VII) ----------
+    { id: "magazin", lvl: 34, ru: "Магазин", tr: "magazin", en: "Shop", emoji: "🏪", ex: "Магазин открыт до восьми.", exEn: "The shop is open until eight.", note: "Магазин = shop / store." },
+    { id: "dengi", lvl: 34, ru: "Деньги", tr: "dengi", en: "Money", emoji: "💰", ex: "У меня есть деньги.", exEn: "I have money.", note: "Деньги = money; always plural." },
+    { id: "tsena", lvl: 34, ru: "Цена", tr: "tsena", en: "Price", emoji: "🏷️", ex: "Какая цена?", exEn: "What is the price?", note: "Цена = price; ц sounds like 'ts'." },
+    { id: "kupit", lvl: 34, ru: "Купить", tr: "kupit'", en: "To buy", emoji: "🛒", ex: "Я хочу купить хлеб.", exEn: "I want to buy bread.", note: "Купить = to buy (perfective)." },
+    { id: "prodavat", lvl: 34, ru: "Продавать", tr: "prodavat'", en: "To sell", emoji: "💱", ex: "Он продаёт машину.", exEn: "He is selling a car.", note: "Продавать = to sell (imperfective)." },
+    { id: "dorogoy", lvl: 34, ru: "Дорогой", tr: "dorogoy", en: "Expensive", emoji: "💎", ex: "Этот телефон дорогой.", exEn: "This phone is expensive.", note: "Дорогой = expensive; also 'dear' when addressing someone." },
+
+    // ---------- Level 36 · Сказки · Fairy tales (Act VIII) ----------
+    { id: "zamok", lvl: 36, ru: "Замок", tr: "zamok", en: "Castle", emoji: "🏰", ex: "Замок стоит на горе.", exEn: "The castle stands on a mountain.", note: "За́мок = castle; замо́к = lock." },
+    { id: "drakon", lvl: 36, ru: "Дракон", tr: "drakon", en: "Dragon", emoji: "🐉", ex: "Дракон охраняет замок.", exEn: "The dragon guards the castle.", note: "Дракон = dragon." },
+    { id: "rytsar", lvl: 36, ru: "Рыцарь", tr: "rytsar'", en: "Knight", emoji: "⚔️", ex: "Рыцарь смелый и честный.", exEn: "The knight is brave and honest.", note: "Рыцарь = knight; ь makes the 'r' soft." },
+    { id: "mech", lvl: 36, ru: "Меч", tr: "mech", en: "Sword", emoji: "🗡️", ex: "Меч блестит на солнце.", exEn: "The sword shines in the sun.", note: "Меч = sword; ч sounds like 'ch'." },
+    { id: "korona", lvl: 36, ru: "Корона", tr: "korona", en: "Crown", emoji: "👑", ex: "На короле золотая корона.", exEn: "The king wears a golden crown.", note: "Корона = crown." },
+    { id: "volshebnik", lvl: 36, ru: "Волшебник", tr: "volshebnik", en: "Wizard", emoji: "🧙", ex: "Волшебник знает заклинание.", exEn: "The wizard knows a spell.", note: "Волшебник = wizard / magician." },
+
+    // ---------- Level 37 · Праздник · Celebration (Act VIII) ----------
+    { id: "prazdnik", lvl: 37, ru: "Праздник", tr: "prazdnik", en: "Holiday", emoji: "🎉", ex: "Сегодня большой праздник.", exEn: "Today is a big holiday.", note: "Праздник = holiday / celebration; д is often silent — say 'PRAZ-nik'." },
+    { id: "podarok", lvl: 37, ru: "Подарок", tr: "podarok", en: "Gift", emoji: "🎁", ex: "Это подарок для тебя.", exEn: "This gift is for you.", note: "Подарок = gift / present." },
+    { id: "tort", lvl: 37, ru: "Торт", tr: "tort", en: "Cake", emoji: "🎂", ex: "Торт с кремом.", exEn: "A cake with cream.", note: "Торт = cake (a layered cake)." },
+    { id: "svecha", lvl: 37, ru: "Свеча", tr: "svecha", en: "Candle", emoji: "🕯️", ex: "Свеча горит на торте.", exEn: "A candle burns on the cake.", note: "Свеча = candle." },
+    { id: "tanets", lvl: 37, ru: "Танец", tr: "tanets", en: "Dance", emoji: "💃", ex: "Этот танец весёлый.", exEn: "This dance is cheerful.", note: "Танец = dance; ц sounds like 'ts'." },
+    { id: "gost", lvl: 37, ru: "Гость", tr: "gost'", en: "Guest", emoji: "🙋", ex: "К нам пришёл гость.", exEn: "A guest has come to us.", note: "Гость = guest; ь softens the 't'." },
+
+    // ---------- Level 38 · Спорт · Sport (Act VIII) ----------
+    { id: "sport", lvl: 38, ru: "Спорт", tr: "sport", en: "Sport", emoji: "🏅", ex: "Спорт делает нас сильными.", exEn: "Sport makes us strong.", note: "Спорт = sport / sports." },
+    { id: "futbol", lvl: 38, ru: "Футбол", tr: "futbol", en: "Football", emoji: "⚽", ex: "Мы играем в футбол.", exEn: "We play football.", note: "Футбол = football / soccer." },
+    { id: "myach", lvl: 38, ru: "Мяч", tr: "myach", en: "Ball", emoji: "🏀", ex: "Мяч летит в ворота.", exEn: "The ball flies into the goal.", note: "Мяч = ball; я sounds like 'ya'." },
+    { id: "plyvat", lvl: 38, ru: "Плавать", tr: "plyvat'", en: "To swim", emoji: "🏊", ex: "Я люблю плавать в море.", exEn: "I love to swim in the sea.", note: "Плавать = to swim (repeatedly or for fun)." },
+    { id: "begat", lvl: 38, ru: "Бегать", tr: "begat'", en: "To run", emoji: "🏃", ex: "Дети любят бегать.", exEn: "Children love to run.", note: "Бегать = to run (repeatedly or for fun)." },
+    { id: "komanda", lvl: 38, ru: "Команда", tr: "komanda", en: "Team", emoji: "👥", ex: "Наша команда выиграла.", exEn: "Our team won.", note: "Команда = team; also command." },
+
+    // ---------- Level 39 · Характер · Character (Act VIII) ----------
+    { id: "dobryy", lvl: 39, ru: "Добрый", tr: "dobryy", en: "Kind", emoji: "😊", ex: "Он очень добрый человек.", exEn: "He is a very kind person.", note: "Добрый = kind / good." },
+    { id: "smelyy", lvl: 39, ru: "Смелый", tr: "smelyy", en: "Brave", emoji: "🦁", ex: "Смелый рыцарь не боится.", exEn: "A brave knight is not afraid.", note: "Смелый = brave / bold." },
+    { id: "umnyy", lvl: 39, ru: "Умный", tr: "umnyy", en: "Clever", emoji: "🧠", ex: "Она умная и весёлая.", exEn: "She is clever and cheerful.", note: "Умный = smart / clever." },
+    { id: "chestnyy", lvl: 39, ru: "Честный", tr: "chestnyy", en: "Honest", emoji: "⚖️", ex: "Честный ответ лучший.", exEn: "An honest answer is best.", note: "Честный = honest; т is silent in -стн- — say 'CHES-nyy'." },
+    { id: "lenivyy", lvl: 39, ru: "Ленивый", tr: "lenivyy", en: "Lazy", emoji: "🛋️", ex: "Ленивый кот спит весь день.", exEn: "The lazy cat sleeps all day.", note: "Ленивый = lazy." },
+    { id: "silnyy", lvl: 39, ru: "Сильный", tr: "silnyy", en: "Strong", emoji: "💪", ex: "Сильный ветер дует.", exEn: "A strong wind is blowing.", note: "Сильный = strong." }
   ];
 
   const WORD_BY_ID = {};
@@ -205,11 +269,13 @@
     { id: 3, name: "Act III · Void Spire", sub: "The Void Emperor waits at the top." },
     { id: 4, name: "Act IV · Silent Citadel", sub: "Above the storm, the last words are waiting." },
     { id: 5, name: "Act V · Aurora Heights", sub: "Higher still, the words of the waking world shine." },
-    { id: 6, name: "Act VI · Lexicon Core", sub: "At the summit, every word leads to the First Word." }
+    { id: 6, name: "Act VI · Lexicon Core", sub: "At the summit, every word leads to the First Word." },
+    { id: 7, name: "Act VII · Astral Archive", sub: "Beyond the Core, unspoken words drift among the stars." },
+    { id: 8, name: "Act VIII · The Last Page", sub: "At the edge of every word, the Last Word is waiting." }
   ];
 
   // Levels are strictly sorted by `n` (level number). Boss levels use all words learned so far.
-  // For normal levels `hp` is the number of correct flips/questions (6..13); the real monster HP
+  // For normal levels `hp` is the number of correct flips/questions (6..21); the real monster HP
   // is scaled by the hero's weapon damage so all six words in the level still appear.
   // Boss HP is the number of questions: every correct flip deals exactly 1 damage in boss fights.
   const LEVELS = [
@@ -422,6 +488,76 @@
       clearLine: "The First Word falls — and the whole city speaks again. Слово means “word”, and every word in the Lexicon Core is yours, Wordrunner!",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24"], bossHp: 30, hand: 5,
       monster: { type: "emperor", name: "The First Word", palette: { a: "#ffe680", b: "#5ff0ff", glow: "#ffffff", eye: "#0a0f2a" } }
+    },
+    {
+      id: "l25", n: 31, act: 7, kind: "level", ru: "Космос", en: "Space", title: "Starfall Observatory",
+      tagline: "Comets trace silent letters across the dome. Name the cosmos to steady the sky.",
+      clearLine: "The observatory dome swings open. Every star has a name again.",
+      words: ["kosmos", "planeta", "raketa", "sputnik", "kosmonavt", "teleskop"], hp: 18, hand: 4,
+      monster: { type: "drone", name: "Orbit Drone", palette: { a: "#9bb8ff", b: "#5c6cff", glow: "#e8edff", eye: "#070a2a" } }
+    },
+    {
+      id: "l26", n: 32, act: 7, kind: "level", ru: "Музыка", en: "Music", title: "Resonance Hall",
+      tagline: "Notes hang in the air like fireflies. A jelly hums every tune at once.",
+      clearLine: "The Resonance Hall settles into harmony. Every song has its name again.",
+      words: ["muzyka", "pesnya", "gitara", "baraban", "skripka", "pianino"], hp: 18, hand: 4,
+      monster: { type: "jelly", name: "Melody Jelly", palette: { a: "#ff9edb", b: "#8b6cff", glow: "#ffe6f7", eye: "#1c0a2e" } }
+    },
+    {
+      id: "l27", n: 33, act: 7, kind: "level", ru: "Кухня", en: "Kitchen", title: "Sizzling Galley",
+      tagline: "Pots clatter and steam curls through the galley. A mimic is raiding the pantry.",
+      clearLine: "The kitchen quiets down. Every dish and spoon is back in its place.",
+      words: ["lozhka", "vilka", "tarelka", "chashka", "nozh", "sakhar"], hp: 19, hand: 4,
+      monster: { type: "mimic", name: "Pantry Mimic", palette: { a: "#ffcf70", b: "#ff7a4d", glow: "#fff0d2", eye: "#281203" } }
+    },
+    {
+      id: "l28", n: 34, act: 7, kind: "level", ru: "Покупки", en: "Shopping", title: "Market of Mirrors",
+      tagline: "Stalls glitter with strange coins and mirrored signs. A golem guards the till.",
+      clearLine: "The Market of Mirrors clears. Every price tag reads true again.",
+      words: ["magazin", "dengi", "tsena", "kupit", "prodavat", "dorogoy"], hp: 19, hand: 4,
+      monster: { type: "golem", name: "Coin Golem", palette: { a: "#ffd98a", b: "#b8843d", glow: "#fff3cc", eye: "#241505" } }
+    },
+    {
+      id: "b7", n: 35, act: 7, kind: "boss", ru: "Звёздный Архивариус", en: "The Star Archivist", title: "Boss · The Star Archivist",
+      tagline: "The keeper of the Astral Archive opens every book you have ever studied. All 168 words answer your call — 32 HP means 32 questions.",
+      clearLine: "The Star Archivist closes the great ledger. Act VII is clear — and one blank page still waits below.",
+      pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24", "l25", "l26", "l27", "l28"], bossHp: 32, hand: 5,
+      monster: { type: "wraith", name: "Star Archivist", palette: { a: "#c9d4ff", b: "#7a5cff", glow: "#f0f4ff", eye: "#0a0b2e" } }
+    },
+    {
+      id: "l29", n: 36, act: 8, kind: "level", ru: "Сказки", en: "Fairy tales", title: "Everafter Keep",
+      tagline: "Towers rise out of storybook mist. A dragon stirs above the castle walls.",
+      clearLine: "The fairy tale ends happily. The keep's banners fly bright again.",
+      words: ["zamok", "drakon", "rytsar", "mech", "korona", "volshebnik"], hp: 20, hand: 4,
+      monster: { type: "dragon", name: "Storybook Dragon", palette: { a: "#ffb3c7", b: "#c05cff", glow: "#ffe4ef", eye: "#1a0826" } }
+    },
+    {
+      id: "l30", n: 37, act: 8, kind: "level", ru: "Праздник", en: "Celebration", title: "Lantern Festival",
+      tagline: "Paper lanterns bob over a crowded square. A mischievous imp snuffs the candles.",
+      clearLine: "The Lantern Festival glows brighter than ever. Every guest has a seat.",
+      words: ["prazdnik", "podarok", "tort", "svecha", "tanets", "gost"], hp: 20, hand: 4,
+      monster: { type: "imp", name: "Lantern Imp", palette: { a: "#ffdd7a", b: "#ff6a8a", glow: "#fff2cc", eye: "#260c12" } }
+    },
+    {
+      id: "l31", n: 38, act: 8, kind: "level", ru: "Спорт", en: "Sport", title: "Champion's Colosseum",
+      tagline: "The crowd roars as a trophy golem charges down the track. Keep your footing.",
+      clearLine: "The colosseum erupts in cheers. The champion's cup is yours.",
+      words: ["sport", "futbol", "myach", "plyvat", "begat", "komanda"], hp: 21, hand: 4,
+      monster: { type: "golem", name: "Trophy Golem", palette: { a: "#ffe07a", b: "#ff9a3d", glow: "#fff6cf", eye: "#2a1603" } }
+    },
+    {
+      id: "l32", n: 39, act: 8, kind: "level", ru: "Характер", en: "Character", title: "Mirror of Selves",
+      tagline: "A thousand reflections watch from the glass. A stalker wears your own face.",
+      clearLine: "The mirrors clear and every reflection smiles back. You know who you are.",
+      words: ["dobryy", "smelyy", "umnyy", "chestnyy", "lenivyy", "silnyy"], hp: 21, hand: 4,
+      monster: { type: "stalker", name: "Mirror Stalker", palette: { a: "#a9f0ff", b: "#7f6cff", glow: "#eefcff", eye: "#0a0a2e" } }
+    },
+    {
+      id: "b8", n: 40, act: 8, kind: "boss", ru: "Последнее Слово", en: "The Last Word", title: "Boss · The Last Word",
+      tagline: "The final page turns and the Last Word rises. All 192 words answer your call — 36 HP means 36 questions.",
+      clearLine: "The Last Word falls and every page in the dungeon belongs to you. You are the Living Lexicon, Wordrunner!",
+      pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24", "l25", "l26", "l27", "l28", "l29", "l30", "l31", "l32"], bossHp: 36, hand: 5,
+      monster: { type: "emperor", name: "The Last Word", palette: { a: "#ffe9c7", b: "#ff6ad5", glow: "#ffffff", eye: "#1a0626" } }
     }
   ];
 
@@ -448,7 +584,7 @@
     {
       tag: "Chapter 3 · Learn. Slash. Rise.",
       title: "Fall, learn, return.",
-      text: "Match the Russian card to the monster's demand and strike. A wrong flip costs a heart. Lose them all and you fall — but the words stay with you. Six acts, six bosses, and the First Word await at the top of the Lexicon Core.",
+      text: "Match the Russian card to the monster's demand and strike. A wrong flip costs a heart. Lose them all and you fall — but the words stay with you. Eight acts, eight bosses, and the First Word await beyond the Lexicon Core.",
       glyph: "✧"
     }
   ];
@@ -462,7 +598,7 @@
     { id: "boss_slayer", icon: "🐉", name: "Dragon Slayer", desc: "Defeat the Glitch Dragon." },
     { id: "collector_10", icon: "📚", name: "Word Collector", desc: "Answer 10 different Russian words correctly." },
     { id: "collector_25", icon: "🔮", name: "Rune Scholar", desc: "Answer 25 different Russian words correctly." },
-    { id: "collector_all", icon: "🌌", name: "Living Lexicon", desc: "Answer all 144 Russian words correctly at least once." },
+    { id: "collector_all", icon: "🌌", name: "Living Lexicon", desc: "Answer all 192 Russian words correctly at least once." },
     { id: "armed", icon: "🎁", name: "Armed & Ready", desc: "Win a bonus fight and claim a reward." },
     { id: "blade_3", icon: "🗡", name: "Weapon Master", desc: "Upgrade your weapon to level 3." },
     { id: "aegis_3", icon: "🛡", name: "Iron Will", desc: "Upgrade your armor to level 3." },
@@ -470,14 +606,16 @@
     { id: "void_breaker", icon: "👑", name: "Void Breaker", desc: "Defeat the Void Emperor and clear Act III." },
     { id: "silent_breaker", icon: "🏆", name: "Silence Broken", desc: "Defeat the Silent King and clear the Citadel." },
     { id: "sky_breaker", icon: "🌤", name: "Sky Breaker", desc: "Defeat the Sky Warden and clear Act V." },
-    { id: "first_word", icon: "📜", name: "The First Word", desc: "Defeat the First Word and clear the Lexicon Core." }
+    { id: "first_word", icon: "📜", name: "The First Word", desc: "Defeat the First Word and clear the Lexicon Core." },
+    { id: "star_archivist", icon: "🌠", name: "Star Archivist", desc: "Defeat the Star Archivist and clear the Astral Archive." },
+    { id: "last_word", icon: "📖", name: "The Last Word", desc: "Defeat the Last Word and clear the final page." }
   ];
 
   window.SLOVO_DATA = {
     lang: "ru",
     langLabel: "Russian",
-    APP_VERSION: "1.6.0",
-    APP_UPDATED: "2 Jan 2027, 3:08PM",
+    APP_VERSION: "1.7.0",
+    APP_UPDATED: "2 Jan 2027, 3:29PM",
     futureNote: "Russian pack active. A Chinese (zh) pack can be added later with the same data shape.",
     WORDS, WORD_BY_ID, ACTS, LEVELS, BONUS_MONSTER, BONUS_HP, BONUS_HAND,
     MAX_SWORD, MAX_ARMOR, BASE_HP, STORY, ACHIEVEMENTS,
