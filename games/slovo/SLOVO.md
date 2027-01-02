@@ -68,8 +68,8 @@ Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle as
 - `games/slovo/slovo.js` — state, achievements, ambient canvas, rendering, battle engine, FX, events, keyboard.
 - `games/slovo/SLOVO.md` — this file.
 - **Storage:** `localStorage["saraapp-slovo-v1"]` = `{ version, hero, sword, armor, cleared, bonusClaimed, correctWords, achievements, stats: { fightsWon, deaths, maxCombo, totalCorrect, totalWrong, totalWords }, seenIntro }`. Reset button clears it and replays the intro. No Firebase usage yet (single-player, offline-friendly PWA), but player name stored in `state.name` and progress can be synced to Firebase at `slovoRooms/RANK/players/<playerKey>` (4-char uppercase `RANK` child, rules-compatible: `*Rooms` collection). Record contains name, highest cleared level, cleared count, stars, words learned, hero, sword, armor, updated.
-- **Version:** `data.js` holds `APP_VERSION` and `APP_UPDATED`; the Help (`?`) modal shows `Слово v1.0.0 · Last updated Jan 2, 2027` at the bottom. Bump both values when shipping changes.
-- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v27`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
+- **Version:** `data.js` holds `APP_VERSION` and `APP_UPDATED`; the Help (`?`) modal shows `Слово v1.0.0 · Last updated 2 Jan 2027, 11:02AM` at the bottom. Bump both values when shipping changes.
+- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v28`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
 - **Keyboard:** `←`/`→` move/change, `Space` flip/cast (ignores key repeat), `Esc` back/close/leave (with confirm in battle), `→` advances story. Overlays capture keys first.
 
 ## 7. Firebase?
@@ -104,7 +104,7 @@ Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle as
 - [x] Next level → map + briefing for next level (both from victory and reward).
 - [x] Achievements overlay: 15 items, unlocked states match saved state, count chip `n/15`; how-to overlay; change hero flow keeps progress.
 - [x] Mobile layouts: 500×759 map stacked/no overflow, battle arena/hand/controls inside viewport, study card fits.
-- [x] `sw.js` precache includes Slovo files + manifest + cache `v27`; `data/todos.js` card added; docs updated.
+- [x] `sw.js` precache includes Slovo files + manifest + cache `v28`; `data/todos.js` card added; docs updated.
 - [x] Phone viewport lock: all screens fit `100dvh` with no page scroll; compact story/hero/blade layouts; safe-area padding.
 - [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
@@ -162,3 +162,6 @@ Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle as
 ### 2027-01-02 — Step 11: Version footer
 - Added `APP_VERSION` / `APP_UPDATED` constants in `data.js` and a subtle version/last-updated line at the bottom of the `?` Help modal.
 - Bumped service-worker cache to `saraapp-shell-v27`.
+
+### 2027-01-02 — Step 12: Version date format
+- Changed the Help footer timestamp format to `2 Jan 2027, 11:02AM`; bumped service-worker cache to `saraapp-shell-v28`.
