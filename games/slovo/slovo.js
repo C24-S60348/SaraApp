@@ -1971,9 +1971,91 @@
   // ===================================================================
   // Boot
   // ===================================================================
+  function initSoundButton() {
+    const btn = $("btn-sound");
+    if (!btn || typeof SFX === "undefined" || !SFX) return;
+    const sync = () => {
+      const muted = SFX.isMuted();
+      btn.textContent = muted ? "🔇" : "🔊";
+      btn.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound");
+      btn.title = muted ? "Sound: off" : "Sound: on";
+    };
+    sync();
+    btn.addEventListener("click", () => { SFX.toggle(); sync(); SFX.play("click"); });
+  }
+
+  function initDisplayControls() {
+    const fsBtn = $("btn-fullscreen");
+    const installBtn = $("btn-install");
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const syncFs = () => {
+      if (!fsBtn) return;
+      const on = !!fsEl();
+      fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      fsBtn.setAttribute("aria-label", on ? "Exit fullscreen" : "Enter fullscreen");
+      fsBtn.title = on ? "Exit fullscreen" : "Fullscreen";
+      const label = fsBtn.querySelector(".pill-label");
+      if (label) label.textContent = on ? " Exit" : " Fullscreen";
+    };
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone = () => {
+      try {
+        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      } catch (e) { return false; }
+    };
+    let deferredPrompt = null;
+    const showInstall = () => { if (installBtn) installBtn.hidden = isStandalone() || (!deferredPrompt && !isIOS); };
+    const installHint = () => toast("Tap Share → Add to Home Screen to install Слово");
+
+    if (fsBtn) {
+      fsBtn.addEventListener("click", async () => {
+        SFX.play("click");
+        if (fsEl()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { try { await exit.call(document); } catch (e) { /* ignore */ } }
+          return;
+        }
+        const root = document.documentElement;
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (!req) { toast("Fullscreen isn't supported here — use Install / Add to Home Screen"); return; }
+        try { await req.call(root); } catch (e) { toast("Fullscreen isn't supported here — use Install / Add to Home Screen"); }
+      });
+      document.addEventListener("fullscreenchange", syncFs);
+      document.addEventListener("webkitfullscreenchange", syncFs);
+      syncFs();
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstall();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      showInstall();
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        SFX.play("click");
+        if (deferredPrompt) {
+          const prompt = deferredPrompt;
+          deferredPrompt = null;
+          showInstall();
+          try {
+            await prompt.prompt();
+            if (prompt.userChoice) await prompt.userChoice;
+          } catch (e) { /* ignore */ }
+          return;
+        }
+        if (isIOS) installHint();
+      });
+      showInstall();
+    }
+  }
+
   function init() {
     if (!D || !ART) return;
-    if (typeof SFX !== "undefined" && SFX && SFX.bindButton) SFX.bindButton($("btn-sound"));
+    initSoundButton();
+    initDisplayControls();
     initAmbient();
     bindEvents();
     renderAchCount();

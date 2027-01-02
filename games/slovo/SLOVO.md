@@ -68,7 +68,7 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 - `games/slovo/slovo.js` — state, achievements, ambient canvas, rendering, battle engine, FX, events, keyboard.
 - `games/slovo/SLOVO.md` — this file.
 - **Storage:** `localStorage["saraapp-slovo-v1"]` = `{ version, hero, sword, armor, cleared, bonusClaimed, correctWords, achievements, stats: { fightsWon, deaths, maxCombo, totalCorrect, totalWrong, totalWords }, seenIntro }`. Reset button clears it and replays the intro. No Firebase usage yet (single-player, offline-friendly PWA), but player name stored in `state.name` and progress can be synced to Firebase at `slovoRooms/RANK/players/<playerKey>` (4-char uppercase `RANK` child, rules-compatible: `*Rooms` collection). Record contains name, highest cleared level, cleared count, stars, words learned, hero, sword, armor, updated.
-- **Repo wiring:** `data/todos.js` home card `slovo`; `sw.js` CORE includes the 5 Slovo files (cache `saraapp-shell-v22`); `GUIDE.md` has a Slovo section; home card sits right after Lari Lari 3D.
+- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v23`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
 - **Keyboard:** `←`/`→` move/change, `Space` flip/cast (ignores key repeat), `Esc` back/close/leave (with confirm in battle), `→` advances story. Overlays capture keys first.
 
 ## 7. Firebase?
@@ -103,7 +103,9 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 - [x] Next level → map + briefing for next level (both from victory and reward).
 - [x] Achievements overlay: 15 items, unlocked states match saved state, count chip `n/15`; how-to overlay; change hero flow keeps progress.
 - [x] Mobile layouts: 500×759 map stacked/no overflow, battle arena/hand/controls inside viewport, study card fits.
-- [x] `sw.js` precache includes Slovo files + cache `v22`; `data/todos.js` card added; docs updated.
+- [x] `sw.js` precache includes Slovo files + manifest + cache `v23`; `data/todos.js` card added; docs updated.
+- [x] Phone viewport lock: all screens fit `100dvh` with no page scroll; compact story/hero/blade layouts; safe-area padding.
+- [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
 - [ ] Optional follow-up: play through all 20 levels including all 4 bosses and reach 96/96 mastered words (loop/boss pool verified by code, not by a full playthrough test).
 - [ ] GitHub Pages push to `main` + live URL check.
@@ -129,5 +131,12 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 - Tweaked visuals after screenshots (see CSS/log).
 
 ### 2027-01-02 — Step 5: Repo wiring & docs
-- Added this hint file, `data/todos.js` home card, `sw.js` CORE entries + cache `v22`, `GUIDE.md` Slovo section and 2D Lari note; deleted temporary reference files after use; updated `games/lari/LARI.md`.
+- Added this hint file, `data/todos.js` app card, `sw.js` CORE entries + cache `v22`, `GUIDE.md` Slovo section and 2D Lari note; deleted temporary reference files after use; updated `games/lari/LARI.md`.
 - Next: commit (C24-S60348 + OpenCode co-contributor), push `main`, verify live URLs.
+
+### 2027-01-02 — Step 6: Sharper UI pass
+- Replaced bubbly pill/panel radii with crisp rectangular corners (cards/modals 4–10px, buttons/chips 8px); brightened base theme; fixed mobile map full-width stretch, gear-row wrapping, study fit on desktop, and hand padding for selected card.
+
+### 2027-01-02 — Step 7: Phone no-scroll + fullscreen/install
+- Locked page scrolling on phones (`100dvh` body/screens, `overflow: hidden`, safe-area padding), compacted story/hero/blade to fit one screen, kept map/study/battle clipped to viewport.
+- Added fullscreen toggle and install button; added `games/slovo/manifest.webmanifest`, registered root `sw.js`, bumped cache to `saraapp-shell-v23`, and updated the app card/doc notes.

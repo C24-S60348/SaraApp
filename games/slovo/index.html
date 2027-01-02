@@ -6,7 +6,7 @@
   <title>Слово · Russian Word Dungeon · SaraApp</title>
   <meta name="description" content="Слово (Slovo): a flashcard dungeon adventure for learning Russian. Flip cards, cast words, slash monsters, loot swords and armor — and remember every word.">
   <meta name="theme-color" content="#171b4a">
-  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="slovo.css">
 </head>
 <body class="slovo-page">
@@ -24,8 +24,10 @@
     </div>
     <div class="top-actions">
       <button class="pill accent" id="btn-map" type="button" hidden>Map</button>
-      <button class="pill" id="btn-how" type="button" aria-label="How to play">? Help</button>
-      <button class="pill" id="btn-sound" type="button"></button>
+      <button class="pill" id="btn-how" type="button" aria-label="How to play" title="How to play">?<span class="pill-label"> Help</span></button>
+      <button class="pill" id="btn-fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶<span class="pill-label"> Fullscreen</span></button>
+      <button class="pill" id="btn-install" type="button" aria-label="Install app" title="Install app" hidden>⤓<span class="pill-label"> Install</span></button>
+      <button class="pill" id="btn-sound" type="button" aria-label="Mute sound" title="Sound"></button>
     </div>
   </header>
 
@@ -334,5 +336,6 @@
   <script src="data.js"></script>
   <script src="art.js"></script>
   <script src="slovo.js"></script>
+  <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(()=>{});</script>
 </body>
 </html>
