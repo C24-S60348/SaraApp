@@ -338,8 +338,8 @@
   window.SLOVO_DATA = {
     lang: "ru",
     langLabel: "Russian",
-    APP_VERSION: "1.0.0",
-    APP_UPDATED: "2 Jan 2027, 11:02AM",
+    APP_VERSION: "1.1.0",
+    APP_UPDATED: "2 Jan 2027, 11:27AM",
     futureNote: "Russian pack active. A Chinese (zh) pack can be added later with the same data shape.",
     WORDS, WORD_BY_ID, ACTS, LEVELS, BONUS_MONSTER, BONUS_HP, BONUS_HAND,
     MAX_SWORD, MAX_ARMOR, BASE_HP, STORY, ACHIEVEMENTS,

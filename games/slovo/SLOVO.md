@@ -109,6 +109,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
 - [ ] Optional follow-up: play through all 20 levels including all 4 bosses and reach 96/96 mastered words (loop/boss pool verified by code, not by a full playthrough test).
+- [ ] Online Word Duel manual two-device check: create/join 4-char room, host level picker, alternating turns, heart loss, disconnect/rejoin, rematch, leave (code + `node --check` only; not browser-tested here).
 - [ ] GitHub Pages push to `main` + live URL check.
 
 ## 10. Progress log
@@ -171,3 +172,9 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Slovo title acts as refresh / return-to-map with click feedback.
 - Made glass panels, hero/map cards, level nodes and flip cards semi-transparent so the starry sky shows through instead of flat blank fills.
 - Bumped service-worker cache to `saraapp-shell-v29`.
+
+### 2027-01-02 — Step 14: Online Word Duel + romanized words setting
+- Added turn-based online **Word Duel** (`⚔ Duels` on the map toolbar; Firebase `slovoDuelRooms/<CODE>`, rules-compatible 4-char `*Rooms`): create/join room, share/copy code, presence + `sessionStorage` rejoin, host picks any of the 20 levels (boss HP capped at 14 for duel length), both players get 5 hearts. On each turn the active player flips a card: correct flip = 1 damage and turn passes; wrong flip = lose a heart and turn passes. Monster defeated or hearts at 0 ends the duel; more hits wins, final hit breaks a tie. Host is authoritative; guest sends move requests removed after processing; rematch/change level/leave; disconnected opponent notice and host disconnect wait hint.
+- Reused `#screen-battle` with a duel scoreboard strip (both players' name, hearts, hits, active-turn highlight); local progress/words/achievements are not modified by duels.
+- Added Settings toggle **Romanized words** (persisted `state.romanize`, preserved by Reset): shows capitalized transliteration (`слово` → “Slovo”) on card fronts (Study/battle) and in briefing/death word chips.
+- Help modal mentions Duels; bumped `APP_VERSION` to `1.1.0`, `APP_UPDATED` to `2 Jan 2027, 11:27AM`, service-worker cache to `saraapp-shell-v30`; updated `GUIDE.md` and `data/todos.js`.

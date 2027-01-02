@@ -91,6 +91,7 @@
       </div>
       <div class="map-tools">
         <button class="btn primary" id="btn-study" type="button">📖 Study</button>
+        <button class="btn ghost" id="btn-online" type="button">⚔ Duels</button>
         <button class="btn ghost" id="btn-ach" type="button">🏆 <span id="ach-count">0/15</span></button>
         <button class="btn ghost" id="btn-leaders" type="button">🌍 Players</button>
       </div>
@@ -123,6 +124,8 @@
           <span class="hud-chip combo" id="hud-combo">COMBO 0</span>
         </div>
       </div>
+
+      <div class="duel-board" id="duel-board" hidden></div>
 
       <div class="arena" id="arena">
         <div class="arena-sky" aria-hidden="true"></div>
@@ -285,6 +288,7 @@
         <div class="how-step"><span>4</span><div><b>Loot weapon &amp; armor — then face the bosses</b><p>Bonus wins forge a stronger weapon (more damage on normal levels) or armor (more hearts). Boss armor ignores weapon upgrades: every correct flip deals exactly 1 damage, so a boss's HP is the number of questions you must answer.</p></div></div>
       </div>
       <p class="how-controls"><kbd>◀</kbd> <kbd>▶</kbd> change card · <kbd>Space</kbd> flip / cast · <kbd>Esc</kbd> leave battle</p>
+      <p class="how-controls">⚔ <b>Duels:</b> challenge a friend on two devices. The host picks the level and shares a 4-letter room code. Take turns flipping cards — a correct flip deals 1 damage, a wrong flip costs a heart. More hits wins.</p>
       <p class="how-controls">Your name and level are shared on the global Players leaderboard when you're online.</p>
       <p class="lang-note">Currently learning <b>Russian</b>. A Chinese (中文) language pack is planned for later.</p>
       <div class="modal-actions">
@@ -319,11 +323,21 @@
     </div>
   </div>
 
+  <div class="overlay" id="overlay-duel" hidden>
+    <div class="modal glass duel-card" role="dialog" aria-modal="true" aria-labelledby="duel-title">
+      <div id="duel-content"></div>
+    </div>
+  </div>
+
   <div class="overlay" id="overlay-settings" hidden>
     <div class="modal glass settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <p class="eyebrow">Preferences</p>
       <h2 id="settings-title">Settings</h2>
-      <p class="modal-line">Progress and sound settings live on this device. Sound can be toggled from the top bar.</p>
+      <p class="modal-line">Progress and preferences live on this device. Sound can be toggled from the top bar.</p>
+      <label class="setting-row" for="toggle-romanize">
+        <span class="setting-copy"><b>Romanized words</b><small>Show “Slovo” beside Russian words like «слово»</small></span>
+        <input type="checkbox" id="toggle-romanize" aria-label="Show romanized Russian words">
+      </label>
       <details class="danger-zone" id="danger-zone">
         <summary>Danger zone</summary>
         <p>Deleting progress cannot be undone.</p>
