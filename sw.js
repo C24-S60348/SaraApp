@@ -1,6 +1,6 @@
 // App-shell service worker: the installed PWA opens immediately and works offline
 // after the first visit. Pages still update from the network when online.
-const CACHE = "saraapp-shell-v24";
+const CACHE = "saraapp-shell-v25";
 const CORE = [
   "./",
   "./index.html",
@@ -135,32 +135,43 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(async () => (await caches.match(req)) || (await caches.match("./index.html")) || Response.error())
-    );
-    return;
-  }
-
-  // Static files: network-first so updates show up right away; fall back to
-  // the cache when offline (and refresh the cache with each fresh response).
-  e.respondWith(
-    fetch(req)
+  function refresh(req) {
+    return fetch(req)
       .then(res => {
         if (res.ok && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
+      });
+  }
+
+  // Navigations: serve the cached app shell immediately, refresh in the background.
+  // Bumping CACHE on each deploy makes the next launch pick up the new shell.
+  if (req.mode === "navigate") {
+    e.respondWith(
+      caches.match(req).then(cached => {
+        const fresh = refresh(req).catch(() => null);
+        if (cached) {
+          try { e.waitUntil(fresh); } catch (err) { /* ignore */ }
+          return cached;
+        }
+        return fresh.then(res => res || caches.match("./index.html").then(fallback => fallback || Response.error()));
       })
-      .catch(() => caches.match(req).then(cached => cached || Response.error()))
+    );
+    return;
+  }
+
+  // Static files: cache-first with background refresh so screens open instantly
+  // on phones; the cache version bump refreshes precached assets on deploy.
+  e.respondWith(
+    caches.match(req).then(cached => {
+      const fresh = refresh(req).catch(() => null);
+      if (cached) {
+        try { e.waitUntil(fresh); } catch (err) { /* ignore */ }
+        return cached;
+      }
+      return fresh.then(res => res || Response.error());
+    })
   );
 });

@@ -139,6 +139,7 @@ window.APPS = [
       { t: "Bonus fights after flawless clears reward sword (+damage) or armor (+hearts) upgrades, one reward per level", done: true },
       { t: "15 achievements with unlock toasts and a Little Victories gallery; progress saved in the browser; optional named Firebase leaderboard", done: true },
       { t: "Phone no-scroll layout, fullscreen button and installable PWA (manifest + service worker)", done: true },
+      { t: "Performance pass: light low-power sky/FX, no backdrop blur, cleaner map/study renders, snappier battle turns and cache-first service worker", done: true },
       { t: "Add the Chinese (中文 / pinyin) language pack next", done: false },
       { t: "Optional: more word levels / packs and a pack switcher", done: false },
       { t: "Optional: background music and recorded Russian pronunciation", done: false },

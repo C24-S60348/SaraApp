@@ -32,6 +32,15 @@
   let mapPage = 0;
   let fbLoading = null;
   let leaderReq = 0;
+  let overlayOpen = false;
+  const LOW_POWER = (() => {
+    try {
+      if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) return true;
+      if (navigator.deviceMemory && navigator.deviceMemory <= 4) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  })();
 
   // ===================================================================
   // Saved progress
@@ -112,16 +121,25 @@
   // ===================================================================
   // Levels & progression helpers (always sorted by level number)
   // ===================================================================
-  function sortedLevels() { return D.LEVELS.slice().sort((a, b) => a.n - b.n); }
-  function levelIndex(id) { return sortedLevels().findIndex(l => l.id === id); }
+  const SORTED_LEVELS = D.LEVELS.slice().sort((a, b) => a.n - b.n);
+  const LEVEL_INDEX = {};
+  const LEVELS_BY_ACT = {};
+  SORTED_LEVELS.forEach((lv, i) => {
+    LEVEL_INDEX[lv.id] = i;
+    (LEVELS_BY_ACT[lv.act] = LEVELS_BY_ACT[lv.act] || []).push(lv);
+  });
+  function sortedLevels() { return SORTED_LEVELS; }
+  function levelIndex(id) {
+    const i = LEVEL_INDEX[id];
+    return i == null ? -1 : i;
+  }
   function isCleared(id) { return !!state.cleared[id]; }
   function isUnlocked(level) {
     const idx = levelIndex(level.id);
     if (idx <= 0) return true;
-    const prev = sortedLevels()[idx - 1];
-    return isCleared(prev.id);
+    return isCleared(SORTED_LEVELS[idx - 1].id);
   }
-  function nextLevel(level) { return sortedLevels()[levelIndex(level.id) + 1] || null; }
+  function nextLevel(level) { return SORTED_LEVELS[levelIndex(level.id) + 1] || null; }
   function actById(id) { return D.ACTS.find(a => a.id === id) || D.ACTS[0]; }
   function wordsForLevel(level) {
     return (level.words || []).map(id => D.WORD_BY_ID[id]).filter(Boolean);
@@ -285,11 +303,13 @@
   }
   function closeOverlays() {
     document.querySelectorAll(".overlay").forEach(o => { o.hidden = true; });
+    overlayOpen = false;
     blurActive();
   }
   function openOverlay(id) {
     closeOverlays();
     $(id).hidden = false;
+    overlayOpen = true;
   }
   function openConfirm(title, text, yesLabel, fn) {
     $("confirm-title").textContent = title;
@@ -312,9 +332,10 @@
     let stars = [], winds = [], critters = [], shoot = null;
     let nextShootAt = 0, nextCritterAt = 0, lastT = 0, started = false, blanked = false;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lite = LOW_POWER || reduce;
 
     function initStars() {
-      const count = Math.round(clamp((W * H) / 14000, 32, 120));
+      const count = Math.round(clamp((W * H) / (lite ? 22000 : 14000), lite ? 22 : 32, lite ? 52 : 120));
       stars = [];
       for (let i = 0; i < count; i++) {
         stars.push({
@@ -332,7 +353,7 @@
     function resize() {
       W = Math.max(1, window.innerWidth);
       H = Math.max(1, window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 1 : 1.5);
+      dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, W < 760 ? 1 : 1.5);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -443,8 +464,9 @@
     }
     function frame(now) {
       requestAnimationFrame(frame);
-      // Keep phones cool: skip the sky completely while the arena covers it or the tab is hidden.
-      if (document.hidden || currentScreen === "battle") {
+      // Keep phones cool: skip the sky while the arena covers it, a modal is open or the tab is hidden.
+      const paused = document.hidden || currentScreen === "battle" || overlayOpen;
+      if (paused) {
         lastT = 0;
         if (currentScreen === "battle" && !blanked) { ctx.clearRect(0, 0, W, H); blanked = true; }
         return;
@@ -452,7 +474,7 @@
       blanked = false;
       if (!lastT) lastT = now;
       const elapsed = (now - lastT) / 1000;
-      if (elapsed < 0.032) return; // ~30 fps cap
+      if (elapsed < (lite ? 0.05 : 0.032)) return; // ~20 fps low-power / ~30 fps desktop cap
       const dt = Math.min(0.06, elapsed);
       lastT = now;
       if (!started) {
@@ -466,7 +488,7 @@
       drawStars(t);
 
       // soft wind streaks
-      if (Math.random() < dt * 0.2 && winds.length < 3) addWind();
+      if (Math.random() < dt * (lite ? 0.12 : 0.2) && winds.length < (lite ? 1 : 3)) addWind();
       for (let i = winds.length - 1; i >= 0; i--) {
         const w = winds[i];
         w.life += dt;
@@ -633,7 +655,17 @@
         </div>
       </button>`;
     }).join("");
+    paintHeroSelection();
+  }
+
+  function paintHeroSelection() {
+    document.querySelectorAll("#hero-grid .hero-choice").forEach(card => {
+      const selected = card.dataset.hero === heroChoice;
+      card.classList.toggle("is-selected", selected);
+      card.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
     const btn = $("btn-hero-confirm");
+    if (!btn) return;
     btn.disabled = !heroChoice;
     const chosen = heroChoice ? ART.heroById(heroChoice) : null;
     btn.textContent = heroFlowMode === "change" ? "Confirm hero ✓" : `Awaken my ${chosen ? chosen.weaponWord : "weapon"} ${chosen ? (chosen.icon || "⚔") : "⚔"}`;
@@ -675,9 +707,13 @@
     return out;
   }
 
+  let heroPanelSig = "";
   function renderHeroPanel() {
     const panel = $("hero-panel");
     if (!panel || !state.hero) return;
+    const sig = [state.hero, state.name, state.sword, state.armor, clearedCount(), totalStars(), correctWordCount(), state.stats.maxCombo, D.LEVELS.length, D.WORDS.length].join("|");
+    if (sig === heroPanelSig && panel.firstElementChild) return;
+    heroPanelSig = sig;
     const h = ART.heroById(state.hero);
     const totalStarsMax = D.LEVELS.length * 3;
     panel.innerHTML = `
@@ -744,10 +780,9 @@
     renderAchCount();
     renderHeroPanel();
     mapPage = clamp(mapPage, 0, D.ACTS.length - 1);
-    const levels = sortedLevels();
     const nextId = nextLevelId();
     const act = D.ACTS[mapPage] || D.ACTS[0];
-    const items = levels.filter(l => l.act === act.id);
+    const items = LEVELS_BY_ACT[act.id] || [];
     let html = "";
     if (items.length) {
       html += `<div class="act-block">
@@ -792,7 +827,7 @@
       showScreen("hero");
       return;
     }
-    const focusId = nextLevelId() || (sortedLevels()[sortedLevels().length - 1] || {}).id;
+    const focusId = nextLevelId() || (SORTED_LEVELS[SORTED_LEVELS.length - 1] || {}).id;
     const focusLv = focusId ? D.levelById(focusId) : null;
     if (focusLv) {
       const p = D.ACTS.findIndex(a => a.id === focusLv.act);
@@ -883,6 +918,12 @@
   const STUDY_ORDER = D.WORDS.map((w, i) => ({ w, i }))
     .sort((a, b) => (a.w.lvl - b.w.lvl) || (a.i - b.i))
     .map(x => x.w);
+  const STUDY_LEVELS = [];
+  const STUDY_COUNTS = {};
+  STUDY_ORDER.forEach(w => {
+    if (!STUDY_COUNTS[w.lvl]) { STUDY_COUNTS[w.lvl] = 0; STUDY_LEVELS.push(w.lvl); }
+    STUDY_COUNTS[w.lvl]++;
+  });
 
   function ruForWordLevel(lvl) {
     const lv = D.LEVELS.find(l => l.kind === "level" && l.n === lvl);
@@ -930,12 +971,9 @@
   }
 
   function renderStudyChips() {
-    const lvls = [];
-    STUDY_ORDER.forEach(w => { if (lvls.indexOf(w.lvl) < 0) lvls.push(w.lvl); });
     let html = `<button type="button" class="chip${study.filter === "all" ? " is-active" : ""}" data-filter="all">All · ${STUDY_ORDER.length}</button>`;
-    lvls.forEach(lvl => {
-      const count = STUDY_ORDER.filter(w => w.lvl === lvl).length;
-      html += `<button type="button" class="chip${String(study.filter) === String(lvl) ? " is-active" : ""}" data-filter="${lvl}">Lv ${lvl} · ${esc(ruForWordLevel(lvl))} <span aria-hidden="true">(${count})</span></button>`;
+    STUDY_LEVELS.forEach(lvl => {
+      html += `<button type="button" class="chip${String(study.filter) === String(lvl) ? " is-active" : ""}" data-filter="${lvl}">Lv ${lvl} · ${esc(ruForWordLevel(lvl))} <span aria-hidden="true">(${STUDY_COUNTS[lvl]})</span></button>`;
     });
     $("study-chips").innerHTML = html;
   }
@@ -1360,8 +1398,8 @@
         intro.classList.remove("is-leaving");
         b.locked = false;
         paintHand();
-      }, 360);
-    }, 1250);
+      }, 260);
+    }, 900);
   }
 
   function moveSelection(dir) {
@@ -1438,7 +1476,7 @@
     setTimeout(() => {
       if (battle !== b) return;
       spawnSlash();
-    }, 70);
+    }, 50);
     setTimeout(() => {
       if (battle !== b) return;
       SFX.play("hit");
@@ -1450,7 +1488,7 @@
       pulseClass(arena, "is-shaking", 420);
       burstFX({ dmg, word, color, killed: b.monsterHp <= 0 });
       checkAchievements();
-    }, 190);
+    }, 140);
     setTimeout(() => {
       if (battle !== b) return;
       if (b.monsterHp <= 0) {
@@ -1460,7 +1498,7 @@
       b.locked = false;
       buildNextDemand();
       paintHand();
-    }, 820);
+    }, 660);
   }
 
   function resolveWrong(idx) {
@@ -1483,7 +1521,7 @@
     setTimeout(() => {
       if (battle !== b) return;
       pulseClass(monsterFighter, "is-attacking", 620);
-    }, 230);
+    }, 150);
     setTimeout(() => {
       if (battle !== b) return;
       b.hearts = Math.max(0, b.hearts - 1);
@@ -1493,7 +1531,7 @@
       pulseClass(heroFighter, "is-hurt", 640);
       pulseClass(arena, "is-danger", 580);
       spawnHurtBurst();
-    }, 390);
+    }, 300);
     setTimeout(() => {
       if (battle !== b) return;
       if (b.hearts <= 0) {
@@ -1507,7 +1545,7 @@
       }
       b.locked = false;
       paintHand();
-    }, 860);
+    }, 760);
   }
 
   function spawnSlash() {
@@ -1586,7 +1624,8 @@
 
   function spawnSparks(o) {
     const colors = o.colors || ["#ffffff", "#5ff0ff"];
-    for (let i = 0; i < o.count; i++) {
+    const count = Math.max(4, Math.round(o.count * (LOW_POWER ? 0.55 : 1)));
+    for (let i = 0; i < count; i++) {
       const px = o.xRange ? o.xRange[0] + Math.random() * (o.xRange[1] - o.xRange[0]) : o.x + (Math.random() - 0.5) * 10;
       const py = o.yRange ? o.yRange[0] + Math.random() * (o.yRange[1] - o.yRange[0]) : o.y + (Math.random() - 0.5) * 10;
       const ang = Math.random() * Math.PI * 2;
@@ -1626,7 +1665,7 @@
     addFx(`<div class="death-ring" style="--x:73%;--y:47%;--color:#5ff0ff"></div>`, 820);
     spawnSparks({ count: 36, x: 73, y: 48, spread: 165, colors: ["#ffd166", "#ff5ce1", "#5ff0ff", "#ffffff"] });
     updateHandButtons();
-    setTimeout(() => { if (battle === b) finishBattleVictory(b); }, 1050);
+    setTimeout(() => { if (battle === b) finishBattleVictory(b); }, 850);
   }
 
   function nextUnlockText(parent) {
@@ -1767,7 +1806,7 @@
         `<span class="word-chip">${esc(w.ru)} <small>${esc(w.en)}</small></span>`
       ).join("")}</div>`;
       openOverlay("overlay-death");
-    }, 850);
+    }, 700);
   }
 
   function requestLeaveBattle() {
@@ -1868,7 +1907,7 @@
       if (!btn) return;
       heroChoice = btn.dataset.hero;
       SFX.play("click");
-      renderHeroSelect();
+      paintHeroSelection();
     });
     $("btn-hero-confirm").addEventListener("click", confirmHero);
     $("btn-blade-go").addEventListener("click", () => {
@@ -1919,6 +1958,7 @@
         heroFlowMode = "new";
         heroChoice = null;
         storyReplay = false;
+        heroPanelSig = "";
         closeOverlays();
         renderStory(0);
         showScreen("story");
@@ -1930,6 +1970,7 @@
       const fn = confirmAction;
       confirmAction = null;
       $("overlay-confirm").hidden = true;
+      overlayOpen = false;
       if (fn) fn();
     });
     $("btn-confirm-no").addEventListener("click", () => {
