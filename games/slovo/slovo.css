@@ -1519,6 +1519,14 @@ kbd {
 .how-step b { display: block; font-size: .86rem; margin-bottom: 2px; }
 .how-step p { font-size: .78rem; line-height: 1.5; color: #c2c8ef; }
 .how-controls { margin: 12px 0 2px; text-align: center; font-size: .78rem; color: #cbd1f7; }
+.app-version {
+  margin-top: 12px;
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #8f98cc;
+}
 .confirm-card { width: min(440px, 100%); }
 
 /* players leaderboard */

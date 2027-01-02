@@ -2163,6 +2163,8 @@
 
   function init() {
     if (!D || !ART) return;
+    const versionEl = $("how-version");
+    if (versionEl) versionEl.textContent = `Слово v${D.APP_VERSION} · Last updated ${D.APP_UPDATED}`;
     initSoundButton();
     initDisplayControls();
     initAmbient();
