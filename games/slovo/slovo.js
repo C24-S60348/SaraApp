@@ -1369,7 +1369,8 @@
     $("demand-bubble").classList.remove("is-pop");
     $("slash-layer").innerHTML = "";
     $("fx-layer").innerHTML = "";
-    arena.classList.remove("is-danger", "is-shaking", "is-victory");
+    arena.classList.remove("is-danger", "is-shaking", "is-victory", "is-enraged");
+    b.enragedShown = false;
     renderHearts();
     renderMonsterHp();
     paintChips(false);
@@ -1452,6 +1453,18 @@
     else resolveWrong(b.selected);
   }
 
+  function syncArenaMood(b) {
+    const arena = $("arena");
+    if (!arena || !b) return;
+    const low = b.monsterHp > 0 && b.monsterHp <= Math.ceil(b.monsterMaxHp * 0.25);
+    const was = arena.classList.contains("is-enraged");
+    arena.classList.toggle("is-enraged", low);
+    if (low && !was && !b.enragedShown) {
+      b.enragedShown = true;
+      addFx(`<div class="combo-pop enraged" style="--x:74%;--y:20%">ENRAGED!</div>`, 950);
+    }
+  }
+
   function resolveCorrect(idx) {
     const b = battle;
     if (!b) return;
@@ -1484,9 +1497,10 @@
       const dmg = b.fixedDamage ? 1 : swordDamage();
       b.monsterHp = Math.max(0, b.monsterHp - dmg);
       renderMonsterHp();
+      syncArenaMood(b);
       pulseClass(monsterFighter, "is-hit", 480);
       pulseClass(arena, "is-shaking", 420);
-      burstFX({ dmg, word, color, killed: b.monsterHp <= 0 });
+      burstFX({ dmg, word, color, killed: b.monsterHp <= 0, combo: b.combo });
       checkAchievements();
     }, 140);
     setTimeout(() => {
@@ -1645,6 +1659,7 @@
     addFx(`<div class="dmg-pop" style="--x:${x.toFixed(1)}%;--y:${(y - 8).toFixed(1)}%;--color:${o.color}">-${o.dmg}</div>`, 1000);
     if (o.word) addFx(`<div class="slash-word" style="--x:${(x - 7).toFixed(1)}%;--y:${(y - 21).toFixed(1)}%;--color:${o.color}">${esc(o.word.ru.toUpperCase())}!</div>`, 950);
     addFx(`<div class="fx-shock" style="--x:${x.toFixed(1)}%;--y:${(y + 5).toFixed(1)}%;--color:${o.color}"></div>`, 650);
+    if (o.combo >= 3 && o.combo % 3 === 0) addFx(`<div class="combo-pop" style="--x:74%;--y:29%">COMBO ×${o.combo}</div>`, 900);
     spawnSparks({ count: o.killed ? 28 : 16, x, y, spread: o.killed ? 145 : 105, colors: [o.color, "#ffffff", "#ffd166"] });
   }
 
