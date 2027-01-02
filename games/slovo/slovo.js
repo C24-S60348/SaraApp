@@ -14,6 +14,8 @@
   const STORE_KEY = "saraapp-slovo-v1";
   const SCREENS = ["story", "hero", "blade", "map", "battle", "study"];
   const canSpeak = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  const URL_DB = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LEADER_ROOT = "slovoRooms/RANK/players";
 
   let currentScreen = "map";
   let storyIndex = 0;
@@ -27,13 +29,29 @@
   let confirmAction = null;
   let toastTimer = null;
   let study = { filter: "all", index: 0, flipped: false };
+  let mapPage = 0;
+  let fbLoading = null;
+  let leaderReq = 0;
 
   // ===================================================================
   // Saved progress
   // ===================================================================
+  function cleanName(v) {
+    return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, 16);
+  }
+  function newPlayerKey() {
+    return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+  }
+  function ensurePlayerKey() {
+    if (!state.playerKey) { state.playerKey = newPlayerKey(); saveState(); }
+    return state.playerKey;
+  }
+
   function defaultState() {
     return {
       version: 1,
+      name: "",
+      playerKey: "",
       hero: null,
       sword: 0,
       armor: 0,
@@ -51,6 +69,8 @@
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { raw = null; }
     if (!raw || typeof raw !== "object") return s;
+    if (typeof raw.name === "string") s.name = cleanName(raw.name);
+    if (typeof raw.playerKey === "string" && /^[a-z0-9]{6,32}$/.test(raw.playerKey)) s.playerKey = raw.playerKey;
     if (typeof raw.hero === "string" && ART.HEROES.some(h => h.id === raw.hero)) s.hero = raw.hero;
     s.sword = clamp(Math.floor(Number(raw.sword) || 0), 0, D.MAX_SWORD);
     s.armor = clamp(Math.floor(Number(raw.armor) || 0), 0, D.MAX_ARMOR);
@@ -137,6 +157,43 @@
     return a;
   }
 
+  // Boss fights are a finite question plan tied to boss HP: about 80% unique words
+  // from the boss pool (unmastered words first) and about 20% controlled repeats.
+  // e.g. 10 HP = 8 unique + 2 repeats; 24 HP = 20 unique + 4 repeats.
+  function bossRepeatCount(hp) {
+    return Math.max(0, Math.min(Math.max(0, hp - 1), Math.floor(hp / 5)));
+  }
+  function buildBossPlan(pool, total) {
+    if (!pool.length || total <= 0) return [];
+    const repeatsN = Math.min(bossRepeatCount(total), Math.max(0, total - 1));
+    const uniqueN = Math.min(pool.length, total - repeatsN);
+    const unmastered = shuffled(pool.filter(w => !state.correctWords[w.id]));
+    const mastered = shuffled(pool.filter(w => state.correctWords[w.id]));
+    const unique = unmastered.concat(mastered).slice(0, uniqueN);
+    const plan = unique.slice();
+    const repeatPool = unique.filter(w => !state.correctWords[w.id]);
+    const repeatSource = repeatPool.length ? repeatPool : unique;
+    const repeatWords = [];
+    while (repeatWords.length < total - plan.length) {
+      const order = shuffled(repeatSource);
+      const pick = order.find(w => !repeatWords.length || w.id !== repeatWords[repeatWords.length - 1].id) || order[0];
+      repeatWords.push(pick);
+    }
+    repeatWords.forEach(w => {
+      let placed = false;
+      for (let t = 0; t < 40 && !placed; t++) {
+        const at = 1 + Math.floor(Math.random() * plan.length);
+        const prev = plan[at - 1], next = plan[at];
+        if (prev && prev.id === w.id) continue;
+        if (next && next.id === w.id) continue;
+        plan.splice(at, 0, w);
+        placed = true;
+      }
+      if (!placed) plan.push(w);
+    });
+    return plan;
+  }
+
   // ===================================================================
   // Achievements (all derived from saved progress)
   // ===================================================================
@@ -154,7 +211,8 @@
     blade_3: () => state.sword >= D.MAX_SWORD,
     aegis_3: () => state.armor >= D.MAX_ARMOR,
     star_gazer: () => Object.values(state.cleared).filter(rec => rec.stars === 3).length >= 5,
-    void_breaker: () => !!state.cleared.b3
+    void_breaker: () => !!state.cleared.b3,
+    silent_breaker: () => !!state.cleared.b4
   };
 
   function checkAchievements() {
@@ -247,11 +305,11 @@
     if (!ctx) return;
     let W = 0, H = 0, dpr = 1;
     let stars = [], winds = [], critters = [], shoot = null;
-    let nextShootAt = 0, nextCritterAt = 0, lastT = 0, started = false;
+    let nextShootAt = 0, nextCritterAt = 0, lastT = 0, started = false, blanked = false;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function initStars() {
-      const count = Math.round(clamp((W * H) / 8200, 60, 190));
+      const count = Math.round(clamp((W * H) / 14000, 32, 120));
       stars = [];
       for (let i = 0; i < count; i++) {
         stars.push({
@@ -267,9 +325,9 @@
       }
     }
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = Math.max(1, window.innerWidth);
       H = Math.max(1, window.innerHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 1 : 1.5);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -380,8 +438,17 @@
     }
     function frame(now) {
       requestAnimationFrame(frame);
+      // Keep phones cool: skip the sky completely while the arena covers it or the tab is hidden.
+      if (document.hidden || currentScreen === "battle") {
+        lastT = 0;
+        if (currentScreen === "battle" && !blanked) { ctx.clearRect(0, 0, W, H); blanked = true; }
+        return;
+      }
+      blanked = false;
       if (!lastT) lastT = now;
-      const dt = Math.min(0.05, (now - lastT) / 1000);
+      const elapsed = (now - lastT) / 1000;
+      if (elapsed < 0.032) return; // ~30 fps cap
+      const dt = Math.min(0.06, elapsed);
       lastT = now;
       if (!started) {
         started = true;
@@ -394,7 +461,7 @@
       drawStars(t);
 
       // soft wind streaks
-      if (Math.random() < dt * 0.3 && winds.length < 4) addWind();
+      if (Math.random() < dt * 0.2 && winds.length < 3) addWind();
       for (let i = winds.length - 1; i >= 0; i--) {
         const w = winds[i];
         w.life += dt;
@@ -483,13 +550,44 @@
     $("story-tag").textContent = ch.tag || "";
     $("story-title").textContent = ch.title || "";
     $("story-text").textContent = ch.text || "";
+    const nameInput = $("player-name");
+    if (nameInput) {
+      nameInput.value = state.name || "";
+      nameInput.classList.remove("is-invalid");
+    }
+    const hint = $("name-hint");
+    if (hint) hint.textContent = state.name ? "This name is shown on the Players leaderboard." : "Your name and level appear on the Players leaderboard.";
     $("story-dots").innerHTML = D.STORY.map((_, k) => `<i${k === storyIndex ? ' class="on"' : ""}></i>`).join("");
     const last = storyIndex === D.STORY.length - 1;
     $("story-next").textContent = last ? (state.hero ? "Return to map →" : "Choose your hero →") : "Continue →";
     $("story-skip").textContent = state.hero ? "Back to map" : "Skip intro";
   }
 
+  function requireName() {
+    const input = $("player-name");
+    const val = cleanName(input ? input.value : state.name);
+    if (!val) {
+      if (input) {
+        input.classList.remove("is-invalid");
+        void input.offsetWidth;
+        input.classList.add("is-invalid");
+        try { input.focus(); } catch (e) { /* ignore */ }
+      }
+      SFX.play("nope");
+      toast("Type your name before you begin.");
+      return false;
+    }
+    const changed = state.name !== val;
+    state.name = val;
+    ensurePlayerKey();
+    if (input) input.value = val;
+    saveState();
+    if (changed) publishScore();
+    return true;
+  }
+
   function advanceStory() {
+    if (!requireName()) return;
     if (storyIndex < D.STORY.length - 1) {
       storyIndex++;
       SFX.play("click");
@@ -500,6 +598,7 @@
   }
 
   function finishStory() {
+    if (!requireName()) return;
     SFX.play("click");
     state.seenIntro = true;
     saveState();
@@ -562,7 +661,7 @@
   // ===================================================================
   // Dungeon map
   // ===================================================================
-  const ROMAN = { 1: "I", 2: "II", 3: "III" };
+  const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV" };
 
   function pipsHTML(level, armor) {
     let out = "";
@@ -579,6 +678,7 @@
       <div class="hp-art">${ART.heroSVG(h.id, { sword: state.sword, armor: state.armor })}</div>
       <div class="hp-name">${esc(h.name)}</div>
       <div class="hp-role">${esc(h.role)}</div>
+      <div class="hp-player">Player · <b>${esc(state.name || "Wordrunner")}</b></div>
       <div class="hp-blade">${esc(h.blade)} · Lv ${state.sword}/${D.MAX_SWORD}</div>
       <div class="gear-list">
         <div class="gear-row"><span>⚔ Sword <small>${swordDamage()} dmg / hit</small></span><span class="pips" aria-label="Sword level ${state.sword} of ${D.MAX_SWORD}">${pipsHTML(state.sword, false)}</span></div>
@@ -592,6 +692,7 @@
       </div>
       <div class="hp-actions">
         <button class="btn ghost" id="btn-change-hero" type="button">Change hero</button>
+        <button class="btn ghost" id="btn-change-name" type="button">✎ Name</button>
       </div>`;
     const change = $("btn-change-hero");
     if (change) change.addEventListener("click", () => {
@@ -601,21 +702,48 @@
       renderHeroSelect();
       showScreen("hero");
     });
+    const changeName = $("btn-change-name");
+    if (changeName) changeName.addEventListener("click", () => { SFX.play("click"); openLeaderboard(true); });
+  }
+
+  function nextLevelId() {
+    for (const lv of sortedLevels()) {
+      if (isUnlocked(lv) && !isCleared(lv.id)) return lv.id;
+    }
+    return null;
+  }
+
+  function setMapPage(i) {
+    const next = clamp(Math.floor(Number(i) || 0), 0, D.ACTS.length - 1);
+    if (next === mapPage) return;
+    mapPage = next;
+    renderMap();
+    SFX.play("swap");
+  }
+
+  function renderMapPager() {
+    const dots = $("pager-dots");
+    if (dots) {
+      dots.innerHTML = D.ACTS.map((act, i) =>
+        `<button type="button" class="pager-dot${i === mapPage ? " is-active" : ""}" data-page="${i}" aria-label="Page ${i + 1}: ${esc(act.name)}" aria-current="${i === mapPage ? "page" : "false"}"></button>`
+      ).join("");
+    }
+    const prev = $("btn-page-prev"), next = $("btn-page-next");
+    if (prev) prev.disabled = mapPage <= 0;
+    if (next) next.disabled = mapPage >= D.ACTS.length - 1;
   }
 
   function renderMap() {
     if (!state.hero) return;
     renderAchCount();
     renderHeroPanel();
+    mapPage = clamp(mapPage, 0, D.ACTS.length - 1);
     const levels = sortedLevels();
-    let nextId = null;
-    for (const lv of levels) {
-      if (isUnlocked(lv) && !isCleared(lv.id)) { nextId = lv.id; break; }
-    }
+    const nextId = nextLevelId();
+    const act = D.ACTS[mapPage] || D.ACTS[0];
+    const items = levels.filter(l => l.act === act.id);
     let html = "";
-    D.ACTS.forEach(act => {
-      const items = levels.filter(l => l.act === act.id);
-      if (!items.length) return;
+    if (items.length) {
       html += `<div class="act-block">
         <div class="act-head"><h2>${esc(act.name)}</h2><p>${esc(act.sub)}</p></div>
         <div class="act-path">`;
@@ -639,8 +767,9 @@
         </button>`;
       });
       html += `</div></div>`;
-    });
+    }
     $("map-acts").innerHTML = html;
+    renderMapPager();
   }
 
   function enterMap() {
@@ -656,6 +785,12 @@
       renderHeroSelect();
       showScreen("hero");
       return;
+    }
+    const focusId = nextLevelId() || (sortedLevels()[sortedLevels().length - 1] || {}).id;
+    const focusLv = focusId ? D.levelById(focusId) : null;
+    if (focusLv) {
+      const p = D.ACTS.findIndex(a => a.id === focusLv.act);
+      if (p >= 0) mapPage = p;
     }
     showScreen("map");
     renderMap();
@@ -682,7 +817,16 @@
     const act = actById(level.act);
     const handN = level.hand || 4;
     const isBoss = level.kind === "boss";
-    const chips = pool.map(w => `<span class="word-chip">${esc(w.ru)} <small>${esc(w.en)}</small></span>`).join("");
+    const repeatN = isBoss ? bossRepeatCount(hp) : 0;
+    const PREVIEW_MAX = 12;
+    let preview = pool;
+    if (isBoss && pool.length > PREVIEW_MAX) {
+      const step = pool.length / PREVIEW_MAX;
+      preview = [];
+      for (let i = 0; i < PREVIEW_MAX; i++) preview.push(pool[Math.floor(i * step)]);
+    }
+    const chips = preview.map(w => `<span class="word-chip">${esc(w.ru)} <small>${esc(w.en)}</small></span>`).join("")
+      + (isBoss && pool.length > PREVIEW_MAX ? `<span class="word-chip word-more">+${pool.length - PREVIEW_MAX} more · see Study</span>` : "");
     $("brief-body").innerHTML = `
       <div class="brief-head">
         <div class="brief-art${isBoss ? " is-boss" : ""}">${ART.monsterSVG(level.monster.type, level.monster.palette, { boss: isBoss, label: level.monster.name })}</div>
@@ -692,16 +836,18 @@
           <div class="brief-sub">${esc(level.ru)} · ${esc(level.en)}</div>
           <div class="brief-meta">
             <span class="meta-chip">❤ ${maxHp()} hearts</span>
-            <span class="meta-chip">👹 ${hp} monster HP</span>
+            <span class="meta-chip">${isBoss ? `👹 ${hp} questions` : `👹 ${hp} monster HP`}</span>
+            <span class="meta-chip">⚔ ${isBoss ? "1 dmg / flip" : `${swordDamage()} dmg / flip`}</span>
             <span class="meta-chip">🃏 ${handN} cards</span>
             <span class="meta-chip">⭐ 3 stars if flawless</span>
-            ${isBoss ? `<span class="meta-chip boss">👑 Boss pool · ${pool.length} words</span>` : ""}
+            ${isBoss ? `<span class="meta-chip boss">👑 ${hp - repeatN} unique + ${repeatN} repeat${repeatN === 1 ? "" : "s"}</span>` : ""}
+            ${isBoss ? `<span class="meta-chip boss">🗂 Boss pool · ${pool.length} words</span>` : ""}
           </div>
         </div>
       </div>
       <p class="brief-tagline">${esc(level.tagline)}</p>
       <div class="brief-words">
-        <h4>${isBoss ? "Every word from the levels before" : "Words in this fight"} · ${pool.length}</h4>
+        <h4>${isBoss ? `Boss pool sample · ${preview.length} of ${pool.length} words` : `Words in this fight · ${pool.length}`}</h4>
         <div class="word-chips">${chips}</div>
       </div>`;
     $("brief-fight").textContent = isCleared(level.id) ? "Replay battle ⚔" : "Enter battle ⚔";
@@ -854,6 +1000,151 @@
   }
 
   // ===================================================================
+  // Player name + Firebase leaderboard (slovoRooms/RANK/players)
+  // ===================================================================
+  function loadFirebase() {
+    if (window.firebase && window.firebase.database) return Promise.resolve(window.firebase);
+    if (fbLoading) return fbLoading;
+    const addScript = src => new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.async = true;
+      el.onload = () => resolve();
+      el.onerror = () => { el.remove(); reject(new Error("offline")); };
+      document.head.append(el);
+    });
+    fbLoading = addScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+      .then(() => addScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"))
+      .then(() => {
+        const fb = window.firebase;
+        if (!fb) throw new Error("offline");
+        if (!fb.apps || !fb.apps.length) fb.initializeApp({ databaseURL: URL_DB });
+        return fb;
+      })
+      .catch(err => { fbLoading = null; throw err; });
+    return fbLoading;
+  }
+
+  async function fbDb() {
+    const fb = await loadFirebase();
+    return fb.database();
+  }
+
+  function scoreEntry() {
+    let highest = 0;
+    sortedLevels().forEach(lv => { if (isCleared(lv.id)) highest = Math.max(highest, lv.n); });
+    return {
+      name: state.name,
+      level: highest,
+      cleared: clearedCount(),
+      total: D.LEVELS.length,
+      stars: totalStars(),
+      words: correctWordCount(),
+      totalWords: D.WORDS.length,
+      hero: state.hero || "",
+      sword: state.sword,
+      armor: state.armor,
+      updated: Date.now()
+    };
+  }
+
+  async function publishScore() {
+    if (!state.name) return false;
+    const key = ensurePlayerKey();
+    try {
+      const db = await fbDb();
+      await db.ref(LEADER_ROOT + "/" + key).set(scoreEntry());
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function setLeaderStatus(msg, bad) {
+    const el = $("leaders-status");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("is-bad", !!bad);
+  }
+
+  function leaderRowHTML(entry, rank, isSelf) {
+    const name = cleanName(entry.name) || "Wordrunner";
+    const lv = Math.max(0, Math.floor(Number(entry.level) || 0));
+    const stars = Math.max(0, Math.floor(Number(entry.stars) || 0));
+    const words = Math.max(0, Math.floor(Number(entry.words) || 0));
+    const cleared = Math.max(0, Math.floor(Number(entry.cleared) || 0));
+    return `<div class="leader-row${isSelf ? " is-self" : ""}">
+      <span class="leader-rank rank-${rank <= 3 ? rank : "n"}">${rank}</span>
+      <span class="leader-who"><b>${esc(name)}${isSelf ? ' <em>you</em>' : ""}</b><small>${words}/${D.WORDS.length} words · ${cleared}/${D.LEVELS.length} cleared</small></span>
+      <span class="leader-score"><b>Lv ${lv}</b><small>${stars} stars</small></span>
+    </div>`;
+  }
+
+  async function loadLeaderboard(silent) {
+    const list = $("leaders-list");
+    const req = ++leaderReq;
+    if (!silent) {
+      if (list) list.innerHTML = '<p class="leaders-empty">Loading players…</p>';
+      setLeaderStatus("");
+    }
+    try {
+      const db = await fbDb();
+      if (state.name) await db.ref(LEADER_ROOT + "/" + ensurePlayerKey()).set(scoreEntry());
+      const snap = await db.ref(LEADER_ROOT).once("value");
+      if (req !== leaderReq) return;
+      const val = snap.val() || {};
+      const rows = Object.keys(val).map(k => Object.assign({ key: k }, val[k])).filter(e => e && cleanName(e.name));
+      rows.sort((a, b) =>
+        (Number(b.cleared) || 0) - (Number(a.cleared) || 0)
+        || (Number(b.level) || 0) - (Number(a.level) || 0)
+        || (Number(b.stars) || 0) - (Number(a.stars) || 0)
+        || (Number(b.words) || 0) - (Number(a.words) || 0)
+        || (Number(a.updated) || 0) - (Number(b.updated) || 0)
+        || String(a.name).localeCompare(String(b.name)));
+      if (list) {
+        if (!rows.length) list.innerHTML = '<p class="leaders-empty">No players yet — you are the first!</p>';
+        else list.innerHTML = rows.slice(0, 50).map((e, i) => leaderRowHTML(e, i + 1, e.key === state.playerKey)).join("");
+      }
+      setLeaderStatus("Live · " + rows.length + (rows.length === 1 ? " player" : " players"), false);
+    } catch (e) {
+      if (req !== leaderReq) return;
+      if (list) list.innerHTML = '<p class="leaders-empty">Leaderboard needs internet. Your progress is still saved on this device.</p>';
+      setLeaderStatus("Offline — try again when connected.", true);
+    }
+  }
+
+  function openLeaderboard(focusName) {
+    openOverlay("overlay-leaders");
+    const input = $("leader-name-input");
+    if (input) input.value = state.name || "";
+    setLeaderStatus("");
+    loadLeaderboard(false);
+    if (focusName && input) setTimeout(() => { try { input.focus(); input.select(); } catch (e) { /* ignore */ } }, 40);
+    SFX.play("click");
+  }
+
+  function saveLeaderName() {
+    const input = $("leader-name-input");
+    const val = cleanName(input ? input.value : "");
+    if (!val) {
+      SFX.play("nope");
+      setLeaderStatus("Enter a name first (1–16 characters).", true);
+      if (input) input.focus();
+      return;
+    }
+    state.name = val;
+    ensurePlayerKey();
+    saveState();
+    if (input) input.value = val;
+    const nameInput = $("player-name");
+    if (nameInput) nameInput.value = val;
+    renderHeroPanel();
+    SFX.play("spark");
+    setLeaderStatus("Saving " + val + "…", false);
+    loadLeaderboard(true).then(() => {
+      if (state.name === val) setLeaderStatus("Saved " + val + " to the leaderboard.", false);
+    });
+  }
+
+  // ===================================================================
   // Battle: read the monster's demand, flip the matching Russian card
   // ===================================================================
   const SLASH_VARIANTS = [
@@ -905,7 +1196,9 @@
   function paintChips(bump) {
     const b = battle;
     if (!b) return;
-    $("hud-dmg").textContent = `x${b.isBonus ? 1 : swordDamage()}`;
+    $("hud-dmg").textContent = `x${b.fixedDamage ? 1 : swordDamage()}`;
+    const dmgChip = $("hud-dmg").parentElement;
+    if (dmgChip) dmgChip.title = b.fixedDamage ? "Fixed 1 damage per correct flip (boss / bonus fight)" : "Sword damage per correct flip";
     $("hud-armor").textContent = String(state.armor);
     const combo = $("hud-combo");
     combo.textContent = `COMBO ${b.combo}`;
@@ -959,16 +1252,21 @@
   function buildNextDemand() {
     const b = battle;
     if (!b) return;
-    if (!b.deck.length) {
-      b.deck = shuffled(b.pool);
-      if (b.deck.length > 1 && b.deck[b.deck.length - 1].id === b.lastWordId) {
-        const j = Math.floor(Math.random() * (b.deck.length - 1));
-        const tmp = b.deck[b.deck.length - 1];
-        b.deck[b.deck.length - 1] = b.deck[j];
-        b.deck[j] = tmp;
+    let target = null;
+    if (b.plan && b.plan.length) {
+      target = b.plan.shift();
+    } else {
+      if (!b.deck.length) {
+        b.deck = shuffled(b.pool);
+        if (b.deck.length > 1 && b.deck[b.deck.length - 1].id === b.lastWordId) {
+          const j = Math.floor(Math.random() * (b.deck.length - 1));
+          const tmp = b.deck[b.deck.length - 1];
+          b.deck[b.deck.length - 1] = b.deck[j];
+          b.deck[j] = tmp;
+        }
       }
+      target = b.deck.pop();
     }
-    const target = b.deck.pop();
     if (!target) return;
     b.lastWordId = target.id;
     b.demandWord = target;
@@ -997,9 +1295,13 @@
     const maxMonsterHp = isBonus ? D.BONUS_HP : monsterHpFor(level);
     const maxHearts = maxHp();
     const hero = ART.heroById(state.hero);
+    const fixedDamage = isBonus || baseLevel.kind === "boss";
+    const isBoss = !isBonus && baseLevel.kind === "boss";
+    const bossPlan = isBoss ? buildBossPlan(pool, maxMonsterHp) : null;
     battle = {
       token: ++battleToken,
-      level: baseLevel, isBonus, parent, pool, handSize, monster, hero,
+      level: baseLevel, isBonus, parent, pool, handSize, monster, hero, fixedDamage,
+      plan: bossPlan, planTotal: bossPlan ? bossPlan.length : 0,
       hearts: maxHearts, maxHearts,
       monsterHp: maxMonsterHp, monsterMaxHp: maxMonsterHp,
       combo: 0, maxCombo: 0, correctCount: 0, wrongCount: 0,
@@ -1032,7 +1334,9 @@
     $("battle-intro-title").textContent = monster.name;
     $("battle-intro-sub").textContent = isBonus
       ? "A Treasure Specter guards a forge-spark. Two clean hits claim it — sword upgrades do not apply in bonus fights."
-      : (baseLevel.kind === "boss" ? "Every word from the levels before is in its deck. Remember them all!" : baseLevel.tagline);
+      : (isBoss
+        ? `Boss armor takes 1 damage per right flip — ${maxMonsterHp} HP means ${maxMonsterHp} questions: ${maxMonsterHp - bossRepeatCount(maxMonsterHp)} unique words plus ${bossRepeatCount(maxMonsterHp)} repeat${bossRepeatCount(maxMonsterHp) === 1 ? "" : "s"} from the ${pool.length}-word pool.`
+        : baseLevel.tagline);
     intro.hidden = false;
     intro.classList.remove("is-leaving");
     void intro.offsetWidth;
@@ -1132,7 +1436,7 @@
       if (battle !== b) return;
       SFX.play("hit");
       if (b.combo >= 3) SFX.play("combo", Math.min(b.combo, 10));
-      const dmg = b.isBonus ? 1 : swordDamage();
+      const dmg = b.fixedDamage ? 1 : swordDamage();
       b.monsterHp = Math.max(0, b.monsterHp - dmg);
       renderMonsterHp();
       pulseClass(monsterFighter, "is-hit", 480);
@@ -1295,6 +1599,7 @@
     };
     state.stats.fightsWon++;
     saveState();
+    publishScore();
     const canBonus = stars === 3 && !state.bonusClaimed[level.id] && (state.sword < D.MAX_SWORD || state.armor < D.MAX_ARMOR);
     const maxedGear = state.sword >= D.MAX_SWORD && state.armor >= D.MAX_ARMOR;
     const next = nextLevel(level);
@@ -1356,6 +1661,7 @@
     state.bonusClaimed[parent.id] = kind;
     state.stats.fightsWon++;
     saveState();
+    publishScore();
     const next = nextLevel(parent);
     const nextId = next ? next.id : null;
     rewardContext = { parentId: parent.id, kind, nextId };
@@ -1451,6 +1757,10 @@
       if (isEsc) { e.preventDefault(); $("btn-ach-close").click(); }
       return;
     }
+    if (overlayVisible("overlay-leaders")) {
+      if (isEsc) { e.preventDefault(); $("btn-leaders-close").click(); }
+      return;
+    }
     if (overlayVisible("overlay-brief")) {
       if (isEsc) { e.preventDefault(); $("brief-back").click(); }
       return;
@@ -1474,7 +1784,12 @@
       else if (isEsc) { e.preventDefault(); enterMap(); }
       return;
     }
-    if (currentScreen === "story" && isRight && !e.repeat) {
+    if (currentScreen === "map") {
+      if (isLeft) { e.preventDefault(); setMapPage(mapPage - 1); }
+      else if (isRight) { e.preventDefault(); setMapPage(mapPage + 1); }
+      return;
+    }
+    if (currentScreen === "story" && isRight && !e.repeat && e.target && e.target.tagName !== "INPUT") {
       e.preventDefault();
       advanceStory();
     }
@@ -1483,6 +1798,17 @@
   function bindEvents() {
     $("story-next").addEventListener("click", advanceStory);
     $("story-skip").addEventListener("click", finishStory);
+    const playerName = $("player-name");
+    if (playerName) {
+      playerName.addEventListener("input", () => {
+        playerName.classList.remove("is-invalid");
+        const hint = $("name-hint");
+        if (hint && cleanName(playerName.value)) hint.textContent = "Your name and level appear on the Players leaderboard.";
+      });
+      playerName.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); advanceStory(); }
+      });
+    }
 
     $("hero-grid").addEventListener("click", e => {
       const btn = e.target.closest(".hero-choice");
@@ -1514,12 +1840,24 @@
     $("btn-study").addEventListener("click", openStudy);
     $("btn-ach").addEventListener("click", () => { SFX.play("click"); renderAchList(); openOverlay("overlay-ach"); });
     $("btn-ach-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
+    $("btn-leaders").addEventListener("click", () => openLeaderboard(false));
+    $("btn-leaders-refresh").addEventListener("click", () => { SFX.play("click"); loadLeaderboard(false); });
+    $("btn-leaders-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
+    $("btn-save-name").addEventListener("click", saveLeaderName);
+    const leaderName = $("leader-name-input");
+    if (leaderName) leaderName.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); saveLeaderName(); }
+    });
     $("btn-story-replay").addEventListener("click", () => { SFX.play("click"); replayStory(); });
     $("btn-reset").addEventListener("click", () => {
       SFX.play("click");
-      openConfirm("Reset all progress?", "This clears your hero, sword, armor, stars, achievements and mastered words on this device. It cannot be undone.", "Reset everything", () => {
+      openConfirm("Reset all progress?", "This clears your hero, sword, armor, stars, achievements and mastered words on this device. Your name stays. It cannot be undone.", "Reset everything", () => {
+        const keepName = state.name, keepKey = state.playerKey;
         state = defaultState();
+        state.name = keepName;
+        state.playerKey = keepKey;
         saveState();
+        publishScore();
         battleToken++;
         battle = null;
         victoryContext = null;
@@ -1552,6 +1890,13 @@
       if (!btn) return;
       const lv = D.levelById(btn.dataset.level);
       if (lv) openBrief(lv);
+    });
+    $("btn-page-prev").addEventListener("click", () => setMapPage(mapPage - 1));
+    $("btn-page-next").addEventListener("click", () => setMapPage(mapPage + 1));
+    $("pager-dots").addEventListener("click", e => {
+      const dot = e.target.closest(".pager-dot");
+      if (!dot) return;
+      setMapPage(Number(dot.dataset.page));
     });
 
     $("brief-back").addEventListener("click", () => { SFX.play("click"); briefLevelId = null; closeOverlays(); });
@@ -1633,8 +1978,8 @@
     bindEvents();
     renderAchCount();
     checkAchievements();
-    if (!state.seenIntro) {
-      storyReplay = false;
+    if (!state.seenIntro || !state.name) {
+      storyReplay = !!state.hero;
       renderStory(0);
       showScreen("story");
     } else if (!state.hero) {

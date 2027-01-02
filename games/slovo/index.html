@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Слово · Russian Word Dungeon · SaraApp</title>
   <meta name="description" content="Слово (Slovo): a flashcard dungeon adventure for learning Russian. Flip cards, cast words, slash monsters, loot swords and armor — and remember every word.">
-  <meta name="theme-color" content="#080a24">
+  <meta name="theme-color" content="#171b4a">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="stylesheet" href="slovo.css">
 </head>
@@ -36,6 +36,11 @@
       <p class="eyebrow" id="story-tag"></p>
       <h1 id="story-title"></h1>
       <p class="story-text" id="story-text"></p>
+      <div class="name-entry" id="name-entry">
+        <label for="player-name">Wordrunner name</label>
+        <input id="player-name" class="name-input" maxlength="16" placeholder="Type your name…" autocomplete="nickname" spellcheck="false">
+        <span class="name-hint" id="name-hint">Your name and level appear on the Players leaderboard.</span>
+      </div>
       <div class="story-dots" id="story-dots" aria-hidden="true"></div>
       <div class="story-actions">
         <button class="btn ghost" id="story-skip" type="button">Skip intro</button>
@@ -81,18 +86,26 @@
       <div>
         <p class="eyebrow">The Glitch Dungeon</p>
         <h1>Wordrunner's Path</h1>
-        <p class="sub">Levels are sorted from easiest to hardest. Open a node, read the monster's demand, and flip the right Russian card to strike. Bosses pull words from every level before them.</p>
+        <p class="sub">Pages follow the four acts. Open a node, read the monster's demand, and flip the right Russian card to strike. Bosses pull words from every level before them — and every right flip is one hit.</p>
       </div>
       <div class="map-tools">
-        <button class="btn primary" id="btn-study" type="button">📖 Study cards</button>
-        <button class="btn ghost" id="btn-ach" type="button">🏆 Achievements <span id="ach-count">0/14</span></button>
+        <button class="btn primary" id="btn-study" type="button">📖 Study</button>
+        <button class="btn ghost" id="btn-ach" type="button">🏆 <span id="ach-count">0/15</span></button>
+        <button class="btn ghost" id="btn-leaders" type="button">🌍 Players</button>
         <button class="btn ghost" id="btn-story-replay" type="button">✦ Story</button>
         <button class="btn ghost subtle" id="btn-reset" type="button">Reset</button>
       </div>
     </div>
     <div class="map-layout">
       <aside class="hero-panel glass" id="hero-panel"></aside>
-      <div class="map-acts" id="map-acts"></div>
+      <div class="map-main">
+        <div class="map-acts" id="map-acts"></div>
+        <div class="map-pager" id="map-pager" aria-label="Map pages">
+          <button class="pager-btn" id="btn-page-prev" type="button" aria-label="Previous page">←</button>
+          <div class="pager-dots" id="pager-dots"></div>
+          <button class="pager-btn" id="btn-page-next" type="button" aria-label="Next page">→</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -174,7 +187,7 @@
       <div class="study-card-wrap" id="study-card-wrap"></div>
       <button type="button" class="study-arrow" id="study-next" aria-label="Next card">▶</button>
     </div>
-    <div class="study-meta"><span id="study-count">1 / 48</span><span class="dot">·</span><span id="study-level-tag">Level 1 · Привет</span></div>
+    <div class="study-meta"><span id="study-count">1 / 96</span><span class="dot">·</span><span id="study-level-tag">Level 1 · Привет</span></div>
     <div class="study-actions">
       <button type="button" class="btn primary" id="study-flip">Flip card <kbd>Space</kbd></button>
       <button type="button" class="btn ghost" id="study-speak" hidden>🔊 Hear it</button>
@@ -253,7 +266,7 @@
           <p class="eyebrow">Little victories</p>
           <h2 id="ach-title">Achievements</h2>
         </div>
-        <span class="ach-summary" id="ach-summary">0 / 14</span>
+        <span class="ach-summary" id="ach-summary">0 / 15</span>
       </div>
       <div class="ach-grid" id="ach-grid"></div>
       <div class="modal-actions">
@@ -269,13 +282,36 @@
       <div class="how-steps">
         <div class="how-step"><span>1</span><div><b>The monster demands a word</b><p>It shows an English meaning, like “Bread”. Your hand holds Russian flashcards — one of them is <i>Хлеб</i>.</p></div></div>
         <div class="how-step"><span>2</span><div><b>◀ ▶ choose a card, Space flips it</b><p>Flipping a card casts it. Match the right Russian word to slash the monster. Wrong card? It flips to show what it meant, and the monster hits back for one heart.</p></div></div>
-        <div class="how-step"><span>3</span><div><b>Learn, fall, return stronger</b><p>Lose all hearts and you fall — the words stay with you. Win with no hearts lost for 3 stars and a bonus fight against a Treasure Specter.</p></div></div>
-        <div class="how-step"><span>4</span><div><b>Loot sword &amp; armor upgrades</b><p>Bonus wins forge a stronger sword (more damage) or armor (more hearts). Boss levels pull questions from every level before them.</p></div></div>
+        <div class="how-step"><span>3</span><div><b>Learn, fall, return stronger</b><p>Every fight cycles through its word pool, so all six new cards come up before any repeat. Lose all hearts and you fall — the words stay with you. Win with no hearts lost for 3 stars and a bonus fight against a Treasure Specter.</p></div></div>
+        <div class="how-step"><span>4</span><div><b>Loot sword &amp; armor — then face the bosses</b><p>Bonus wins forge a stronger sword (more damage on normal levels) or armor (more hearts). Boss armor ignores sword upgrades: every correct flip deals exactly 1 damage, so a boss's HP is the number of questions you must answer.</p></div></div>
       </div>
       <p class="how-controls"><kbd>◀</kbd> <kbd>▶</kbd> change card · <kbd>Space</kbd> flip / cast · <kbd>Esc</kbd> leave battle</p>
+      <p class="how-controls">Your name and level are shared on the global Players leaderboard when you're online.</p>
       <p class="lang-note">Currently learning <b>Russian</b>. A Chinese (中文) language pack is planned for later.</p>
       <div class="modal-actions">
         <button class="btn primary" id="btn-how-close" type="button">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-leaders" hidden>
+    <div class="modal glass leaders-card" role="dialog" aria-modal="true" aria-labelledby="leaders-title">
+      <div class="leaders-head">
+        <div>
+          <p class="eyebrow">Every Wordrunner</p>
+          <h2 id="leaders-title">Players leaderboard</h2>
+        </div>
+        <button class="btn ghost" id="btn-leaders-refresh" type="button">↻ Refresh</button>
+      </div>
+      <div class="leader-name-row">
+        <label for="leader-name-input">Your name</label>
+        <input id="leader-name-input" class="name-input" maxlength="16" placeholder="Your name" autocomplete="nickname" spellcheck="false">
+        <button class="btn primary" id="btn-save-name" type="button">Save name</button>
+      </div>
+      <p class="leaders-status" id="leaders-status" role="status"></p>
+      <div class="leaders-list" id="leaders-list"></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-leaders-close" type="button">Close</button>
       </div>
     </div>
   </div>
