@@ -141,12 +141,13 @@ window.APPS = [
   {
     id: "slovo",
     title: "Слово (Slovo) · Russian Word Dungeon",
-    desc: "A neon flashcard dungeon adventure for learning Russian: choose a hero, awaken your sword, flip the right card to slash monsters, and clear bosses that pull every word you have learned. Flawless clears unlock bonus fights that forge sword or armor upgrades.",
+    desc: "A neon flashcard dungeon adventure for learning Russian: choose a hero, awaken your sword, flip the right card to slash monsters, skip straight to Boss 5, and beat bosses in order to unlock the levels around them (each boss pulls every word you have learned). Flawless clears unlock bonus fights that forge sword or armor upgrades.",
     link: "games/slovo/index.html",
     items: [
       { t: "Flashcard controls everywhere: Left/Right change card, Space flips (plus click/tap and on-screen buttons; no self-report)", done: true },
       { t: "Story intro (3 chapters), choose 1 of 3 heroes with different weapons (sword, mage staff, longbow), weapon awakening scene, then the dungeon map", done: true },
       { t: "24 titled word levels + 6 bosses across 6 acts (bosses pull all previous words; boss HP = 1 damage per correct flip)", done: true },
+      { t: "Boss-gated map: Level 1 and Boss 5 start open; beating a boss unlocks the regular levels below it, the next level after it, and the next boss (Boss 5 -> Levels 2-4, 6 + Boss 10; Boss 10 -> Levels 6-9, 11 + Boss 15; ...)", done: true },
       { t: "144 Russian words with pronunciation, emoji, example sentence and memory note; Study / Word Codex popup (like Duels, from the map toolbar) sorted by titled levels with topic + title labels; Слово = Word explained in story, Study and Help", done: true },
       { t: "Battle: monster demands the English meaning, flip the matching Russian card to cast; wrong flip reveals the word and costs a heart; normal monster HP scales with weapon damage so every level still asks all 6 words", done: true },
       { t: "Randomized slash FX (5 variants) with sparks, shock rings, damage pops, combo callouts, low-HP enrage cue and monster dissolve; lively random sky (shooting stars, birds, butterflies, wind)", done: true },

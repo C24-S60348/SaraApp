@@ -1,1 +1,1 @@
-for Slovo app, i want to be able to skip levels, suddenly go to the boss level, as i already know most of it. but the boss level, like level 5, need to finish level 5 first, then go to level 10 of boss, for example if level 5 finished, all below level 5 already unlocked.
+[Done 2 Jan 2027] Slovo: Level 1 and Boss 5 are open at the start so you can skip straight to the boss. Beating Boss 5 unlocks Levels 2, 3, 4, 6 and Boss 10; beating Boss 10 unlocks Levels 6, 7, 8, 9, 11 and Boss 15; and so on.

@@ -169,12 +169,45 @@
     return i == null ? -1 : i;
   }
   function isCleared(id) { return !!state.cleared[id]; }
-  function isUnlocked(level) {
-    const idx = levelIndex(level.id);
-    if (idx <= 0) return true;
-    return isCleared(SORTED_LEVELS[idx - 1].id);
+  // Boss-gated progression:
+  // - Level 1 and Boss 5 are open from a fresh start.
+  // - Bosses unlock in order (Boss 5 -> Boss 10 -> ... -> Boss 30).
+  // - Beating a boss unlocks every regular level below it, the regular level
+  //   immediately after it, and the next boss.
+  //   Boss 5 -> levels 2-4 + level 6 + Boss 10; Boss 10 -> levels 6-9 + level 11 + Boss 15; ...
+  const BOSS_LEVELS = SORTED_LEVELS.filter(lv => lv.kind === "boss");
+  const BOSS_INDEX = {};
+  BOSS_LEVELS.forEach((lv, i) => { BOSS_INDEX[lv.id] = i; });
+  function gateBossFor(level) {
+    if (!level) return null;
+    if (level.kind === "boss") {
+      const bi = BOSS_INDEX[level.id];
+      return bi > 0 ? BOSS_LEVELS[bi - 1] : null;
+    }
+    if (level.n <= 1) return null;
+    const prevBoss = BOSS_LEVELS.find(b => b.n === level.n - 1);
+    if (prevBoss) return prevBoss;
+    return BOSS_LEVELS.find(b => b.n > level.n) || null;
   }
-  function nextLevel(level) { return SORTED_LEVELS[levelIndex(level.id) + 1] || null; }
+  function isUnlocked(level) {
+    if (!level) return false;
+    if (level.kind === "boss") {
+      const bi = BOSS_INDEX[level.id];
+      return bi == null || bi <= 0 || isCleared(BOSS_LEVELS[bi - 1].id);
+    }
+    if (level.n <= 1) return true;
+    const prevBoss = BOSS_LEVELS.find(b => b.n === level.n - 1);
+    if (prevBoss && isCleared(prevBoss.id)) return true;
+    const higherBoss = BOSS_LEVELS.find(b => b.n > level.n);
+    return !!higherBoss && isCleared(higherBoss.id);
+  }
+  function nextLevel(level) {
+    const idx = levelIndex(level.id);
+    for (let i = idx + 1; i < SORTED_LEVELS.length; i++) {
+      if (isUnlocked(SORTED_LEVELS[i])) return SORTED_LEVELS[i];
+    }
+    return null;
+  }
   function actById(id) { return D.ACTS.find(a => a.id === id) || D.ACTS[0]; }
   function wordsForLevel(level) {
     return (level.words || []).map(id => D.WORD_BY_ID[id]).filter(Boolean);
@@ -812,7 +845,13 @@
   }
 
   function nextLevelId() {
-    for (const lv of sortedLevels()) {
+    let lastCleared = -1;
+    SORTED_LEVELS.forEach((lv, i) => { if (isCleared(lv.id)) lastCleared = i; });
+    for (let i = lastCleared + 1; i < SORTED_LEVELS.length; i++) {
+      const lv = SORTED_LEVELS[i];
+      if (isUnlocked(lv) && !isCleared(lv.id)) return lv.id;
+    }
+    for (const lv of SORTED_LEVELS) {
       if (isUnlocked(lv) && !isCleared(lv.id)) return lv.id;
     }
     return null;
@@ -905,9 +944,8 @@
   function openBrief(level) {
     if (!level) return;
     if (!isUnlocked(level)) {
-      const idx = levelIndex(level.id);
-      const prev = sortedLevels()[idx - 1];
-      toast(prev ? `Locked — clear ${prev.title} first.` : "Locked for now.");
+      const gate = gateBossFor(level);
+      toast(gate ? `Locked — defeat ${gate.title} first.` : "Locked for now.");
       SFX.play("nope");
       return;
     }
