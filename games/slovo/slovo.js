@@ -1059,6 +1059,7 @@
     const list = studyList();
     const w = list[study.index];
     if (!w) return;
+    pronounceWord(w);
     study.flipped = !study.flipped;
     const card = $("study-card");
     if (card) {
@@ -1086,7 +1087,7 @@
     SFX.play("click");
   }
 
-  function speakWord(w) {
+  function pronounceWord(w) {
     if (!canSpeak || !w) return;
     try {
       window.speechSynthesis.cancel();
@@ -1095,6 +1096,10 @@
       u.rate = 0.82;
       window.speechSynthesis.speak(u);
     } catch (e) { /* speech unavailable */ }
+  }
+
+  function speakWord(w) {
+    pronounceWord(w);
     SFX.play("click");
   }
 
@@ -2621,6 +2626,7 @@
     const b = battle;
     if (!b || !b.hand[idx] || !canAct()) return;
     const c = b.hand[idx];
+    pronounceWord(c.word);
     const el = $("hand").children[idx];
     if (c.state !== "idle") {
       pulseClass(el, "is-shake", 360);
