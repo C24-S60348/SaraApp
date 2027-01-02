@@ -43,3 +43,4 @@ Static HTML/CSS/JS site on GitHub Pages (branch `main` only). No build step or n
 - Start a fresh session per task after shipping; don't carry a huge history.
 - Read targeted ranges (`grep -n`, `read` offset/limit); delegate noisy test/log runs to a subagent; avoid loading screenshots unless visual review is needed.
 - Keep root `AGENTS.md` short (loaded every session); nested `AGENTS.md` files only load when working in that area.
+- Write `.md` notes in short, plain English. Keep hint files compact; leave progress logs as history.
