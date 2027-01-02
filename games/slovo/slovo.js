@@ -1409,19 +1409,44 @@
     if (hint) hint.innerHTML = HAND_HINT_DEFAULT;
     const hand = $("hand");
     if (hand) hand.classList.remove("is-waiting");
+    const rival = $("rival-side");
+    if (rival) { rival.hidden = true; rival.classList.remove("is-turn"); }
+    const hs = document.querySelector(".hero-side");
+    if (hs) hs.classList.remove("is-turn");
   }
 
-  function renderDuelActor(role) {
-    const hero = duelHeroFor(role);
-    if (battle) battle.hero = hero;
+  // Fixed duel layout: I stay in my foreground spot, my rival stays slightly
+  // higher and smaller beside/behind me (further away). Neither ever swaps.
+  function renderDuelActor(activeRole) {
+    if (!online) return;
+    const myRole = online.role === "guest" ? "guest" : "host";
+    const rivalRole = myRole === "host" ? "guest" : "host";
+    const actorRole = activeRole === "host" || activeRole === "guest" ? activeRole : "";
+    const myHero = duelHeroFor(myRole);
+    const rivalHero = duelHeroFor(rivalRole);
+    if (battle) battle.hero = actorRole ? duelHeroFor(actorRole) : myHero;
     const hf = $("hero-fighter");
     if (hf) {
       hf.className = "hero-fighter";
-      hf.innerHTML = ART.heroSVG(hero.id, { sword: 0, armor: 0 });
+      hf.innerHTML = ART.heroSVG(myHero.id, { sword: 0, armor: 0 });
     }
     const hn = $("battle-hero-name"), hr = $("battle-hero-role");
-    if (hn) hn.textContent = duelName(role);
-    if (hr) hr.textContent = (role === "host" ? "Host" : "Guest") + (online && role === online.role ? " · you" : "");
+    if (hn) hn.textContent = duelName(myRole);
+    if (hr) hr.textContent = (myRole === "host" ? "Host" : "Guest") + " · you";
+    const rs = $("rival-side"), rf = $("rival-fighter");
+    if (rs) {
+      rs.hidden = false;
+      rs.classList.toggle("is-turn", !!actorRole && actorRole === rivalRole);
+    }
+    if (rf) {
+      rf.className = "rival-fighter";
+      rf.innerHTML = ART.heroSVG(rivalHero.id, { sword: 0, armor: 0 });
+    }
+    const rn = $("rival-name"), rr = $("rival-role");
+    if (rn) rn.textContent = duelName(rivalRole);
+    if (rr) rr.textContent = (rivalRole === "host" ? "Host" : "Guest") + " · rival";
+    const hs = document.querySelector(".hero-side");
+    if (hs) hs.classList.toggle("is-turn", !!actorRole && actorRole === myRole);
   }
 
   function renderDuelBoard(game, room) {
@@ -1482,7 +1507,7 @@
     b.selected = sel;
     const dt = $("demand-text");
     if (dt) dt.textContent = b.demandWord ? b.demandWord.en : "…";
-    renderDuelActor(game.status === "over" ? ((game.last && game.last.by) || game.turn || "host") : game.turn);
+    renderDuelActor(game.status === "over" ? "" : game.turn);
     renderMonsterHp();
     if (b.monsterHp > 0) syncArenaMood(b);
     renderDuelBoard(game);
@@ -1536,7 +1561,7 @@
     b.enragedShown = false;
     $("demand-bubble").classList.remove("is-pop");
     $("demand-text").textContent = b.demandWord ? b.demandWord.en : "…";
-    renderDuelActor(game.status === "over" ? ((game.last && game.last.by) || game.turn || "host") : game.turn);
+    renderDuelActor(game.status === "over" ? "" : game.turn);
     renderMonsterHp();
     renderDuelBoard(game);
     const intro = $("battle-intro");
@@ -1641,9 +1666,11 @@
     renderHand();
     updateHandButtons();
     const heroFighter = $("hero-fighter"), monsterFighter = $("monster-fighter"), arena = $("arena");
+    const myRole = online.role === "guest" ? "guest" : "host";
+    const actorFighter = by === myRole ? heroFighter : $("rival-fighter");
     const color = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
     if (last.correct) {
-      pulseClass(heroFighter, "is-slashing", 540);
+      pulseClass(actorFighter, "is-slashing", 540);
       SFX.play("shoot");
       setTimeout(() => {
         if (battle !== b) return;
@@ -1670,9 +1697,9 @@
         if (battle !== b) return;
         SFX.play("hit");
         SFX.play("danger");
-        pulseClass(heroFighter, "is-hurt", 640);
+        pulseClass(actorFighter, "is-hurt", 640);
         pulseClass(arena, "is-danger", 580);
-        spawnHurtBurst();
+        spawnHurtBurst(by !== myRole);
         renderDuelBoard(game);
       }, 300);
     }
@@ -1695,7 +1722,7 @@
           addFx('<div class="death-ring" style="--x:73%;--y:47%;--color:#5ff0ff"></div>', 820);
           spawnSparks({ count: 36, x: 73, y: 48, spread: 165, colors: ["#ffd166", "#ff5ce1", "#5ff0ff", "#ffffff"] });
         } else {
-          const hf = $("hero-fighter");
+          const hf = last.by === myRole ? $("hero-fighter") : $("rival-fighter");
           if (hf) { hf.classList.remove("is-hurt", "is-slashing"); void hf.offsetWidth; hf.classList.add("is-defeated"); }
           SFX.play("lose");
         }
@@ -1940,7 +1967,10 @@
     if (removeRemote && o.ref) {
       try {
         if (o.role === "host") o.ref.remove();
-        else o.ref.child("guest").remove();
+        else {
+          o.ref.child("guest").remove();
+          o.ref.child("votes/guest").remove();
+        }
       } catch (e) { /* ignore */ }
     }
     const wasBattle = !!(battle && battle.online);
@@ -1970,21 +2000,53 @@
     SFX.play("nope");
   }
 
-  function duelHostSetLevel(levelId) {
-    if (!online || online.role !== "host") return;
+  function duelVoteFor(role, room) {
+    const id = room && room.votes && room.votes[role];
+    return id && D.levelById(id) ? id : "";
+  }
+  function duelVotesInfo(room) {
+    const r = room || {};
+    const host = duelVoteFor("host", r);
+    const guest = duelVoteFor("guest", r);
+    const fallbackId = D.levelById(r.levelId) ? r.levelId : sortedLevels()[0].id;
+    if (host && guest && host === guest) return { host, guest, agreed: true, split: false, levelId: host, fallbackId };
+    if (host && guest) return { host, guest, agreed: false, split: true, levelId: "", fallbackId };
+    if (host) return { host, guest: "", agreed: false, split: false, levelId: host, fallbackId };
+    if (guest) return { host: "", guest, agreed: false, split: false, levelId: guest, fallbackId };
+    return { host: "", guest: "", agreed: false, split: false, levelId: fallbackId, fallbackId };
+  }
+  function duelChosenLevelId(room) {
+    const info = duelVotesInfo(room);
+    if (info.host && info.guest) {
+      if (info.host === info.guest) return info.host;
+      return Math.random() < 0.5 ? info.host : info.guest;
+    }
+    return info.host || info.guest || info.fallbackId;
+  }
+  function duelVoteLevel(levelId) {
+    if (!online || !online.ref) return;
     const lv = D.levelById(levelId);
     if (!lv) return;
+    if (online.room && online.room.game) return;
+    const role = online.role === "guest" ? "guest" : "host";
     SFX.play("click");
-    online.ref.update({ levelId: lv.id, updated: Date.now() }).catch(() => toast("Could not update the level — check your connection."));
+    const patch = { updated: Date.now() };
+    patch["votes/" + role] = lv.id;
+    try {
+      online.ref.update(patch).catch(() => toast("Could not send your vote — check your connection."));
+    } catch (e) {
+      toast("Could not send your vote — check your connection.");
+    }
   }
 
-  function startDuelRound() {
+  function startDuelRound(preferredLevelId) {
     if (!online || online.role !== "host") return;
     const room = online.room || {};
     const guestHere = !!(room.guest && room.guest.here);
     if (!guestHere) { toast("Waiting for an opponent to join."); return; }
-    const sel = $("duel-level-select");
-    const chosenId = sel && D.levelById(sel.value) ? sel.value : room.levelId;
+    const chosenId = preferredLevelId && D.levelById(preferredLevelId)
+      ? preferredLevelId
+      : duelChosenLevelId(room);
     const level = D.levelById(chosenId) || sortedLevels()[0];
     const round = Math.max(Math.floor(Number(room.round) || 0), Math.floor(Number(room.game && room.game.round) || 0)) + 1;
     duelHostDeck = { round, deck: [], lastId: null };
@@ -2138,6 +2200,7 @@
         renderDuelOverlay();
         return;
       }
+      try { await ref.child("votes/guest").remove(); } catch (e) { /* ignore */ }
       duelWorking = false;
       await attachDuelRoom(code, "guest", room);
     } catch (e) {
@@ -2354,6 +2417,7 @@
         return guest;
       });
       if (!tx || !tx.committed) return false;
+      try { await ref.child("votes/guest").remove(); } catch (e) { /* ignore */ }
       const joinedRoom = Object.assign({}, room, { guest });
       await attachDuelRoom(code, "guest", joinedRoom, { quick: true });
       return true;
@@ -2602,7 +2666,7 @@
     const savedBtn = saved ? `<button class="btn ghost" type="button" data-duel-action="rejoin">↻ Rejoin room ${esc(saved.code)}</button>` : "";
     return `<p class="eyebrow">Turn-based online</p>
       <h2 id="duel-title">Word Duel</h2>
-      <p class="modal-line">Take turns with a friend on two devices. Correct flips hit the monster and pass the turn; wrong flips cost a heart. The host picks the level.</p>
+      <p class="modal-line">Take turns with a friend on two devices. Correct flips hit the monster and pass the turn; wrong flips cost a heart. Once you're connected, both players vote for the level and the host starts the duel.</p>
       <div class="duel-name-row">
         <label for="duel-name-input">Your name</label>
         <input id="duel-name-input" class="name-input" maxlength="16" placeholder="Wordrunner" autocomplete="nickname" spellcheck="false" value="${esc(state.name || "")}">
@@ -2698,29 +2762,76 @@
     </div>`;
   }
 
+  function duelLevelTitle(levelId) {
+    const lv = D.levelById(levelId);
+    return lv ? lv.title.replace(/^Boss · /, "") : "";
+  }
+
+  function duelVoteCardHTML(role, room, info) {
+    const voteId = info[role];
+    const lv = voteId ? D.levelById(voteId) : null;
+    const me = online && role === online.role;
+    const here = !!(room[role] && room[role].here);
+    const label = lv
+      ? esc(lv.title.replace(/^Boss · /, ""))
+      : (here ? "No vote yet" : "Waiting to join");
+    const sub = lv
+      ? esc((lv.kind === "boss" ? "Boss" : "Lv " + lv.n) + " · " + lv.ru)
+      : (here ? "Pick a level below" : "Not connected");
+    return `<div class="duel-vote-card${lv ? " has-vote" : ""}${me ? " is-me" : ""}${here ? " is-here" : " is-empty"}">
+      <small>${role === "host" ? "P1 · Host" : "P2 · Guest"}${me ? " · you" : ""}</small>
+      <b>${label}</b>
+      <span>${sub}</span>
+    </div>`;
+  }
+
   function duelLobbyHTML() {
     const room = duelRoom();
     const isHost = online.role === "host";
     const guestHere = !!(room.guest && room.guest.here);
     const hostHere = !!(room.host && room.host.here);
-    const level = D.levelById(room.levelId) || sortedLevels()[0];
-    let picker = "";
-    if (isHost) {
-      const opts = sortedLevels().map(lv =>
-        `<option value="${lv.id}"${lv.id === level.id ? " selected" : ""}>${lv.kind === "boss" ? "Boss " : "Level "}${lv.n} · ${esc(lv.title.replace(/^Boss · /, ""))} — ${esc(lv.ru)}</option>`
-      ).join("");
-      picker = `<label class="duel-pick-label" for="duel-level-select">Host picks the level</label>
-        <select id="duel-level-select" class="duel-select">${opts}</select>`;
+    const info = duelVotesInfo(room);
+    const myVote = info[online.role === "guest" ? "guest" : "host"];
+    const selectId = myVote || info.host || info.guest || info.fallbackId;
+    const opts = sortedLevels().map(lv =>
+      `<option value="${lv.id}"${lv.id === selectId ? " selected" : ""}>${lv.kind === "boss" ? "Boss " : "Level "}${lv.n} · ${esc(lv.title.replace(/^Boss · /, ""))} — ${esc(lv.ru)}</option>`
+    ).join("");
+    const picker = `<label class="duel-pick-label" for="duel-level-select">${myVote ? "Change your level vote" : "Vote for the level"}</label>
+      <select id="duel-level-select" class="duel-select">${opts}</select>`;
+    const hostTitle = info.host ? duelLevelTitle(info.host) : "";
+    const guestTitle = info.guest ? duelLevelTitle(info.guest) : "";
+    let voteLine;
+    if (info.agreed) voteLine = `Both players voted ${hostTitle} — ready to start!`;
+    else if (info.split) voteLine = `Votes split: Host → ${hostTitle}, Guest → ${guestTitle}. The host's start picks one of the two at random.`;
+    else if (info.host) voteLine = guestHere
+      ? `Host voted ${hostTitle}. Guest can vote too — or the host can start.`
+      : `Host voted ${hostTitle}. Waiting for an opponent to join…`;
+    else if (info.guest) voteLine = hostHere
+      ? `Guest voted ${guestTitle}. Host can vote too — or start with this level.`
+      : `Guest voted ${guestTitle}. Waiting for the host to return…`;
+    else voteLine = guestHere
+      ? "Both players are connected — vote for a level!"
+      : "Share the room code with a friend. You can already vote for a level while you wait.";
+    let preview;
+    if (info.split) {
+      const hostLevel = D.levelById(info.host) || sortedLevels()[0];
+      const guestLevel = D.levelById(info.guest) || sortedLevels()[0];
+      preview = `<div class="duel-vote-previews">
+        <div class="duel-vote-preview"><span class="duel-vote-tag host">Host vote</span>${duelLevelPreviewHTML(hostLevel)}</div>
+        <div class="duel-vote-preview"><span class="duel-vote-tag guest">Guest vote</span>${duelLevelPreviewHTML(guestLevel)}</div>
+      </div>`;
     } else {
-      picker = `<div class="duel-pick-label">Host picks the level</div>`;
+      const level = D.levelById(info.levelId) || sortedLevels()[0];
+      preview = duelLevelPreviewHTML(level);
     }
+    const startLabel = info.split ? "Start duel (random vote) ⚔" : "Start duel ⚔";
     const foot = isHost
-      ? `<button class="btn primary" type="button" data-duel-action="start"${guestHere ? "" : " disabled"}>${guestHere ? "Start duel ⚔" : "Waiting for opponent…"}</button>
+      ? `<button class="btn primary" type="button" data-duel-action="start"${guestHere ? "" : " disabled"}>${guestHere ? startLabel : "Waiting for opponent…"}</button>
          <button class="btn ghost" type="button" data-duel-action="leave">Leave room</button>`
       : `<button class="btn ghost" type="button" data-duel-action="leave">Leave room</button>`;
     const status = isHost
-      ? (guestHere ? "Opponent connected. Pick a level and start when you're both ready." : "Share the room code with a friend. Waiting for them to join…")
-      : (hostHere ? "Waiting for the host to choose a level and start…" : "Host disconnected — waiting for the host to return…");
+      ? (guestHere ? "Opponent connected. Vote for the level, then start when you're both ready." : "Share the room code with a friend. Waiting for them to join…")
+      : (hostHere ? "Connected. Vote for the level and wait for the host to start." : "Host disconnected — waiting for the host to return…");
     return `<p class="eyebrow">${isHost ? "You are the host" : "You joined as guest"}</p>
       <h2 id="duel-title">Duel room</h2>
       <div class="duel-code-row">
@@ -2729,9 +2840,14 @@
       </div>
       <p class="modal-line duel-share">${status}</p>
       <div class="duel-seats">${duelSeatHTML("host", room)}${duelSeatHTML("guest", room)}</div>
+      <div class="duel-votes">
+        ${duelVoteCardHTML("host", room, info)}
+        ${duelVoteCardHTML("guest", room, info)}
+      </div>
       <div class="duel-level-box">
         ${picker}
-        ${duelLevelPreviewHTML(level)}
+        <p class="duel-vote-line">${esc(voteLine)}</p>
+        ${preview}
         <p class="duel-rules">Turns alternate. Correct flip: +1 hit, 1 monster damage. Wrong flip: lose 1 heart and the turn passes. Monster defeated or opponent out of hearts ends the duel; more hits wins (final hit breaks a tie).</p>
       </div>
       <div class="modal-actions">${foot}</div>`;
@@ -3298,8 +3414,10 @@
     spawnSparks({ count: o.killed ? 28 : 16, x, y, spread: o.killed ? 145 : 105, colors: [o.color, "#ffffff", "#ffd166"] });
   }
 
-  function spawnHurtBurst() {
-    spawnSparks({ count: 10, xRange: [10, 26], yRange: [40, 74], spread: 70, colors: ["#ff5a72", "#ffb3c0", "#ffffff"] });
+  function spawnHurtBurst(forRival) {
+    const xRange = forRival ? [24, 42] : [10, 26];
+    const yRange = forRival ? [26, 52] : [40, 74];
+    spawnSparks({ count: 10, xRange, yRange, spread: 70, colors: ["#ff5a72", "#ffb3c0", "#ffffff"] });
   }
 
   function startMonsterDeath(b) {
@@ -3745,11 +3863,11 @@
         else if (action === "copy") copyDuelCode();
         else if (action === "start") { SFX.play("click"); startDuelRound(); }
         else if (action === "leave") leaveDuelRoom(true);
-        else if (action === "rematch") startDuelRound();
+        else if (action === "rematch") startDuelRound(online && online.room && online.room.game ? online.room.game.levelId : null);
         else if (action === "to-lobby") duelBackToLobby();
       });
       duelContent.addEventListener("change", e => {
-        if (e.target && e.target.id === "duel-level-select") duelHostSetLevel(e.target.value);
+        if (e.target && e.target.id === "duel-level-select") duelVoteLevel(e.target.value);
       });
       duelContent.addEventListener("keydown", e => {
         if (e.key !== "Enter" || !e.target) return;

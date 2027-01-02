@@ -117,7 +117,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
 - [ ] Optional follow-up: play through all 30 levels including all 6 bosses and reach 144/144 mastered words (loop/boss pool verified by code, not by a full playthrough test).
-- [ ] Online Word Duel manual two-device check: create/join 4-char room, host level picker, alternating turns, heart loss, disconnect/rejoin, rematch, leave (code + `node --check` only; not browser-tested here).
+- [ ] Online Word Duel manual two-device check: create/join 4-char room, both players vote for level (agree / split random tie-break), alternating turns, fixed hero + rival positions, heart loss, disconnect/rejoin, rematch, leave (code + `node --check` only; not browser-tested here).
 - [ ] GitHub Pages push to `main` + live URL check.
 
 ## 10. Progress log
@@ -227,3 +227,8 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Level titles are now shown more clearly: Study filter chips use each level's title (`Lv 21 · Circuit Bazaar`, tooltip shows topic + English), Study meta line shows `Lv · Title · Topic`, alongside existing map/briefing/battle titles. Every new level has its own title and story line.
 - Explained the app name: «Слово» (Slovo) = "word" in Russian — added to Story Chapter 1, Study header eyebrow, Help modal, the `Слово` word card note, Act VI/boss copy and final clear line. Added 2 achievements (`sky_breaker`, `first_word`, total 17) and updated Living Lexicon to 144 words.
 - Bumped `APP_VERSION` to `1.3.0`, `APP_UPDATED` to `2 Jan 2027, 5:57AM`, service-worker cache to `saraapp-shell-v39`; updated GUIDE.md and `data/todos.js`.
+
+### 2027-01-02 — Step 24: Duel fixed side-by-side rival + level voting
+- Duel arena now renders **both heroes at once** in fixed positions: your own hero stays in the foreground on the left (slightly narrowed in duel mode, same spot every match, whether you are host or guest), and the opponent's hero stands just to the right/behind you (about 25% from the left desktop / 23.5% phone), higher (bottom 14% desktop, 18% phone) and smaller (~60% height) so they read as further away. Neither swaps sides or replaces the other when turns change; only the active turn's nameplate/fighter glows. Attack/slash, hurt and defeat animations target the acting hero; opponent hurt sparks appear near the rival.
+- Lobby level selection changed from host-only to **level voting** for both connected players: each player's selection is stored in `slovoDuelRooms/<CODE>/votes/{host,guest}`. Both see vote cards for Host and Guest plus a live vote line; when votes match that level is previewed and used, when split both voted levels are previewed side by side and the host's Start picks one of the two at random (button reads "Start duel (random vote) ⚔"). One vote alone is used when the host starts. A newly joining guest clears any stale guest vote. Rematch replays the same level; "Change level" returns to the vote lobby. Menu/help/docs copy updated.
+- Bumped `APP_VERSION` to `1.4.0`, `APP_UPDATED` to `2 Jan 2027, 6:04AM`, service-worker cache to `saraapp-shell-v40`; updated GUIDE.md and `data/todos.js`.

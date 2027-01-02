@@ -157,7 +157,7 @@ window.APPS = [
       { t: "Reset hidden in Help → Settings → Danger zone with typed phrase + final confirm; Story and Reset removed from map toolbar", done: true },
       { t: "Semi-transparent glass panels and flip cards so the starry sky shows through", done: true },
       { t: "Help (?) modal shows app version and last-updated date at the bottom", done: true },
-      { t: "Online turn-based Word Duels: 4-char room code, host picks level, presence/rejoin, rematch and disconnect handling (Firebase slovoDuelRooms)", done: true },
+      { t: "Online turn-based Word Duels: 4-char room code, both connected players vote for the level (random tie-break), fixed own-hero + smaller rival beside/behind you in the arena, presence/rejoin, rematch and disconnect handling (Firebase slovoDuelRooms)", done: true },
       { t: "Romanized words setting (show “Slovo” with «слово» on cards and word chips; saved and kept across reset)", done: true },
       { t: "Performance pass: light low-power sky/FX, no backdrop blur, cleaner map/study renders, snappier battle turns and cache-first service worker", done: true },
       { t: "Flat neon UI with solid panels and buttons plus a subtle top reflection (gradients removed from decorative surfaces)", done: true },

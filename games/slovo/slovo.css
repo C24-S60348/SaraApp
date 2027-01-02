@@ -862,6 +862,59 @@ kbd {
 .hero-fighter.is-defeated { animation: heroFall .8s ease-in forwards; }
 .hero-fighter.is-defeated svg { filter: grayscale(.7) brightness(.6); }
 
+/* duel: opponent stands fixed beside/behind you, a little higher and smaller (further back) */
+.screen-battle.is-duel .hero-side { left: 1%; width: 30%; max-width: 280px; }
+.rival-side {
+  position: absolute;
+  left: 25.5%;
+  bottom: 14%;
+  width: 21%;
+  max-width: 195px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  opacity: .86;
+  filter: saturate(.94);
+  transition: opacity .2s, filter .2s, border-color .2s, box-shadow .2s;
+}
+.rival-side[hidden] { display: none; }
+.rival-side .nameplate {
+  max-width: 100%;
+  padding: 3px 9px;
+  background: rgba(8, 10, 32, .76);
+  border-color: rgba(255, 107, 235, .3);
+}
+.rival-side .nameplate b,
+.rival-side .nameplate small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rival-side .nameplate b { font-size: .66rem; }
+.rival-side .nameplate small { font-size: .46rem; color: var(--magenta); }
+.rival-fighter {
+  height: clamp(90px, 19vh, 160px);
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 92%;
+}
+.rival-fighter svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .45));
+  animation: heroIdle 4.2s ease-in-out infinite;
+}
+.rival-fighter.is-slashing { animation: heroSlash .5s cubic-bezier(.2, .8, .2, 1); }
+.rival-fighter.is-hurt { animation: heroHurt .55s ease-out; }
+.rival-fighter.is-hurt svg { filter: drop-shadow(0 0 18px rgba(255, 80, 110, .85)); }
+.rival-fighter.is-defeated { animation: heroFall .8s ease-in forwards; }
+.rival-fighter.is-defeated svg { filter: grayscale(.7) brightness(.6); }
+.rival-side.is-turn { opacity: 1; filter: none; }
+.rival-side.is-turn .nameplate { border-color: rgba(255, 107, 235, .8); box-shadow: 0 0 14px rgba(255, 107, 235, .26); }
+.hero-side.is-turn .nameplate { border-color: rgba(95, 240, 255, .8); box-shadow: 0 0 14px rgba(95, 240, 255, .26); }
+
 .monster-side {
   position: absolute;
   right: 2%;
@@ -1982,6 +2035,42 @@ kbd {
 .duel-seat-info b { font-size: .82rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .duel-seat-info span { font-size: .58rem; color: var(--muted); }
 .duel-seat.is-here .duel-seat-info span { color: var(--mint); }
+.duel-votes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.duel-vote-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .05);
+  text-align: left;
+}
+.duel-vote-card.is-me { border-color: rgba(95, 240, 255, .5); }
+.duel-vote-card.has-vote { background: rgba(95, 240, 255, .09); border-color: rgba(95, 240, 255, .45); }
+.duel-vote-card:nth-child(2).has-vote { background: rgba(255, 107, 235, .09); border-color: rgba(255, 107, 235, .45); }
+.duel-vote-card.is-empty { border-style: dashed; opacity: .72; }
+.duel-vote-card small { font-size: .46rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); }
+.duel-vote-card:nth-child(2) small { color: var(--magenta); }
+.duel-vote-card b { font-size: .78rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.duel-vote-card span { font-size: .58rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.duel-vote-line { margin: 0 0 8px; font-size: .68rem; line-height: 1.4; color: var(--mint); }
+.duel-vote-previews { display: grid; gap: 6px; }
+.duel-vote-preview { padding: 7px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); }
+.duel-vote-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  font-size: .5rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.duel-vote-tag.host { color: var(--cyan); border-color: rgba(95, 240, 255, .5); background: rgba(95, 240, 255, .1); }
+.duel-vote-tag.guest { color: var(--magenta); border-color: rgba(255, 107, 235, .5); background: rgba(255, 107, 235, .1); }
 .duel-level-box { padding: 10px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); margin-bottom: 4px; }
 .duel-pick-label { display: block; margin-bottom: 5px; }
 .duel-select { width: 100%; margin-bottom: 8px; padding: 8px 10px; border-radius: 5px; border: 1px solid var(--line); background: rgba(14, 19, 62, .9); color: #fff; font: inherit; font-size: .82rem; font-weight: 700; outline: none; }
@@ -2063,6 +2152,12 @@ kbd {
   .hud-chip.combo { min-width: 70px; }
   .arena { border-radius: 8px; min-height: 260px; }
   .hero-side { left: 1%; width: 36%; }
+  .screen-battle.is-duel .hero-side { left: 0; width: 29%; max-width: none; }
+  .rival-side { left: 23.5%; bottom: 18%; width: 20.5%; max-width: 104px; }
+  .rival-fighter { height: clamp(76px, 14vh, 108px); }
+  .rival-side .nameplate { padding: 2px 6px; }
+  .rival-side .nameplate b { font-size: .56rem; }
+  .rival-side .nameplate small { font-size: .4rem; }
   .monster-side { right: 1%; width: 55%; }
   .nameplate { padding: 3px 9px; }
   .nameplate b { font-size: .68rem; }
@@ -2223,11 +2318,11 @@ kbd {
 @media (max-width: 760px), (prefers-reduced-motion: reduce) {
   .ambient-glow, .story-orbit::before, .blade-aura .ring, .blade-aura .spark,
   .arena-sky, .arena-sky::after, .arena-grid,
-  .hero-fighter svg, .monster-fighter svg, .bonus-icon, .reward-icon,
+  .hero-fighter svg, .rival-fighter svg, .monster-fighter svg, .bonus-icon, .reward-icon,
   .level-node.is-next, .story-orbit span {
     animation: none !important;
   }
-  .hero-fighter svg, .monster-fighter svg, .hero-art svg, .hero-choice svg,
+  .hero-fighter svg, .rival-fighter svg, .monster-fighter svg, .hero-art svg, .hero-choice svg,
   .hp-art svg, .node-art svg, .blade-hero svg, .brief-art svg, .reward-hero svg {
     filter: none;
   }
@@ -2238,6 +2333,7 @@ kbd {
   .hand-hint { display: none; }
   .fcard.hand-card { height: clamp(108px, 19vh, 152px); }
   .hero-fighter, .monster-fighter { height: clamp(120px, 28vh, 205px); }
+  .rival-fighter { height: clamp(72px, 16vh, 112px); }
   .demand-sub { display: none; }
   .arena { min-height: 220px; }
   .battle-intro small { display: none; }
@@ -2255,6 +2351,11 @@ kbd {
   .arena { min-height: 150px; border-radius: 6px; }
   .hero-fighter, .monster-fighter { height: clamp(92px, 30vh, 140px); }
   .hero-side, .monster-side { bottom: 1%; }
+  .screen-battle.is-duel .hero-side { left: 0; width: 28%; max-width: none; }
+  .rival-side { left: 22%; bottom: 15%; width: 20%; max-width: 120px; }
+  .rival-fighter { height: clamp(58px, 20vh, 88px); }
+  .rival-side .nameplate b { font-size: .54rem; }
+  .rival-side .nameplate small { font-size: .38rem; }
   .demand-bubble { padding: 3px 8px; }
   .demand-label { display: none; }
   .demand-text { font-size: .95rem; }
