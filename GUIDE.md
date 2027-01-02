@@ -1,3 +1,9 @@
+# Response Style (Token Saving)
+- Apply the fix directly; skip explanations unless asked.
+- After making changes, reply with at most one short summary line.
+- Omit caveat lists unless a change will break existing behavior.
+- Do not re-read files or re-verify edits unless a tool call fails.
+
 # Beginner guide
 
 ## What is this?
