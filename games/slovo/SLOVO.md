@@ -185,3 +185,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Wired the **Dungeon/Play** map button to open the briefing for the next level (or the last level for replay).
 - Story intro is no longer shown on launch; it opens once from the first **Dungeon/Play** press (reset returns to hero select). Launch goes straight to the map (or hero select on a fresh/reset state).
 - Bumped `APP_VERSION` to `1.1.2`, `APP_UPDATED` to `2 Jan 2027, 5:10AM`, service-worker cache to `saraapp-shell-v31`.
+
+### 2027-01-02 — Step 17: Remove card footer label
+- Removed the `Russian · Level N` footer from all flip/answer cards (front face) and made the Study meta tag show only the level number.
+- Bumped `APP_VERSION` to `1.1.3`, `APP_UPDATED` to `2 Jan 2027, 5:23AM`, service-worker cache to `saraapp-shell-v32`.

@@ -999,7 +999,6 @@
         <span class="card-rune" aria-hidden="true">✦</span>
         <span class="card-word">${esc(w.ru)}</span>
         ${romanHTML(w)}
-        <span class="card-foot">Russian · Level ${w.lvl}</span>
       </div>
       <div class="fcard-face back">
         <span class="card-stamp" aria-hidden="true"></span>
@@ -1043,7 +1042,7 @@
     const card = $("study-card");
     if (card) card.addEventListener("click", toggleStudyFlip);
     $("study-count").textContent = `${study.index + 1} / ${list.length}`;
-    $("study-level-tag").textContent = `Level ${w.lvl} · ${ruForWordLevel(w.lvl)}`;
+    $("study-level-tag").textContent = String(w.lvl);
     const speak = $("study-speak");
     if (speak) {
       speak.hidden = !canSpeak;
