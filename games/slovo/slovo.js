@@ -19,6 +19,7 @@
   const DUEL_ROOT = "slovoDuelRooms";
   const DUEL_LOBBY = DUEL_ROOT + "/LOBB/rooms";
   const DUEL_LOBBY_TTL = 20 * 60 * 1000;
+  const DUEL_QUICK_WAIT = 8000;
   const DUEL_SAVE_KEY = "saraapp-slovo-duel-room";
   const DUEL_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const HAND_HINT_DEFAULT = '<kbd>◀</kbd> <kbd>▶</kbd> choose card <span>·</span> <kbd>Space</kbd> flip &amp; cast';
@@ -45,7 +46,11 @@
   let duelMenuMsg = "";
   let duelMenuBad = false;
   let duelWorking = false;
-  let duelView = "menu"; // menu | lobby | searching
+  let duelView = "menu"; // menu | searching | bot-offer
+  let duelBotOfferMsg = "";
+  let duelSearch = null;
+  let duelQuickGen = 0;
+  let duelSkipRooms = {};
   let duelLobbyEntries = {};
   let duelLobbyLoading = false;
   let duelLobbyErr = "";
@@ -1274,6 +1279,7 @@
           hostName: cleanName(e.hostName) || "Host",
           hero: ART.HEROES.some(h => h.id === e.hero) ? e.hero : ART.HEROES[0].id,
           levelId: D.levelById(e.levelId) ? e.levelId : sortedLevels()[0].id,
+          quick: !!e.quick,
           createdAt: Number(e.createdAt) || 0,
           updatedAt: Number(e.updatedAt || e.createdAt) || 0
         };
@@ -1299,7 +1305,7 @@
       const hero = ART.HEROES.some(h => h.id === host.hero) ? host.hero : (state.hero || ART.HEROES[0].id);
       const levelId = D.levelById(room.levelId) ? room.levelId : "l1";
       if (!o.lobbyCreatedAt) o.lobbyCreatedAt = Number(room.created) || Date.now();
-      entry = { hostName, hero, levelId, createdAt: o.lobbyCreatedAt, updatedAt: Date.now() };
+      entry = { hostName, hero, levelId, quick: !!o.quick, createdAt: o.lobbyCreatedAt, updatedAt: Date.now() };
       sig = [hostName, hero, levelId].join("|");
     }
     if (!force && sig === o.lobbySig) return;
@@ -1496,6 +1502,7 @@
     battleToken++;
     battle = b;
     duelAnimating = false;
+    if (online.botTimer) { clearTimeout(online.botTimer); online.botTimer = null; }
     online.pendingSeq = null;
     closeOverlays();
     const sb = $("screen-battle");
@@ -1503,7 +1510,7 @@
     const board = $("duel-board");
     if (board) board.hidden = false;
     const heroFighter = $("hero-fighter"), monsterFighter = $("monster-fighter"), arena = $("arena");
-    $("hud-act").textContent = `DUEL · ${online.code}`;
+    $("hud-act").textContent = online.bot ? "DUEL · BOT" : `DUEL · ${online.code}`;
     $("hud-level-title").textContent = level.title;
     if (heroFighter) heroFighter.className = "hero-fighter";
     if (monsterFighter) {
@@ -1529,7 +1536,7 @@
         intro.hidden = true;
         intro.classList.remove("is-leaving");
       } else {
-        $("battle-intro-tag").textContent = `Word Duel · Room ${online.code}`;
+        $("battle-intro-tag").textContent = online.bot ? "Word Duel · vs Byte Bot" : `Word Duel · Room ${online.code}`;
         $("battle-intro-title").textContent = `${duelName("host")} vs ${duelName("guest")}`;
         $("battle-intro-sub").textContent = `${level.title} · ${game.monsterMaxHp} monster HP · ${D.BASE_HP} hearts each. Correct flip deals 1 damage; wrong flip costs a heart. Turns alternate.`;
         intro.hidden = false;
@@ -1555,6 +1562,7 @@
       syncDuelFull(game);
       SFX.play("go");
       flushDuelMove();
+      scheduleBotTurn();
       return;
     }
     duelAnimating = true;
@@ -1577,6 +1585,7 @@
         }
         updateHandButtons();
         flushDuelMove();
+        scheduleBotTurn();
       }, 240);
     }, 900);
   }
@@ -1690,6 +1699,7 @@
         syncDuelFull(game);
         updateHandButtons();
         flushDuelMove();
+        scheduleBotTurn();
       }
     }, finishDelay);
   }
@@ -1709,6 +1719,7 @@
 
   function showDuelResultOverlay() {
     if (!online) return;
+    if (online.botTimer) { clearTimeout(online.botTimer); online.botTimer = null; }
     const g = online.room && online.room.game;
     if (!g || g.status !== "over") return;
     const first = !online.showResult;
@@ -1836,6 +1847,20 @@
     const prevG = o.game;
     const first = o.firstRoom;
     o.firstRoom = false;
+    if (o.quick && o.role === "host" && !o.bot) {
+      syncDuelLobbyEntry();
+      const quickGuestHere = !!(o.room.guest && o.room.guest.here);
+      if (quickGuestHere || g) {
+        clearQuickTimeout();
+        stopQuickWatcher();
+      } else if (!g) {
+        if (!duelSearch) duelSearch = { ref: null, handler: null, timeout: null, switching: false };
+        if (!duelSearch.timeout) armQuickTimeout(DUEL_QUICK_WAIT, "No random player is online right now.");
+        if (!duelSearch.ref) watchQuickLobby();
+      }
+      if (quickGuestHere) maybeQuickStart(o);
+    }
+    if (g && o.quick) endQuickSearch();
     if (o.role === "host") {
       const guestHere = !!(room.guest && room.guest.here);
       if (battle && battle.online && guestHere && o.leftNotice) {
@@ -1892,6 +1917,10 @@
   function teardownDuel(removeRemote, showMenu) {
     const o = online;
     if (!o) return;
+    duelQuickGen++;
+    endQuickSearch();
+    if (o.botTimer) { clearTimeout(o.botTimer); o.botTimer = null; }
+    if (o.quickStartTimer) { clearTimeout(o.quickStartTimer); o.quickStartTimer = null; }
     o.queuedMove = null;
     online = null;
     clearDuelSaved();
@@ -1910,6 +1939,7 @@
     if (wasBattle) enterMap();
     else closeOverlays();
     if (showMenu) {
+      duelView = "menu";
       duelMenuMsg = "";
       duelMenuBad = false;
       openOverlay("overlay-duel");
@@ -2017,8 +2047,10 @@
 
   function openDuelMenu() {
     if (duelWorking) return;
+    duelView = "menu";
     duelMenuMsg = "";
     duelMenuBad = false;
+    duelSkipRooms = {};
     renderDuelOverlay();
     openOverlay("overlay-duel");
     SFX.play("click");
@@ -2146,11 +2178,15 @@
     }
   }
 
-  async function attachDuelRoom(code, role, room) {
+  async function attachDuelRoom(code, role, room, opts) {
+    const options = opts || {};
     const o = {
       code, role, ref: null, db: null, offs: [], room: room || null,
       game: null, connected: true, everConnected: false, pendingSeq: null, queuedMove: null,
-      firstRoom: true, showResult: false, leftNotice: false, leftName: ""
+      firstRoom: true, showResult: false, leftNotice: false, leftName: "",
+      quick: !!options.quick, bot: false, public: !!options.public,
+      lobbyRef: null, lobbySig: "", lobbyCreatedAt: 0, lobbyHeartbeat: null,
+      quickStartTimer: null, botTimer: null
     };
     online = o;
     saveDuelRoom({ code, role });
@@ -2162,6 +2198,18 @@
       if (online === o) online = null;
       clearDuelSaved();
       throw e;
+    }
+    if (online !== o) return;
+    if (o.public && role === "host") {
+      try {
+        o.lobbyRef = o.db.ref(DUEL_LOBBY + "/" + code);
+        o.lobbyRef.onDisconnect().remove();
+        syncDuelLobbyEntry(true);
+        o.lobbyHeartbeat = setInterval(() => syncDuelLobbyEntry(true), 5 * 60 * 1000);
+        o.offs.push(() => { try { clearInterval(o.lobbyHeartbeat); } catch (e) { /* ignore */ } });
+        o.offs.push(() => { try { o.lobbyRef.onDisconnect().cancel(); } catch (e) { /* ignore */ } });
+        o.offs.push(() => { removeDuelLobbyEntry(o.db, code); });
+      } catch (e) { /* ignore */ }
     }
     if (!$("overlay-duel").hidden) renderDuelOverlay();
     const meRef = o.ref.child(role + "/here");
@@ -2212,6 +2260,332 @@
     }
   }
 
+  // ---------- Quick Play matchmaking + bot fallback ----------
+  function clearQuickTimeout() {
+    if (duelSearch && duelSearch.timeout) {
+      clearTimeout(duelSearch.timeout);
+      duelSearch.timeout = null;
+    }
+  }
+  function stopQuickWatcher() {
+    if (!duelSearch || !duelSearch.ref || !duelSearch.handler) return;
+    try { duelSearch.ref.off("value", duelSearch.handler); } catch (e) { /* ignore */ }
+    duelSearch.ref = null;
+    duelSearch.handler = null;
+  }
+  function endQuickSearch() {
+    clearQuickTimeout();
+    stopQuickWatcher();
+    duelSearch = null;
+  }
+  function maybeQuickStart(o) {
+    if (!o || !o.quick || o.bot || o.role !== "host") return;
+    const room = o.room || {};
+    if (room.game || !(room.guest && room.guest.here)) return;
+    if (o.quickStartTimer) return;
+    o.quickStartTimer = setTimeout(() => {
+      o.quickStartTimer = null;
+      if (online !== o || o.bot || o.role !== "host" || !o.quick) return;
+      const cur = o.room || {};
+      if (cur.game || !(cur.guest && cur.guest.here)) return;
+      startDuelRound();
+    }, 650);
+  }
+  function armQuickTimeout(ms, message, forGuest) {
+    if (!duelSearch) duelSearch = { ref: null, handler: null, timeout: null, switching: false };
+    clearQuickTimeout();
+    duelSearch.timeout = setTimeout(() => {
+      if (duelSearch) duelSearch.timeout = null;
+      if (!online || !online.quick || online.bot) return;
+      if (forGuest) {
+        if (online.role !== "guest") return;
+      } else if (online.role !== "host") return;
+      const room = online.room || {};
+      if (room.game) return;
+      if (!forGuest && room.guest && room.guest.here) return;
+      offerQuickBot(message || "No random player is online right now.");
+    }, ms);
+  }
+  function watchQuickLobby() {
+    if (!online || !online.db || online.role !== "host" || !online.quick) return;
+    stopQuickWatcher();
+    if (!duelSearch) duelSearch = { ref: null, handler: null, timeout: null, switching: false };
+    const ref = online.db.ref(DUEL_LOBBY);
+    const handler = snap => {
+      if (!online || !online.quick || online.role !== "host" || online.bot) return;
+      if (duelSearch && duelSearch.switching) return;
+      const room = online.room || {};
+      if (room.game || (room.guest && room.guest.here)) return;
+      const entries = validDuelLobbyEntries(snap.val()).filter(e => e.quick && e.code !== online.code);
+      if (!entries.length) return;
+      const ownCreated = Number(online.lobbyCreatedAt || room.created || 0);
+      const ownCode = online.code;
+      const earlier = entries.find(e => e.createdAt < ownCreated || (e.createdAt === ownCreated && e.code < ownCode));
+      if (earlier) switchToQuickRoom(earlier.code);
+    };
+    ref.on("value", handler);
+    duelSearch.ref = ref;
+    duelSearch.handler = handler;
+  }
+  async function quickTryJoin(db, code) {
+    if (!db || !validDuelCode(code) || online) return false;
+    const key = ensurePlayerKey();
+    try {
+      const ref = db.ref(DUEL_ROOT + "/" + code);
+      const snap = await ref.once("value");
+      const room = snap.val();
+      if (!room || !room.host || !room.quick) return false;
+      if (!room.host.here || room.game) return false;
+      if (room.host.key === key) return false;
+      if (room.guest && room.guest.here && room.guest.key !== key) return false;
+      const guest = { key, name: state.name, hero: state.hero || ART.HEROES[0].id, here: true };
+      const tx = await ref.child("guest").transaction(cur => {
+        if (cur && cur.here && cur.key && cur.key !== key) return undefined;
+        return guest;
+      });
+      if (!tx || !tx.committed) return false;
+      const joinedRoom = Object.assign({}, room, { guest });
+      await attachDuelRoom(code, "guest", joinedRoom, { quick: true });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  async function createQuickHostRoom(db) {
+    const key = ensurePlayerKey();
+    const hero = state.hero || ART.HEROES[0].id;
+    const levelId = nextLevelId() || "l1";
+    for (let i = 0; i < 8; i++) {
+      const code = makeDuelCode();
+      const candidate = {
+        created: Date.now(), updated: Date.now(), round: 0, quick: true,
+        levelId, host: { key, name: cleanName(state.name) || "Wordrunner", hero, here: true }
+      };
+      const res = await db.ref(DUEL_ROOT + "/" + code).transaction(cur => cur === null ? candidate : undefined);
+      if (res && res.committed) return { code, room: candidate };
+    }
+    return null;
+  }
+  async function switchToQuickRoom(code) {
+    if (!online || !online.quick || online.bot || !online.db) return;
+    if (duelSearch && duelSearch.switching) return;
+    const db = online.db;
+    if (duelSearch) duelSearch.switching = true;
+    stopQuickWatcher();
+    clearQuickTimeout();
+    duelWorking = true;
+    duelView = "searching";
+    teardownDuel(true, false);
+    const gen = ++duelQuickGen;
+    openOverlay("overlay-duel");
+    renderDuelOverlay();
+    const ok = await quickTryJoin(db, code);
+    if (gen !== duelQuickGen) {
+      if (online) teardownDuel(true, false);
+      return;
+    }
+    duelWorking = false;
+    if (ok) {
+      duelView = "searching";
+      renderDuelOverlay();
+      return;
+    }
+    duelSkipRooms[code] = Date.now();
+    startQuickPlay();
+  }
+  async function startQuickPlay() {
+    if (duelWorking || online || (duelSearch && duelSearch.switching)) return;
+    if (!readDuelName()) return;
+    SFX.play("click");
+    const gen = ++duelQuickGen;
+    duelWorking = true;
+    duelView = "searching";
+    duelMenuMsg = "Searching for a random opponent…";
+    duelMenuBad = false;
+    openOverlay("overlay-duel");
+    renderDuelOverlay();
+    let db = null;
+    try {
+      db = await fbDb();
+    } catch (e) {
+      if (gen !== duelQuickGen) return;
+      duelWorking = false;
+      offerQuickBot("Quick Play needs an internet connection.");
+      return;
+    }
+    if (gen !== duelQuickGen) return;
+    try {
+      const snap = await db.ref(DUEL_LOBBY).once("value");
+      if (gen !== duelQuickGen) return;
+      const entries = validDuelLobbyEntries(snap.val()).filter(e => e.quick && !duelSkipRooms[e.code]);
+      for (const entry of entries) {
+        if (gen !== duelQuickGen) return;
+        const joined = await quickTryJoin(db, entry.code);
+        if (gen !== duelQuickGen) {
+          if (online) teardownDuel(true, false);
+          return;
+        }
+        if (joined) {
+          duelWorking = false;
+          if (online && online.room && online.room.game) return;
+          duelView = "searching";
+          armQuickTimeout(12000, "The host didn't start the duel.", true);
+          if (!$("overlay-duel").hidden) renderDuelOverlay();
+          return;
+        }
+        duelSkipRooms[entry.code] = Date.now();
+      }
+      const created = await createQuickHostRoom(db);
+      if (gen !== duelQuickGen) {
+        if (created) db.ref(DUEL_ROOT + "/" + created.code).remove().catch(() => {});
+        return;
+      }
+      if (!created) throw new Error("No room code");
+      duelWorking = false;
+      await attachDuelRoom(created.code, "host", created.room, { quick: true, public: true });
+      if (gen !== duelQuickGen) {
+        if (online) teardownDuel(true, false);
+        return;
+      }
+      endQuickSearch();
+      duelView = "searching";
+      if (online && online.room && online.room.game) return;
+      duelSearch = { ref: null, handler: null, timeout: null, switching: false };
+      watchQuickLobby();
+      armQuickTimeout(DUEL_QUICK_WAIT, "No random player is online right now.");
+      if (!$("overlay-duel").hidden) renderDuelOverlay();
+    } catch (e) {
+      if (gen !== duelQuickGen) return;
+      duelWorking = false;
+      if (online) teardownDuel(true, false);
+      offerQuickBot("No random opponent could be reached.");
+    }
+  }
+  function offerQuickBot(message) {
+    duelQuickGen++;
+    endQuickSearch();
+    duelWorking = false;
+    if (online) teardownDuel(true, false);
+    duelView = "bot-offer";
+    duelBotOfferMsg = message || "No random player is available right now.";
+    duelMenuMsg = "";
+    duelMenuBad = false;
+    openOverlay("overlay-duel");
+    renderDuelOverlay();
+    SFX.play("click");
+  }
+  function cancelQuickSearch() {
+    duelQuickGen++;
+    endQuickSearch();
+    duelWorking = false;
+    duelView = "menu";
+    duelMenuMsg = "";
+    duelMenuBad = false;
+    if (online) {
+      teardownDuel(true, true);
+    } else {
+      openOverlay("overlay-duel");
+      renderDuelOverlay();
+    }
+  }
+  function backToDuelMenu() {
+    duelQuickGen++;
+    endQuickSearch();
+    duelWorking = false;
+    duelView = "menu";
+    duelMenuMsg = "";
+    duelMenuBad = false;
+    if (online) teardownDuel(true, true);
+    else {
+      openOverlay("overlay-duel");
+      renderDuelOverlay();
+    }
+  }
+
+  // ---------- Local bot duel (reuses the host-authoritative duel engine) ----------
+  function makeBotDuelRef(o) {
+    const applyPatch = patch => {
+      const next = Object.assign({}, o.room || {});
+      if (patch && typeof patch === "object") Object.assign(next, patch);
+      next.updated = Date.now();
+      applyDuelRoom(next);
+    };
+    const child = name => ({
+      set(val) {
+        if (name === "game") {
+          const next = Object.assign({}, o.room || {}, { game: val, updated: Date.now() });
+          applyDuelRoom(next);
+        }
+        return Promise.resolve();
+      },
+      update(patch) { applyPatch(patch); return Promise.resolve(); },
+      remove() { return Promise.resolve(); }
+    });
+    return {
+      child,
+      update(patch) { applyPatch(patch); return Promise.resolve(); },
+      remove() { return Promise.resolve(); }
+    };
+  }
+  function startBotDuel(levelId) {
+    if (online) teardownDuel(true, false);
+    duelQuickGen++;
+    endQuickSearch();
+    const lvId = levelId || nextLevelId() || "l1";
+    const level = D.levelById(lvId) || sortedLevels()[0];
+    if (!level) return;
+    const heroId = state.hero || ART.HEROES[0].id;
+    const others = ART.HEROES.filter(h => h.id !== heroId);
+    const botHero = (others[Math.floor(Math.random() * others.length)] || ART.HEROES[0]).id;
+    const room = {
+      created: Date.now(), updated: Date.now(), round: 0, levelId: level.id, quick: true, bot: true,
+      host: { key: ensurePlayerKey(), name: cleanName(state.name) || "Wordrunner", hero: heroId, here: true },
+      guest: { key: "bot", name: "Byte Bot", hero: botHero, here: true }
+    };
+    const o = {
+      code: "BOT", role: "host", ref: null, db: null, offs: [], room,
+      game: null, connected: true, everConnected: true,
+      pendingSeq: null, queuedMove: null, firstRoom: true,
+      showResult: false, leftNotice: false, leftName: "",
+      quick: true, bot: true, public: false, lobbyRef: null, lobbySig: "",
+      lobbyCreatedAt: 0, lobbyHeartbeat: null, quickStartTimer: null, botTimer: null
+    };
+    o.ref = makeBotDuelRef(o);
+    online = o;
+    clearDuelSaved();
+    duelView = "menu";
+    duelMenuMsg = "";
+    duelMenuBad = false;
+    duelWorking = false;
+    clearQuickTimeout();
+    stopQuickWatcher();
+    startDuelRound();
+  }
+  function scheduleBotTurn() {
+    const o = online;
+    if (!o || !o.bot || duelAnimating) return;
+    const g = o.room && o.room.game;
+    if (!g || g.status !== "playing" || g.turn !== "guest") return;
+    if (o.botTimer) clearTimeout(o.botTimer);
+    o.botTimer = setTimeout(() => {
+      o.botTimer = null;
+      if (online !== o || !o.bot || duelAnimating) return;
+      const cur = o.room && o.room.game;
+      if (!cur || cur.status !== "playing" || cur.turn !== "guest") return;
+      const idle = duelCards(cur).filter(c => c && c.state === "idle");
+      if (!idle.length) return;
+      const smart = Math.random() < 0.58;
+      const right = idle.find(c => c.id === cur.demand);
+      let pick = null;
+      if (smart && right) pick = right;
+      else {
+        const wrongs = idle.filter(c => c.id !== cur.demand);
+        pick = wrongs.length ? wrongs[Math.floor(Math.random() * wrongs.length)] : (right || idle[0]);
+      }
+      if (pick) hostDuelFlip(pick.id);
+    }, 900 + Math.floor(Math.random() * 500));
+  }
+
   // ---------- overlay rendering ----------
   function duelMenuHTML() {
     const saved = savedDuelRoom();
@@ -2224,8 +2598,12 @@
         <input id="duel-name-input" class="name-input" maxlength="16" placeholder="Wordrunner" autocomplete="nickname" spellcheck="false" value="${esc(state.name || "")}">
       </div>
       <div class="duel-menu-actions">
-        <button class="btn primary" type="button" data-duel-action="create"${duelWorking ? " disabled" : ""}>Create a room ⚔</button>
+        <button class="btn primary duel-quick-btn" type="button" data-duel-action="quick"${duelWorking ? " disabled" : ""}>⚡ Quick Play</button>
         ${savedBtn}
+      </div>
+      <p class="duel-quick-hint">Quick Play searches for a random opponent online. If nobody is found, you can choose to play with a bot.</p>
+      <div class="duel-menu-actions">
+        <button class="btn ghost" type="button" data-duel-action="create"${duelWorking ? " disabled" : ""}>Create a room ⚔</button>
       </div>
       <div class="duel-join-row">
         <label for="duel-code-input">Join with a room code</label>
@@ -2237,6 +2615,39 @@
       <p class="duel-status${duelMenuBad ? " is-bad" : ""}" role="status">${esc(duelWorking ? duelMenuMsg : duelMenuMsg || "Both players need an internet connection. No account required.")}</p>
       <div class="modal-actions">
         <button class="btn ghost" type="button" data-duel-action="close"${duelWorking ? " disabled" : ""}>Close</button>
+      </div>`;
+  }
+
+  function duelSearchingHTML() {
+    const matched = !!(online && (online.role === "guest" || (online.room && online.room.guest && online.room.guest.here)));
+    const waitingHost = online && online.role === "guest" && online.room && online.room.host && online.room.host.here === false;
+    const title = matched ? "Opponent found!" : "Finding an opponent…";
+    const line = matched
+      ? "Match found — starting your duel…"
+      : (waitingHost ? "Waiting for the host to come online…" : "Looking for another Wordrunner online. This usually takes a few seconds.");
+    return `<p class="eyebrow">Quick Play</p>
+      <h2 id="duel-title">${title}</h2>
+      <div class="duel-search${matched ? " is-matched" : ""}">
+        <span class="duel-search-spin" aria-hidden="true"></span>
+        <p class="modal-line">${esc(line)}</p>
+      </div>
+      <p class="duel-status" role="status">${matched ? "Get ready!" : "Searching public rooms…"}</p>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" data-duel-action="cancel-search">Cancel search</button>
+      </div>`;
+  }
+
+  function duelBotOfferHTML() {
+    return `<p class="eyebrow">Quick Play</p>
+      <h2 id="duel-title">No player found</h2>
+      <p class="modal-line">${esc(duelBotOfferMsg || "No random player is available right now.")} Do you want to play with a bot?</p>
+      <div class="duel-bot-card">
+        <span class="duel-bot-ico" aria-hidden="true">🤖</span>
+        <div><b>Byte Bot</b><small>A friendly duel bot: right flips hit, wrong flips cost a heart. Same rules, same level.</small></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" type="button" data-duel-action="play-bot">🤖 Play with bot</button>
+        <button class="btn ghost" type="button" data-duel-action="back-menu">No, back</button>
       </div>`;
   }
 
@@ -2344,13 +2755,17 @@
         <span class="duel-result-score"><i>⚔ ${hits} hits</i><i>❤ ${hp}/${D.BASE_HP}</i></span>
       </div>`;
     };
-    const actions = online.role === "host"
+    const actions = online.bot
       ? `<button class="btn primary" type="button" data-duel-action="rematch">Rematch ⚔</button>
-         <button class="btn ghost" type="button" data-duel-action="to-lobby">Change level</button>
+         <button class="btn ghost" type="button" data-duel-action="leave">Back to Duels</button>`
+      : online.role === "host"
+      ? `<button class="btn primary" type="button" data-duel-action="rematch">Rematch ⚔</button>
+         ${online.quick ? "" : '<button class="btn ghost" type="button" data-duel-action="to-lobby">Change level</button>'}
          <button class="btn ghost" type="button" data-duel-action="leave">Leave room</button>`
-      : `<span class="duel-wait">Waiting for the host to start a rematch or pick a new level…</span>
+      : `<span class="duel-wait">Waiting for the host to start a rematch${online.quick ? "" : " or pick a new level"}…</span>
          <button class="btn ghost" type="button" data-duel-action="leave">Leave room</button>`;
-    return `<p class="eyebrow">${esc(level.title)} · Room ${esc(online.code)}</p>
+    const kicker = online.bot ? `${esc(level.title)} · Bot duel` : `${esc(level.title)} · Room ${esc(online.code)}`;
+    return `<p class="eyebrow">${kicker}</p>
       <h2 id="duel-title">${mine ? "You win! 🏆" : `${esc(winName)} wins!`}</h2>
       <p class="modal-line">${mine ? "Clean flips and steady nerves — the monster falls in your favour." : "Good duel! Pick a rematch or a new level to even the score."}</p>
       <div class="duel-result-grid">${row("host")}${row("guest")}</div>
@@ -2361,13 +2776,19 @@
     const box = $("duel-content");
     if (!box) return;
     if (!online) {
-      box.innerHTML = duelMenuHTML();
+      if (duelView === "bot-offer") box.innerHTML = duelBotOfferHTML();
+      else if (duelView === "searching") box.innerHTML = duelSearchingHTML();
+      else box.innerHTML = duelMenuHTML();
       return;
     }
     const room = online.room || {};
     const g = room.game;
     if (g && g.status === "over" && online.showResult) {
       box.innerHTML = duelResultHTML();
+      return;
+    }
+    if (online.quick && duelView === "searching" && !g) {
+      box.innerHTML = duelSearchingHTML();
       return;
     }
     box.innerHTML = duelLobbyHTML();
@@ -3034,7 +3455,10 @@
         return;
       }
       const code = online ? online.code : "";
-      openConfirm("Leave this duel?", `You will leave room ${code} and the duel ends for this device.`, "Leave duel", () => {
+      const leaveText = online && online.bot
+        ? "Leave the duel against Byte Bot?"
+        : `You will leave room ${code} and the duel ends for this device.`;
+      openConfirm("Leave this duel?", leaveText, "Leave duel", () => {
         if (!online) return;
         SFX.play("click");
         teardownDuel(true, false);
@@ -3098,8 +3522,13 @@
     if (overlayVisible("overlay-duel")) {
       if (isEsc) {
         e.preventDefault();
-        if (!online && !duelWorking) { SFX.play("click"); closeOverlays(); }
-        else if (online && online.role === "host" && online.room && online.room.game && online.room.game.status === "over") duelBackToLobby();
+        if (duelView === "bot-offer") backToDuelMenu();
+        else if (duelView === "searching" && !duelAnimating) cancelQuickSearch();
+        else if (!online && !duelWorking) { SFX.play("click"); closeOverlays(); }
+        else if (online && online.role === "host" && online.room && online.room.game && online.room.game.status === "over") {
+          if (online.bot || online.quick) leaveDuelRoom(true);
+          else duelBackToLobby();
+        }
       }
       return;
     }
@@ -3293,7 +3722,11 @@
         const btn = e.target.closest("[data-duel-action]");
         if (!btn || btn.disabled) return;
         const action = btn.dataset.duelAction;
-        if (action === "create") { SFX.play("click"); createDuelRoom(); }
+        if (action === "quick") { SFX.play("click"); startQuickPlay(); }
+        else if (action === "cancel-search") { SFX.play("click"); cancelQuickSearch(); }
+        else if (action === "play-bot") { SFX.play("click"); startBotDuel(); }
+        else if (action === "back-menu") { SFX.play("click"); backToDuelMenu(); }
+        else if (action === "create") { SFX.play("click"); createDuelRoom(); }
         else if (action === "join") {
           SFX.play("click");
           joinDuelRoom($("duel-code-input") ? $("duel-code-input").value : "");

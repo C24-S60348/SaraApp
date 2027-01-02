@@ -207,3 +207,9 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Clicking the Слово brand/title now hard-refreshes the page: it clears caches and unregisters the service worker when online, then reloads so GitHub Pages updates are picked up immediately.
 - Made the circular brand mark a multi-color neon gradient (pink → gold → cyan → violet) and gave the «СЛОВО» wordmark a matching gradient.
 - Bumped `APP_VERSION` to `1.1.7`, `APP_UPDATED` to `2 Jan 2027, 5:33AM`, service-worker cache to `saraapp-shell-v36`.
+
+### 2027-01-02 — Step 22: Study header matches map + Quick Play with bot fallback
+- Reused the map header (`Wordrunner's Path` `.map-head` markup/styles) for Study, so `Word Codex` has the same eyebrow/title/description header treatment on desktop and compact phone layout.
+- Added **⚡ Quick Play** to the Duels menu: searches the public `LOBB` index for a random waiting player, joins if available, otherwise opens a public quick room and waits 8s while watching for another quick room (older room wins simultaneous matches). If nobody is found, shows **"No player found — Do you want to play with a bot?"** with **Play with bot** / **No, back**.
+- Added a local **Byte Bot** duel: reuses the host-authoritative turn-based duel engine (same level, hearts, monster HP, flips and result UI), with a ~58% accurate bot that takes its turns after a short delay; supports rematch and leaving. Quick rooms auto-start after the guest joins.
+- Updated GUIDE.md (Study header + Quick Play/bot flow), bumped `APP_VERSION` to `1.2.0`, `APP_UPDATED` to `2 Jan 2027, 5:44AM`, service-worker cache to `saraapp-shell-v37`.

@@ -1246,20 +1246,8 @@ kbd {
 
 /* ---------------- study / codex ---------------- */
 .screen-study { padding-top: 84px; }
-.study-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto 14px;
-  text-align: center;
-  flex: 0 0 auto;
-}
-.study-head .eyebrow, .study-head h1, .study-head .sub { width: 100%; text-align: center; }
-.study-head .sub { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: 10px auto 0; }
-.study-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(1000px, 100%); margin-bottom: 14px; }
+.screen-study .map-head { flex: 0 0 auto; }
+.study-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(1120px, 100%); margin-bottom: 14px; }
 .chip {
   padding: 5px 11px;
   border-radius: 8px;
@@ -1963,6 +1951,17 @@ kbd {
 .duel-name-row .name-input, .duel-join-line .name-input { padding: 8px 10px; font-size: .9rem; }
 .duel-menu-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .duel-menu-actions .btn { flex: 1 1 170px; padding: 10px 14px; font-size: .82rem; }
+.duel-menu-actions .duel-quick-btn { flex: 1 1 230px; font-size: .9rem; }
+.duel-quick-hint { margin: -6px 0 12px; font-size: .68rem; line-height: 1.45; color: var(--muted); text-align: left; }
+.duel-search { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0 2px; }
+.duel-search .modal-line { margin-bottom: 0; }
+.duel-search-spin { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .14); border-top-color: var(--cyan); border-right-color: var(--magenta); box-shadow: 0 0 18px rgba(95, 240, 255, .25); animation: duelSpin 1s linear infinite; }
+.duel-search.is-matched .duel-search-spin { border-top-color: var(--mint); border-right-color: var(--gold); animation-duration: .6s; }
+@keyframes duelSpin { to { transform: rotate(360deg); } }
+.duel-bot-card { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px; margin: 10px 0 2px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255, 255, 255, .05); }
+.duel-bot-ico { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); background: rgba(95, 240, 255, .1); font-size: 1.45rem; }
+.duel-bot-card b { display: block; font-size: .86rem; color: #fff; }
+.duel-bot-card small { display: block; margin-top: 2px; font-size: .64rem; line-height: 1.4; color: var(--muted); }
 .duel-join-line { display: flex; gap: 8px; }
 .duel-code-input { flex: 1 1 auto; text-transform: uppercase; letter-spacing: .32em; font-weight: 900; text-align: center; }
 .duel-join-line .btn { flex: 0 0 auto; padding: 9px 18px; font-size: .82rem; }
@@ -2087,7 +2086,6 @@ kbd {
   .modal { padding: 18px 14px; }
   .study-arrow { width: 42px; height: 42px; font-size: 1rem; }
   .fcard.big-card { width: min(330px, 70vw); }
-  .study-head .sub { font-size: .8rem; }
   .map-tools { width: 100%; }
   .map-tools .btn { flex: 1 1 auto; }
 }
@@ -2198,10 +2196,6 @@ kbd {
   .pager-dot { width: 8px; height: 8px; }
   .pager-dot.is-active { width: 22px; }
 
-  .study-head { margin: 0 auto 6px; padding: 0 4px; flex: 0 0 auto; }
-  .study-head .eyebrow { font-size: .58rem; margin-bottom: 2px; }
-  .study-head .sub { display: block; font-size: .68rem; line-height: 1.35; margin-top: 4px; }
-  .study-head h1 { font-size: 1.2rem; }
   .study-chips { flex: 0 0 auto; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; margin-bottom: 6px; padding: 2px 2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .study-chips::-webkit-scrollbar { display: none; }
   .study-chips .chip { flex: 0 0 auto; padding: 5px 9px; font-size: .66rem; }
@@ -2253,7 +2247,6 @@ kbd {
   .story-orbit span { font-size: 2rem; }
   .story-dots { margin: 14px 0; }
   .fcard.big-card { height: min(390px, 48vh); min-height: 280px; }
-  .study-head { margin-bottom: 8px; }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
