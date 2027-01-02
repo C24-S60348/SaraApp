@@ -198,3 +198,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Kept the Study header (eyebrow, title, description) visible on phones and prevented the header/chips/meta/actions from flex-shrinking, so the Study page header no longer disappears.
 - Tapping a Study card or a battle hand card now pronounces the Russian word via `speechSynthesis` (`ru-RU`), in addition to the existing "Hear it" button.
 - Bumped `APP_VERSION` to `1.1.5`, `APP_UPDATED` to `2 Jan 2027, 5:27AM`, service-worker cache to `saraapp-shell-v34`.
+
+### 2027-01-02 — Step 20: Center Study header
+- Made `.study-head` a full-width centered flex column (`margin: 0 auto`, centered eyebrow / title / description) so the Study header is centered on all screen sizes.
+- Bumped `APP_VERSION` to `1.1.6`, `APP_UPDATED` to `2 Jan 2027, 5:30AM`, service-worker cache to `saraapp-shell-v35`.
