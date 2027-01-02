@@ -8,7 +8,7 @@ Static HTML/CSS/JS site on GitHub Pages (branch `main` only). No build step or n
 
 ## Before changing a project
 - Read its hint file first: `games/slovo/SLOVO.md` + `games/slovo/AGENTS.md`, `games/lari/LARI.md`, `games/lari3d/LARI3D.md`, `games/chess/CHESS.md`.
-- Keep current architecture/state/open checklist in the hint file; append step history to its progress log (Slovo: `games/slovo/docs/PROGRESS.md`).
+- Keep current architecture/state/open checklist in the hint file; append step history to its `docs/PROGRESS.md` (Slovo, Lari, Lari 3D have one).
 - Full shared rules live in `GUIDE.md`. Keep the repo light: never delete `reference/` itself or a reference file before reading it; remove temporary reference files after use; no file over 10 MB without asking.
 - No Xvfb, no leftover background processes or log files; redirect test logs to `/dev/null`.
 

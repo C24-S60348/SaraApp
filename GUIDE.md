@@ -37,7 +37,7 @@ Every project in this repo keeps a `.md` hint file inside its own folder, for ex
 **For every AI / future project:**
 1. **Search first.** Before changing anything, read root `AGENTS.md` and look for the project's `.md` hint file (search all `*.md` files, skipping `.git`, e.g. `find . -path ./.git -prune -o -name '*.md' -print`). Read the matching project `.md` in full before opening or editing its code.
 2. **Follow it.** Treat its Goal, plan, todo list and rules as the project brief. Do not skip steps or delete its notes.
-3. **Update it every step** (or every few steps). Keep current architecture, state and the open checklist in the hint file; append step history to a progress log (Slovo: `games/slovo/docs/PROGRESS.md`). Mark finished items, add decisions/bugs/files changed, and write the next move so a fresh chat can continue without guessing.
+3. **Update it every step** (or every few steps). Keep current architecture, state and the open checklist in the hint file; append step history to `docs/PROGRESS.md` (Slovo, Lari, Lari 3D already have one). Mark finished items, add decisions/bugs/files changed, and write the next move so a fresh chat can continue without guessing.
 4. **Start fresh for a new big step.** The updated hint file carries the plan forward; use a new chat/session to keep context small.
 5. If a project has no `.md` yet, create one in its folder (e.g. `games/lari/LARI.md`) before starting work.
 
@@ -90,7 +90,7 @@ Files are in `games/lari/` (`index.html`, `lari.css`, `questions.js`, `art.js`, 
 - **Quick Game** — online auto-match (no codes).
 - **Search Lobby** — live list of open races; tap Join, or Open a Room to host.
 - **2 Players, 1 Screen** — local split screen (P2 flipped on upright phones, same as Tanam Tanam).
-Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and update its progress log afterward. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`. The top bar also has a **✦ 3D** link to the 3D edition. **Wrong-answer twist:** every wrong answer randomly knocks off a leg or hand (SVG part hidden + feedback label), and the 5th wrong answer takes the ears and loses the race — in local and online modes (elimination is synced to the other player).
+Online rooms use `lariRooms/<4-letter code>` and the public lobby uses `lariRooms/LOBB/rooms` in the existing Firebase database, so no rule change is needed. Questions are in `questions.js`; read `LARI.md` before editing and append steps to `games/lari/docs/PROGRESS.md`. Picture/emoji art and sounds are placeholder code assets — see the asset todo list in `LARI.md`. The top bar also has a **✦ 3D** link to the 3D edition. **Wrong-answer twist:** every wrong answer randomly knocks off a leg or hand (SVG part hidden + feedback label), and the 5th wrong answer takes the ears and loses the race — in local and online modes (elimination is synced to the other player).
 
 ### Lari Lari 3D
 Files are in `games/lari3d/` (`index.html`, `lari3d.css`, `engine.js`, `world.js`, `game.js` and the project plan/hint file **`LARI3D.md`**). It is the same two-player reading race (same questions, sounds, friendly names and 3 modes: Quick Game, Search Lobby, 2 Players 1 Screen) but rendered in a custom WebGL2 engine with no 3D library and no binary assets:
@@ -99,7 +99,7 @@ Files are in `games/lari3d/` (`index.html`, `lari3d.css`, `engine.js`, `world.js
 - **FX panel:** the **✦ FX** button opens effect toggles (Bloom, Motion blur, Planar reflection, Exponential fog, Color grade, Baked lighting), quality presets (High / Balanced / Performance) and live stats. URL hooks: `?quality=high|balanced|perf`, `?fx=off`, `?noadapt=1`, `?dpr=1`, `?debug=1`.
 - **Online:** `lari3dRooms/<4-letter code>` + `lari3dRooms/LOBB/rooms` in the same Firebase database (no rule change). Opponent strip on top, your 3D chase view below.
 - **Fallback:** if WebGL2 is missing, a card links to the 2D game. The 2D top bar links here with **✦ 3D**.
-Read `LARI3D.md` before editing and update its progress log afterward.
+Read `LARI3D.md` before editing and append steps to `games/lari3d/docs/PROGRESS.md`.
 
 ### Слово (Slovo) — Russian flashcard dungeon
 Files in `games/slovo/` (`index.html`, `slovo.css`, `data.js`, `art.js`, `slovo.js`, `manifest.webmanifest`); read `SLOVO.md` + `AGENTS.md` before editing; step history in `docs/PROGRESS.md`.
