@@ -15,21 +15,21 @@
 
   const HEROES = [
     {
-      id: "kai", name: "Kai", role: "Neon Ronin", blade: "Neon Blade",
+      id: "kai", name: "Kai", role: "Neon Ronin", blade: "Neon Blade", weapon: "sword", weaponWord: "blade", icon: "⚔",
       quote: "One clean cut. One clear word.",
-      desc: "A fast cyber-ronin with a razor-thin plasma katana. Perfect for runners who trust their first read.",
+      desc: "A fast cyber-ronin with a razor-thin plasma katana. Slashes monsters up close — perfect for runners who trust their first read.",
       pal: { a: "#63f6ff", b: "#2f7bff", dark: "#141b5c", c: "#ff5ce1", cape: "#1c2f8a", ink: "#0c1230" }
     },
     {
-      id: "mira", name: "Mira", role: "Violet Arcanist", blade: "Rune Edge",
+      id: "mira", name: "Mira", role: "Violet Arcanist", blade: "Starfall Staff", weapon: "staff", weaponWord: "staff", icon: "✦",
       quote: "Every rune is a spell waiting to be read.",
-      desc: "A star-haired spellblade whose blade hums with violet light. Quick, curious and a little mysterious.",
+      desc: "A star-haired mage whose staff hums with violet light. Casts rune-bolts and arcane bursts — quick, curious and a little mysterious.",
       pal: { a: "#e08bff", b: "#ff4fd8", dark: "#3a1466", c: "#57f0ff", cape: "#4b1c86", ink: "#170a33" }
     },
     {
-      id: "rook", name: "Rook", role: "Solar Warden", blade: "Sunforge Greatsword",
-      quote: "Slow steps. Strong steel. No retreat.",
-      desc: "A broad-shouldered guardian wrapped in solar gold. Built to take a hit and hit back harder.",
+      id: "rook", name: "Rook", role: "Solar Ranger", blade: "Sunforge Longbow", weapon: "bow", weaponWord: "bow", icon: "🏹",
+      quote: "Steady aim. Strong steel. No retreat.",
+      desc: "A broad-shouldered solar archer with a golden longbow. Built to take a hit and strike from a distance.",
       pal: { a: "#ffd166", b: "#ff7a3d", dark: "#4a220f", c: "#8dffb0", cape: "#6b2c12", ink: "#22100a" }
     }
   ];
@@ -124,6 +124,57 @@
         <circle cx="128" cy="196" r="6" fill="${p.a}" opacity=".9"/>
       </g>`;
 
+    const weaponMarkup = (() => {
+      if (h.weapon === "staff") {
+        const len = 74 + sword * 6;
+        const orbR = 12 + sword * 2.2;
+        const tipX = len + 2;
+        return `
+          <g class="hero-weapon hero-weapon-staff" transform="translate(160 148) rotate(-50)">
+            ${sword >= 3 ? `<path d="M-14 0 L${tipX + 18} 0" stroke="${p.c}" stroke-width="20" stroke-linecap="round" opacity=".22"/>` : ""}
+            <path d="M-26 0 L${len} 0" stroke="${p.ink}" stroke-width="7" stroke-linecap="round"/>
+            <path d="M-26 0 L${len} 0" stroke="${p.a}" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+            <rect x="-32" y="-5.5" width="18" height="11" rx="3" fill="${p.b}" stroke="${p.a}" stroke-width="1.4"/>
+            <circle cx="0" cy="0" r="5" fill="${p.c}" opacity=".8"/>
+            <path d="M${len - 10} -10 L${len + 2} 0 L${len - 10} 10 L${len - 20} 0 Z" fill="${p.a}" stroke="#ffffff" stroke-opacity=".7" stroke-width="1"/>
+            <circle cx="${tipX + 2}" cy="0" r="${orbR + 8}" fill="${p.c}" opacity=".22"/>
+            <circle cx="${tipX + 2}" cy="0" r="${orbR}" fill="url(#${u}core)"/>
+            <circle cx="${tipX + 2}" cy="0" r="${Math.max(3, orbR - 5)}" fill="#ffffff" opacity=".9"/>
+            ${sword >= 1 ? `<circle cx="${tipX + 2}" cy="0" r="${orbR + 7}" fill="none" stroke="${p.c}" stroke-width="2" opacity=".75" stroke-dasharray="5 7"/>` : ""}
+            ${sword >= 2 ? `<path d="M${tipX + 2} ${-orbR - 17} l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="${p.c}" opacity=".88"/>` : ""}
+          </g>`;
+      }
+      if (h.weapon === "bow") {
+        const arrowLen = 78 + sword * 6;
+        return `
+          <g class="hero-weapon hero-weapon-bow" transform="translate(160 148) rotate(-50)">
+            ${sword >= 3 ? `<path d="M0 0 L${arrowLen + 22} 0" stroke="${p.c}" stroke-width="18" stroke-linecap="round" opacity=".22"/>` : ""}
+            <path d="M2 -54 Q40 0 2 54" fill="none" stroke="url(#${u}blade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M2 -54 Q40 0 2 54" fill="none" stroke="${p.a}" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+            <path d="M2 -54 L-5 0 L2 54" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".8"/>
+            <path d="M-5 0 L${arrowLen} 0" stroke="${p.a}" stroke-width="4" stroke-linecap="round"/>
+            <path d="M${arrowLen + 10} 0 l-15 -8 v16 z" fill="#ffffff"/>
+            <path d="M-5 0 l13 -6 M-5 0 l13 6" stroke="${p.c}" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="34" cy="0" r="${7 + sword}" fill="${p.c}" opacity=".3"/>
+            ${sword >= 1 ? `<path d="M${arrowLen - 22} 0 L${arrowLen + 12} 0" stroke="${p.c}" stroke-width="3" opacity=".82" stroke-linecap="round"/>` : ""}
+            ${sword >= 2 ? `<path d="M8 -5 Q28 0 8 5" fill="none" stroke="${p.c}" stroke-width="2" opacity=".8"/>` : ""}
+          </g>`;
+      }
+      return `
+        <g class="hero-weapon hero-weapon-sword" transform="translate(160 148) rotate(-50)">
+          ${swordAura}
+          <rect x="-19" y="-4.5" width="27" height="9" rx="4.5" fill="${p.ink}" stroke="${p.b}" stroke-width="1.4"/>
+          <circle cx="-21" cy="0" r="5.5" fill="${p.b}"/>
+          <circle cx="-21" cy="0" r="2.2" fill="${p.a}"/>
+          <rect x="7" y="${-13 - sword}" width="6.5" height="${26 + sword * 2}" rx="3" fill="${p.b}" stroke="${p.a}" stroke-width="1.5"/>
+          <path d="M13 0 L${16 + bladeLen} 0" ${swordGlow} fill="none"/>
+          <path d="M14 ${-bladeW / 2} L${14 + bladeLen} ${-bladeW * 0.28} L${14 + bladeLen + 13} 0 L${14 + bladeLen} ${bladeW * 0.28} L14 ${bladeW / 2} Z" fill="url(#${u}blade)" stroke="#ffffff" stroke-opacity=".75" stroke-width="1"/>
+          <path d="M20 ${-bladeW * 0.18} L${12 + bladeLen} ${-bladeW * 0.08}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
+          ${swordRune}
+          ${sword >= 2 ? `<path d="M32 -4 L${18 + bladeLen * .8} -4" fill="none" stroke="${p.c}" stroke-width="2" stroke-linecap="round" opacity=".85"/>` : ""}
+        </g>`;
+    })();
+
     return `<svg class="hero-svg hero-${h.id}" viewBox="0 0 220 260" role="img" aria-label="${h.name}, ${h.role}" focusable="false">
       <defs>
         <linearGradient id="${u}armor" x1="0" y1="0" x2="1" y2="1">
@@ -184,18 +235,7 @@
         <path d="M144 116 Q156 124 160 140" fill="none" stroke="${p.a}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
         <circle cx="160" cy="148" r="9.5" fill="url(#${u}armor)" stroke="${p.a}" stroke-width="1.6"/>
       </g>
-      <g class="hero-weapon" transform="translate(160 148) rotate(-50)">
-        ${swordAura}
-        <rect x="-19" y="-4.5" width="27" height="9" rx="4.5" fill="${p.ink}" stroke="${p.b}" stroke-width="1.4"/>
-        <circle cx="-21" cy="0" r="5.5" fill="${p.b}"/>
-        <circle cx="-21" cy="0" r="2.2" fill="${p.a}"/>
-        <rect x="7" y="${-13 - sword}" width="6.5" height="${26 + sword * 2}" rx="3" fill="${p.b}" stroke="${p.a}" stroke-width="1.5"/>
-        <path d="M13 0 L${16 + bladeLen} 0" ${swordGlow} fill="none"/>
-        <path d="M14 ${-bladeW / 2} L${14 + bladeLen} ${-bladeW * 0.28} L${14 + bladeLen + 13} 0 L${14 + bladeLen} ${bladeW * 0.28} L14 ${bladeW / 2} Z" fill="url(#${u}blade)" stroke="#ffffff" stroke-opacity=".75" stroke-width="1"/>
-        <path d="M20 ${-bladeW * 0.18} L${12 + bladeLen} ${-bladeW * 0.08}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
-        ${swordRune}
-        ${sword >= 2 ? `<path d="M32 -4 L${18 + bladeLen * .8} -4" fill="none" stroke="${p.c}" stroke-width="2" stroke-linecap="round" opacity=".85"/>` : ""}
-      </g>
+      ${weaponMarkup}
     </svg>`;
   }
 

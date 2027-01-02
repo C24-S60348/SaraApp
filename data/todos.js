@@ -130,10 +130,10 @@ window.APPS = [
     link: "games/slovo/index.html",
     items: [
       { t: "Flashcard controls everywhere: Left/Right change card, Space flips (plus click/tap and on-screen buttons; no self-report)", done: true },
-      { t: "Story intro (3 chapters), choose 1 of 3 heroes, sword awakening scene, then the dungeon map", done: true },
+      { t: "Story intro (3 chapters), choose 1 of 3 heroes with different weapons (sword, mage staff, longbow), weapon awakening scene, then the dungeon map", done: true },
       { t: "16 word levels + 4 bosses across 4 acts (bosses pull all previous words; boss HP = 1 damage per correct flip)", done: true },
       { t: "96 Russian words with pronunciation, emoji, example sentence and memory note; Study / Word Codex sorted by level with filters", done: true },
-      { t: "Battle: monster demands the English meaning, flip the matching Russian card to cast; wrong flip reveals the word and costs a heart", done: true },
+      { t: "Battle: monster demands the English meaning, flip the matching Russian card to cast; wrong flip reveals the word and costs a heart; normal monster HP scales with weapon damage so every level still asks all 6 words", done: true },
       { t: "Randomized slash FX (5 variants) with sparks, shock rings, damage pops and monster dissolve; lively random sky (shooting stars, birds, butterflies, wind)", done: true },
       { t: "1-3 star ratings, death is okay (encouraging retry + 'words to remember'), levels replayable", done: true },
       { t: "Bonus fights after flawless clears reward sword (+damage) or armor (+hearts) upgrades, one reward per level", done: true },

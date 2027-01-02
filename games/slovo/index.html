@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Слово · Russian Word Dungeon · SaraApp</title>
-  <meta name="description" content="Слово (Slovo): a flashcard dungeon adventure for learning Russian. Flip cards, cast words, slash monsters, loot swords and armor — and remember every word.">
+  <meta name="description" content="Слово (Slovo): a flashcard dungeon adventure for learning Russian. Flip cards, cast words, slash monsters, loot weapons and armor — and remember every word.">
   <meta name="theme-color" content="#171b4a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="slovo.css">
@@ -16,7 +16,6 @@
 
   <header class="topbar">
     <div class="top-left">
-      <a class="pill" href="../../index.html">Home</a>
       <button class="brand" id="btn-brand" type="button" title="Go to the dungeon map">
         <span class="brand-mark" aria-hidden="true">С</span>
         <span class="brand-text"><b>СЛОВО</b><small>Russian Word Dungeon</small></span>
@@ -57,15 +56,15 @@
     <div class="screen-head">
       <p class="eyebrow">The Wordrunner</p>
       <h1>Choose your hero</h1>
-      <p class="sub">Pick whoever feels right — every Wordrunner learns the same words. Your hero carries the sword and armor you win along the way.</p>
+      <p class="sub">Pick whoever feels right — every Wordrunner learns the same words. Your hero carries the weapon and armor you win along the way.</p>
     </div>
     <div class="hero-grid" id="hero-grid"></div>
     <div class="hero-actions">
-      <button class="btn primary big" id="btn-hero-confirm" type="button">Awaken my blade ⚔</button>
+      <button class="btn primary big" id="btn-hero-confirm" type="button">Awaken my weapon ⚔</button>
     </div>
   </section>
 
-  <!-- ============ SWORD AWAKENING ============ -->
+  <!-- ============ WEAPON AWAKENING ============ -->
   <section class="screen screen-blade" id="screen-blade" hidden>
     <div class="blade-stage">
       <div class="blade-aura" aria-hidden="true">
@@ -74,8 +73,8 @@
       </div>
       <div class="blade-hero" id="blade-hero"></div>
       <div class="blade-copy">
-        <p class="eyebrow" id="blade-eyebrow">Sword Awakening</p>
-        <h1 id="blade-title">The blade chooses you.</h1>
+        <p class="eyebrow" id="blade-eyebrow">Weapon Awakening</p>
+        <h1 id="blade-title">The weapon chooses you.</h1>
         <p class="blade-text" id="blade-text"></p>
         <button class="btn primary big" id="btn-blade-go" type="button">Enter the Glitch Dungeon →</button>
       </div>
@@ -121,7 +120,7 @@
         </div>
         <div class="hud-hearts" id="hud-hearts" aria-label="Hearts"></div>
         <div class="hud-chips">
-          <span class="hud-chip sword" title="Sword damage per hit">⚔ <b id="hud-dmg">x1</b></span>
+          <span class="hud-chip sword" title="Weapon damage per hit">⚔ <b id="hud-dmg">x1</b></span>
           <span class="hud-chip armor" title="Armor level (adds max hearts)">🛡 <b id="hud-armor">0</b></span>
           <span class="hud-chip combo" id="hud-combo">COMBO 0</span>
         </div>
@@ -220,7 +219,7 @@
         <div class="bonus-icon" aria-hidden="true">✦</div>
         <div class="bonus-copy">
           <b>A Treasure Specter appears!</b>
-          <span>Perfect fight — no hearts lost. Defeat it in a bonus fight to forge a sword or armor upgrade.</span>
+          <span>Perfect fight — no hearts lost. Defeat it in a bonus fight to forge a weapon or armor upgrade.</span>
         </div>
         <button class="btn gold" id="btn-bonus" type="button">Bonus Fight ⚔</button>
       </div>
@@ -238,7 +237,7 @@
         <div class="reward-icon" id="reward-icon" aria-hidden="true"></div>
         <div class="reward-hero" id="reward-hero"></div>
       </div>
-      <h2 id="reward-title">Sword upgraded!</h2>
+      <h2 id="reward-title">Weapon upgraded!</h2>
       <p class="modal-line" id="reward-text"></p>
       <div class="modal-actions">
         <button class="btn ghost" id="btn-reward-map" type="button">Back to map</button>
@@ -285,7 +284,7 @@
         <div class="how-step"><span>1</span><div><b>The monster demands a word</b><p>It shows an English meaning, like “Bread”. Your hand holds Russian flashcards — one of them is <i>Хлеб</i>.</p></div></div>
         <div class="how-step"><span>2</span><div><b>◀ ▶ choose a card, Space flips it</b><p>Flipping a card casts it. Match the right Russian word to slash the monster. Wrong card? It flips to show what it meant, and the monster hits back for one heart.</p></div></div>
         <div class="how-step"><span>3</span><div><b>Learn, fall, return stronger</b><p>Every fight cycles through its word pool, so all six new cards come up before any repeat. Lose all hearts and you fall — the words stay with you. Win with no hearts lost for 3 stars and a bonus fight against a Treasure Specter.</p></div></div>
-        <div class="how-step"><span>4</span><div><b>Loot sword &amp; armor — then face the bosses</b><p>Bonus wins forge a stronger sword (more damage on normal levels) or armor (more hearts). Boss armor ignores sword upgrades: every correct flip deals exactly 1 damage, so a boss's HP is the number of questions you must answer.</p></div></div>
+        <div class="how-step"><span>4</span><div><b>Loot weapon &amp; armor — then face the bosses</b><p>Bonus wins forge a stronger weapon (more damage on normal levels) or armor (more hearts). Boss armor ignores weapon upgrades: every correct flip deals exactly 1 damage, so a boss's HP is the number of questions you must answer.</p></div></div>
       </div>
       <p class="how-controls"><kbd>◀</kbd> <kbd>▶</kbd> change card · <kbd>Space</kbd> flip / cast · <kbd>Esc</kbd> leave battle</p>
       <p class="how-controls">Your name and level are shared on the global Players leaderboard when you're online.</p>

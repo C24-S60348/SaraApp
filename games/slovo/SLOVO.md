@@ -21,8 +21,8 @@ Make learning Russian words feel like a tiny dungeon adventure:
 | Step | Screen | What happens |
 | --- | --- | --- |
 | 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps to hero select. Skippable, replayable from the map (Story button). |
-| 2 | **Choose hero** (`#screen-hero`) | 3 heroes: **Kai** (Violet Arcanist, Rune Edge), **Mira** (Cyan Duelist, Prism Blade), **Rook** (Solar Warden, Sunforge Greatsword). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
-| 3 | **Sword awakening** (`#screen-blade`) | The chosen hero raises the sword; blade rings and sparks. Enter the Glitch Dungeon → map. |
+| 2 | **Choose hero** (`#screen-hero`) | 3 heroes with different weapons: **Kai** (Neon Ronin, sword), **Mira** (Violet Arcanist, mage staff), **Rook** (Solar Ranger, longbow). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
+| 3 | **Weapon awakening** (`#screen-blade`) | The chosen hero raises their weapon; rings and sparks. Enter the Glitch Dungeon → map. |
 | 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Story replay, Reset. **Acts I–IV** with 20 nodes ordered by level number (l1–l16 + b1–b4). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
 | 5 | **Briefing** overlay | Level title, story line, monster info, word list preview, reward hints, **Fight / Replay battle** button. |
 | 6 | **Battle** (`#screen-battle`) | HUD (act, level title, hearts, sword damage, armor, combo), arena with hero + monster + demand bubble + monster HP bar, hand of cards, controls (◀ Flip & Cast ▶). |
@@ -33,11 +33,11 @@ Make learning Russian words feel like a tiny dungeon adventure:
 | — | **Study / Word Codex** (`#screen-study`) | Free flashcard browser sorted by level with filter chips, flip and a "Hear it" speech button. |
 | — | Overlays | Achievements ("Little Victories", 0/15 unlocked, grid of all 15), How to play, Confirm dialog (leave battle / reset progress), toasts (locked level, unmastered message, achievements). |
 
-Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visible outside map; leaving a battle asks for confirmation), **? Help**, **Sound** (shared `js/sfx.js`).
+Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle asks for confirmation), **? Help**, **Fullscreen**, **Install** (shown when installable / iOS hint) and **Sound** (shared `js/sfx.js`).
 
 ## 3. Battle rules & balance
 - Hearts per fight = `BASE_HP (5) + armorLevel`, full heal every fight. Sword damage per correct flip = `1 + swordLevel` in normal fights; bonus fights always deal 1.
-- Monster HP: `hp` in data for regular levels (3, 4, 5, 6, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19), `bossHp` for bosses (10, 14, 18, 24). Hand size from data (3–5); bonus hand = 4. Bosses use the previous levels' words as their pool (b1 = l1–l4, b2 = l1–l8, b3 = l1–l12, b4 = all 16 word levels = 96 words). The b1/b2/b3/b4 node ids are `l1,l2,l3,l4,b1,l5,l6,l7,l8,b2,l9,l10,l11,b3,l12,l13,l14,b4` (sorted by `n`).
+- Monster HP: for regular levels `hp` in data is the number of correct flips/questions (6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13); actual battle HP = `hp × (1 + swordLevel)` so a stronger weapon never reduces how many questions/words a level asks (e.g. 6 questions with x3 damage = 18 HP). `bossHp` for bosses (10, 14, 18, 24) is fixed 1 damage per flip. Hand size from data (3–5); bonus hand = 4. Bosses use the previous levels' words as their pool (b1 = l1–l4, b2 = l1–l8, b3 = l1–l12, b4 = all 16 word levels = 96 words). The b1/b2/b3/b4 node ids are `l1,l2,l3,l4,b1,l5,l6,l7,l8,b2,l9,l10,l11,b3,l12,l13,l14,b4` (sorted by `n`).
 - **Correct flip:** card flips to its back (example sentence), shows the word, combo +1, word marked mastered in `state.correctWords`, random slash variant plays (5 variants), damage pop, sparks, shock ring; monster HP drops. If HP reaches 0, the monster dissolves (ring + sparks + `is-dead`) and the battle ends in victory. Achievements are evaluated on each hit and on results.
 - **Wrong flip:** the chosen card flips to its back and dims (red, stays revealed — the correct card stays face-down for you to find), combo resets to 0, the monster lunges, you lose 1 heart (a heart breaks), the arena flashes danger. At 0 hearts the hero falls (`is-defeated`) and the death overlay opens. The missed word is listed under "Words to remember".
 - **Wrong cards cannot be flipped again** that round; once flipped they are skipped by selection (`←`/`→` cycle idle cards).
@@ -48,14 +48,14 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 ## 4. Data: words, levels, story, achievements
 - `data.js` → `window.SLOVO_DATA`: `lang`, `langLabel`, `futureNote`, `WORDS` (96 Russian words × 16 level groups of 6), `WORD_BY_ID`, `ACTS` (4 acts), `LEVELS` (20: 16 word levels + 4 bosses), `BONUS_MONSTER`, `BONUS_HP`, `BONUS_HAND`, `MAX_SWORD` (3), `MAX_ARMOR` (3), `BASE_HP` (5), `STORY` (3 chapters), `ACHIEVEMENTS` (15), `levelById(id)`.
 - Word shape: `{ id, lvl, ru, tr, en, emoji, ex, exEn, note }`.
-- Level shape: regular `{ id, lvl, n, act, kind: "level", ru, en, title, tagline, clearLine, words: [wordIds], hp, hand, monster: { type, name, palette } }`; boss `{ id, n, act, kind: "boss", ru, en, title, tagline, clearLine, pool: [levelIds], bossHp, hand, monster }`.
+- Level shape: regular `{ id, lvl, n, act, kind: "level", ru, en, title, tagline, clearLine, words: [wordIds], hp (question count before weapon multiplier), hand, monster: { type, name, palette } }`; boss `{ id, n, act, kind: "boss", ru, en, title, tagline, clearLine, pool: [levelIds], bossHp, hand, monster }`.
 - Word levels: 1 Привет Greetings (Echo Gate), 2 Числа Numbers (Cipher Vault), 3 Еда Food (Hunger Halls), 4 Семья People (Kin Crypt), 5 Мир World (Starfall Bay), 6 Действия Actions (Pulse Foundry), 7 Цвета Colors (Prism Chasm), 8 Путешествие Travel (Rift Road), 9 Животные Animals (Wild Wood), 10 Школа School (Learning Hall), 11 Погода Weather (Skyview), 12 Чувства Feelings (Heartlands), 13 ... (continue sequence). Bosses: b1 Glitch Dragon, b2 Echo Devourer, b3 Void Emperor, b4 The Silent King.
 - Achievements (`data.js` ACHIEVEMENTS; derived in `slovo.js` `ACH_RULES`, persisted in `state.achievements`): first_strike, chain_5, chain_10, untouched, fallen, boss_slayer, collector_10, collector_25, collector_all, armed, blade_3, aegis_3, star_gazer (3 stars on 5 levels), silent_breaker (clears b4), word_master (learn all 96 words).
 - **Chinese pack later:** add `data-zh.js` (or swap `data.js`) with the same shape: `WORDS` using e.g. `ru` → `hanzi`, `tr` → `pinyin`, `ex`/`exEn` Chinese sentences, and translated `LEVELS`/`STORY`/`ACHIEVEMENTS` text. Keep ids stable (`l1…b4`) so `state` keys still work. The data helpers already avoid hard-coding Russian content (study order uses `D.WORDS`/`lvl`, battle uses the active pack). Language note is shown on the story screen, footer and in `title`/`meta`.
 
 ## 5. Art & sound (all code-generated)
-- `art.js` → `window.SLOVO_ART`: `HEROES` (3 palettes/roles/quotes) + `heroById(id)`, `heroSVG(id, { sword, armor })` (procedural neon hero, sword grows/blazes with level, armor adds pauldrons/plates), `monsterSVG(type, palette, { boss, label })` for 11 monster types (slime, drone, mimic, golem, wraith, imp, jelly, stalker, dragon, serpent, emperor — used across levels/bosses and the bonus Treasure Specter), `icon(name)` for heart, sword, shield, star, lock, crown, bolt, book, trophy.
-- `slovo.js` FX: `spawnSlash()` picks a random variant (upper / rising / side / back / cross) and colors; `burstFX()` spawns damage pop, slash word (`WORD!`), shock ring, sparks; `startMonsterDeath()` spawns double death ring + big spark burst; `spawnHurtBurst()` red sparks on hero hit. CSS keyframes in `slovo.css` handle slash draw, sparks, dmg pop, shake, hit, lunge, defeat, victory.
+- `art.js` → `window.SLOVO_ART`: `HEROES` (3 palettes/roles/quotes/weapon types) + `heroById(id)`, `heroSVG(id, { sword, armor })` (procedural neon hero; weapons differ by hero — Kai sword, Mira mage staff with orb, Rook longbow with arrow — weapon grows/blazes with upgrade level, armor adds pauldrons/plates), `monsterSVG(type, palette, { boss, label })` for 11 monster types (slime, drone, mimic, golem, wraith, imp, jelly, stalker, dragon, serpent, emperor — used across levels/bosses and the bonus Treasure Specter), `icon(name)` for heart, sword, shield, star, lock, crown, bolt, book, trophy.
+- `slovo.js` FX: `spawnSlash()` uses the hero's weapon type — sword picks a random slash variant (upper / rising / side / back / cross), Mira's staff casts an arcane bolt + rune ring, Rook's bow fires a flying arrow; `burstFX()` spawns damage pop, slash word (`WORD!`), shock ring, sparks; `startMonsterDeath()` spawns double death ring + big spark burst; `spawnHurtBurst()` red sparks on hero hit. CSS keyframes in `slovo.css` handle slash draw, sparks, dmg pop, shake, hit, lunge, defeat, victory.
 - `initAmbient()` on `<canvas id="ambient">`: twinkling stars (~170), drifting wind streaks, shooting stars every ~7.5–13 s (first after ~3.2 s), butterflies and birds crossing every ~5–10 s (first after ~1.9 s), plus a polar glow. Runs on `requestAnimationFrame`, pauses when the tab is hidden; `prefers-reduced-motion` reduces it to a static starfield.
 - Sound uses shared `js/sfx.js` (no audio files): click, swap, nope, whoosh, intro, go, shoot, hit, combo, spark, boom, win, lose, rewind, danger, power. Sound toggle is bound with `SFX.bindButton`.
 - Speech: Study "Hear it" button uses `speechSynthesis` with `ru-RU` (falls back gracefully; hidden/disabled when unavailable).
@@ -68,7 +68,7 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 - `games/slovo/slovo.js` — state, achievements, ambient canvas, rendering, battle engine, FX, events, keyboard.
 - `games/slovo/SLOVO.md` — this file.
 - **Storage:** `localStorage["saraapp-slovo-v1"]` = `{ version, hero, sword, armor, cleared, bonusClaimed, correctWords, achievements, stats: { fightsWon, deaths, maxCombo, totalCorrect, totalWrong, totalWords }, seenIntro }`. Reset button clears it and replays the intro. No Firebase usage yet (single-player, offline-friendly PWA), but player name stored in `state.name` and progress can be synced to Firebase at `slovoRooms/RANK/players/<playerKey>` (4-char uppercase `RANK` child, rules-compatible: `*Rooms` collection). Record contains name, highest cleared level, cleared count, stars, words learned, hero, sword, armor, updated.
-- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v23`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
+- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v24`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
 - **Keyboard:** `←`/`→` move/change, `Space` flip/cast (ignores key repeat), `Esc` back/close/leave (with confirm in battle), `→` advances story. Overlays capture keys first.
 
 ## 7. Firebase?
@@ -96,14 +96,14 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 - [x] Story → hero → blade → map flow; skip intro; skip/next; confirm disabled until hero picked; `seenIntro` persists.
 - [x] Map: 20 nodes in level order (`l1,l2,l3,l4,b1,l5,l6,l7,l8,b2,l9,l10,l11,b3,l12,l13,l14,b4`), locked nodes show toast, only next node unlocked; acts and boss tags; mobile layout no horizontal overflow.
 - [x] Study: sorted by level (`Привет` first), filter chips (All 96, Lv 1 6 … Lv 16 6), `←`/`→`, `Space`/click flip, next card auto-unflips, mastered markers, map return.
-- [x] Battle (l1): intro card, 3-card hand, hearts 5, monster HP 3; correct selection via click + Space, Flip & Cast button, slash FX screenshot, victory 2 stars with 1 wrong (heart lost), `first_strike` unlocked, no bonus offer with 2 stars.
+- [x] Battle (l1): intro card, 3-card hand, hearts 5, monster HP 6 at weapon Lv 0; correct selection via click + Space, Flip & Cast button, slash FX screenshot, victory 2 stars with 1 wrong (heart lost), `first_strike` unlocked, no bonus offer with 2 stars.
 - [x] Wrong flip: card stays flipped/dimmed and unclickable, heart breaks, combo resets, feedback revealed.
 - [x] Death run (l2): hearts hit 0, hero defeated, encouraging first-death copy, stats, missed words list, `fallen` unlocked; Retry resets fight; Esc/Map leave confirmation (cancel stays, confirm returns to map, level not marked cleared).
 - [x] Flawless replay of l1: 3 stars, `untouched`, bonus box offered; Bonus fight: Treasure Specter, 2 HP, 4 cards, fixed x1 damage; win → reward (sword or armor +1, `bonusClaimed`, `armed` unlocked, hero art updates).
 - [x] Next level → map + briefing for next level (both from victory and reward).
 - [x] Achievements overlay: 15 items, unlocked states match saved state, count chip `n/15`; how-to overlay; change hero flow keeps progress.
 - [x] Mobile layouts: 500×759 map stacked/no overflow, battle arena/hand/controls inside viewport, study card fits.
-- [x] `sw.js` precache includes Slovo files + manifest + cache `v23`; `data/todos.js` card added; docs updated.
+- [x] `sw.js` precache includes Slovo files + manifest + cache `v24`; `data/todos.js` card added; docs updated.
 - [x] Phone viewport lock: all screens fit `100dvh` with no page scroll; compact story/hero/blade layouts; safe-area padding.
 - [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
@@ -140,3 +140,8 @@ Top bar: **Home** link (`../../index.html`), brand (→ map), **Map** (only visi
 ### 2027-01-02 — Step 7: Phone no-scroll + fullscreen/install
 - Locked page scrolling on phones (`100dvh` body/screens, `overflow: hidden`, safe-area padding), compacted story/hero/blade to fit one screen, kept map/study/battle clipped to viewport.
 - Added fullscreen toggle and install button; added `games/slovo/manifest.webmanifest`, registered root `sw.js`, bumped cache to `saraapp-shell-v23`, and updated the app card/doc notes.
+
+### 2027-01-02 — Step 8: HP scaling + hero weapon classes
+- Normal monster HP now scales with weapon damage (`level.hp × damage`) so every level still asks all 6 words (6–13 questions) even after sword upgrades; brief shows both HP and question count.
+- Heroes now have different weapons/roles: Kai sword, Mira mage staff (rune-bolt + rune ring FX), Rook archer longbow (arrow shot FX); upgraded weapon visuals and wording use "weapon" instead of always "sword".
+- Updated GUIDE.md, SLOVO.md, `data/todos.js` card notes and UI copy; removed the Slovo top-bar Home button; bumped `sw.js` cache to `saraapp-shell-v24`.

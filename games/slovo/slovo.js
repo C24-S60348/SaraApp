@@ -1,5 +1,5 @@
 // СЛОВО (Slovo) — Russian flashcard dungeon adventure.
-// Flow: story -> choose hero -> sword awakening -> dungeon map -> flip-to-cast battles.
+// Flow: story -> choose hero -> weapon awakening -> dungeon map -> flip-to-cast battles.
 // Controls everywhere: Left/Right change card, Space flips. No "I know / I don't know" buttons.
 // Language packs: data.js is the Russian pack; a Chinese pack can replace/duplicate it later.
 (function () {
@@ -141,7 +141,12 @@
     }
     return wordsForLevel(level);
   }
-  function monsterHpFor(level) { return level.kind === "boss" ? level.bossHp : (level.hp || 3); }
+  function normalQuestions(level) { return Math.max(1, level.hp || 3); }
+  // Normal monster HP scales with weapon damage so every level still asks every word:
+  // level.hp = number of correct flips (6..13), and max HP = questions * damage.
+  function monsterHpFor(level) {
+    return level.kind === "boss" ? level.bossHp : normalQuestions(level) * swordDamage();
+  }
   function maxHp() { return D.BASE_HP + state.armor; }
   function swordDamage() { return 1 + state.sword; }
   function clearedCount() { return Object.keys(state.cleared).filter(id => D.levelById(id)).length; }
@@ -622,7 +627,7 @@
         <div class="hero-info">
           <span class="hero-role">${esc(h.role)}</span>
           <h3>${esc(h.name)}</h3>
-          <span class="hero-blade">⚔ ${esc(h.blade)}</span>
+          <span class="hero-blade">${h.icon || "⚔"} ${esc(h.blade)}</span>
           <span class="hero-quote">“${esc(h.quote)}”</span>
           <span class="hero-desc">${esc(h.desc)}</span>
         </div>
@@ -630,7 +635,8 @@
     }).join("");
     const btn = $("btn-hero-confirm");
     btn.disabled = !heroChoice;
-    btn.textContent = heroFlowMode === "change" ? "Confirm hero ✓" : "Awaken my blade ⚔";
+    const chosen = heroChoice ? ART.heroById(heroChoice) : null;
+    btn.textContent = heroFlowMode === "change" ? "Confirm hero ✓" : `Awaken my ${chosen ? chosen.weaponWord : "weapon"} ${chosen ? (chosen.icon || "⚔") : "⚔"}`;
   }
 
   function confirmHero() {
@@ -652,9 +658,9 @@
   function renderBladeIntro() {
     const h = ART.heroById(state.hero);
     $("blade-hero").innerHTML = ART.heroSVG(h.id, { sword: state.sword, armor: state.armor });
-    $("blade-eyebrow").textContent = "Sword Awakening";
-    $("blade-title").textContent = `${h.name}'s blade awakens.`;
-    $("blade-text").textContent = `${h.name} lifts the ${h.blade} for the first time — and runes along its edge catch fire with light. “${h.quote}” Ahead waits the Glitch Dungeon, where every monster guards a word waiting to be won.`;
+    $("blade-eyebrow").textContent = "Weapon Awakening";
+    $("blade-title").textContent = `${h.name}'s ${h.weaponWord} awakens.`;
+    $("blade-text").textContent = `${h.name} lifts the ${h.blade} for the first time — and runes along it catch fire with light. “${h.quote}” Ahead waits the Glitch Dungeon, where every monster guards a word waiting to be won.`;
     $("btn-blade-go").textContent = "Enter the Glitch Dungeon →";
   }
 
@@ -681,7 +687,7 @@
       <div class="hp-player">Player · <b>${esc(state.name || "Wordrunner")}</b></div>
       <div class="hp-blade">${esc(h.blade)} · Lv ${state.sword}/${D.MAX_SWORD}</div>
       <div class="gear-list">
-        <div class="gear-row"><span>⚔ Sword <small>${swordDamage()} dmg / hit</small></span><span class="pips" aria-label="Sword level ${state.sword} of ${D.MAX_SWORD}">${pipsHTML(state.sword, false)}</span></div>
+        <div class="gear-row"><span>${h.icon || "⚔"} Weapon <small>${swordDamage()} dmg / hit</small></span><span class="pips" aria-label="Weapon level ${state.sword} of ${D.MAX_SWORD}">${pipsHTML(state.sword, false)}</span></div>
         <div class="gear-row"><span>🛡 Armor <small>${maxHp()} hearts / fight</small></span><span class="pips" aria-label="Armor level ${state.armor} of ${D.MAX_ARMOR}">${pipsHTML(state.armor, true)}</span></div>
       </div>
       <div class="hp-stats">
@@ -817,6 +823,7 @@
     const act = actById(level.act);
     const handN = level.hand || 4;
     const isBoss = level.kind === "boss";
+    const questions = isBoss ? hp : normalQuestions(level);
     const repeatN = isBoss ? bossRepeatCount(hp) : 0;
     const PREVIEW_MAX = 12;
     let preview = pool;
@@ -836,7 +843,7 @@
           <div class="brief-sub">${esc(level.ru)} · ${esc(level.en)}</div>
           <div class="brief-meta">
             <span class="meta-chip">❤ ${maxHp()} hearts</span>
-            <span class="meta-chip">${isBoss ? `👹 ${hp} questions` : `👹 ${hp} monster HP`}</span>
+            <span class="meta-chip">${isBoss ? `👹 ${hp} questions` : `👹 ${hp} HP · ${questions} questions`}</span>
             <span class="meta-chip">⚔ ${isBoss ? "1 dmg / flip" : `${swordDamage()} dmg / flip`}</span>
             <span class="meta-chip">🃏 ${handN} cards</span>
             <span class="meta-chip">⭐ 3 stars if flawless</span>
@@ -1198,7 +1205,7 @@
     if (!b) return;
     $("hud-dmg").textContent = `x${b.fixedDamage ? 1 : swordDamage()}`;
     const dmgChip = $("hud-dmg").parentElement;
-    if (dmgChip) dmgChip.title = b.fixedDamage ? "Fixed 1 damage per correct flip (boss / bonus fight)" : "Sword damage per correct flip";
+    if (dmgChip) dmgChip.title = b.fixedDamage ? "Fixed 1 damage per correct flip (boss / bonus fight)" : "Weapon damage per correct flip";
     $("hud-armor").textContent = String(state.armor);
     const combo = $("hud-combo");
     combo.textContent = `COMBO ${b.combo}`;
@@ -1333,7 +1340,7 @@
     $("battle-intro-tag").textContent = isBonus ? "Bonus Encounter" : baseLevel.kind === "boss" ? `Boss Fight · Act ${ROMAN[baseLevel.act] || baseLevel.act}` : `Level ${baseLevel.n} · ${baseLevel.ru}`;
     $("battle-intro-title").textContent = monster.name;
     $("battle-intro-sub").textContent = isBonus
-      ? "A Treasure Specter guards a forge-spark. Two clean hits claim it — sword upgrades do not apply in bonus fights."
+      ? "A Treasure Specter guards a forge-spark. Two clean hits claim it — weapon upgrades do not apply in bonus fights."
       : (isBoss
         ? `Boss armor takes 1 damage per right flip — ${maxMonsterHp} HP means ${maxMonsterHp} questions: ${maxMonsterHp - bossRepeatCount(maxMonsterHp)} unique words plus ${bossRepeatCount(maxMonsterHp)} repeat${bossRepeatCount(maxMonsterHp) === 1 ? "" : "s"} from the ${pool.length}-word pool.`
         : baseLevel.tagline);
@@ -1507,9 +1514,53 @@
     const b = battle;
     const layer = $("slash-layer");
     if (!b || !layer) return;
-    const variant = SLASH_VARIANTS[Math.floor(Math.random() * SLASH_VARIANTS.length)];
+    const weapon = (b.hero && b.hero.weapon) || "sword";
     const color = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
     const secondary = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+
+    if (weapon === "staff") {
+      // Mage: arcane bolt + spinning rune circle around the monster.
+      layer.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="slash-stroke slash-glow" d="M245 405 Q470 175 725 330" pathLength="1000" stroke="${color}" vector-effect="non-scaling-stroke"/>
+        <path class="slash-stroke slash-mid" d="M245 405 Q470 175 725 330" pathLength="1000" stroke="${color}" vector-effect="non-scaling-stroke"/>
+        <path class="slash-stroke slash-core" d="M245 405 Q470 175 725 330" pathLength="1000" stroke="#ffffff" vector-effect="non-scaling-stroke"/>
+        <g class="spell-ring">
+          <circle cx="725" cy="330" r="66" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="18 14"/>
+          <circle cx="725" cy="330" r="104" fill="none" stroke="${secondary}" stroke-width="3" stroke-dasharray="6 16"/>
+          <path d="M725 276 l13 33 35 4 -26 23 8 35 -30 -18 -30 18 8 -35 -26 -23 35 -4 z" fill="none" stroke="#ffffff" stroke-width="3"/>
+        </g>
+        <circle class="slash-dot" cx="725" cy="330" r="20" fill="${color}" opacity=".8"/>
+      </svg>`;
+      setTimeout(() => {
+        if (battle === b && layer) layer.innerHTML = "";
+      }, 800);
+      return;
+    }
+
+    if (weapon === "bow") {
+      // Archer: a glowing arrow streaks from bow to monster with a trailing line.
+      const ang = Math.atan2(330 - 420, 725 - 245) * 180 / Math.PI;
+      layer.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="slash-stroke slash-glow" d="M250 420 L715 333" pathLength="1000" stroke="${color}" vector-effect="non-scaling-stroke"/>
+        <path class="slash-stroke slash-mid" d="M250 420 L715 333" pathLength="1000" stroke="${color}" vector-effect="non-scaling-stroke"/>
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="245 420; 725 330" dur="0.28s" fill="freeze"/>
+          <g transform="rotate(${ang.toFixed(1)})">
+            <path d="M-10 0 L58 0" stroke="${color}" stroke-width="10" stroke-linecap="round"/>
+            <path d="M68 0 l-20 -12 v24 z" fill="#ffffff"/>
+            <path d="M-10 0 l18 -9 M-10 0 l18 9" stroke="${secondary}" stroke-width="5" stroke-linecap="round"/>
+            <path d="M60 0 L82 0" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+          </g>
+        </g>
+        <circle class="slash-dot" cx="725" cy="330" r="15" fill="${color}" opacity=".8"/>
+      </svg>`;
+      setTimeout(() => {
+        if (battle === b && layer) layer.innerHTML = "";
+      }, 800);
+      return;
+    }
+
+    const variant = SLASH_VARIANTS[Math.floor(Math.random() * SLASH_VARIANTS.length)];
     let paths = "";
     variant.paths.forEach((d, i) => {
       const c = i === 0 ? color : secondary;
@@ -1609,7 +1660,7 @@
     $("victory-kicker").textContent = level.kind === "boss" ? "Boss Vanquished" : "Level Clear";
     $("victory-title").textContent = level.kind === "boss" ? `${level.title.replace(/^Boss · /, "")} defeated!` : `${level.title} cleared!`;
     let line = level.clearLine || "The path ahead opens.";
-    if (stars === 3 && maxedGear) line += " Your blade and armor are already legendary — the dungeon has nothing left to forge.";
+    if (stars === 3 && maxedGear) line += " Your weapon and armor are already legendary — the dungeon has nothing left to forge.";
     else if (stars === 3 && state.bonusClaimed[level.id]) line += " The Treasure Specter's reward for this level has already been claimed.";
     $("victory-line").textContent = line;
     $("victory-stars").innerHTML = [0, 1, 2].map(i =>
@@ -1645,9 +1696,11 @@
     let title, text, iconHTML;
     if (kind === "sword") {
       state.sword = Math.min(D.MAX_SWORD, state.sword + 1);
-      iconHTML = ART.icon("sword");
-      title = state.sword >= D.MAX_SWORD ? "Legendary blade forged!" : `Sword upgraded to Lv ${state.sword}!`;
-      text = `${b.hero.name}'s blade burns brighter. Every correct flip now deals ${1 + state.sword} damage.`;
+      iconHTML = ART.icon(b.hero.weapon === "staff" ? "star" : "sword");
+      const ww = b.hero.weaponWord;
+      const WW = ww.charAt(0).toUpperCase() + ww.slice(1);
+      title = state.sword >= D.MAX_SWORD ? `Legendary ${ww} forged!` : `${WW} upgraded to Lv ${state.sword}!`;
+      text = `${b.hero.name}'s ${ww} burns brighter. Every correct flip now deals ${1 + state.sword} damage.`;
     } else if (kind === "armor") {
       state.armor = Math.min(D.MAX_ARMOR, state.armor + 1);
       iconHTML = ART.icon("shield");
@@ -1656,7 +1709,7 @@
     } else {
       iconHTML = ART.icon("star");
       title = "Already legendary!";
-      text = "Your sword and armor are both at maximum level — the Treasure Specter bows to you and dissolves into sparks.";
+      text = "Your weapon and armor are both at maximum level — the Treasure Specter bows to you and dissolves into sparks.";
     }
     state.bonusClaimed[parent.id] = kind;
     state.stats.fightsWon++;
@@ -1851,7 +1904,7 @@
     $("btn-story-replay").addEventListener("click", () => { SFX.play("click"); replayStory(); });
     $("btn-reset").addEventListener("click", () => {
       SFX.play("click");
-      openConfirm("Reset all progress?", "This clears your hero, sword, armor, stars, achievements and mastered words on this device. Your name stays. It cannot be undone.", "Reset everything", () => {
+      openConfirm("Reset all progress?", "This clears your hero, weapon, armor, stars, achievements and mastered words on this device. Your name stays. It cannot be undone.", "Reset everything", () => {
         const keepName = state.name, keepKey = state.playerKey;
         state = defaultState();
         state.name = keepName;

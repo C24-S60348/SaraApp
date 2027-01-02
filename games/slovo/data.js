@@ -143,6 +143,8 @@
   ];
 
   // Levels are strictly sorted by `n` (level number). Boss levels use all words learned so far.
+  // For normal levels `hp` is the number of correct flips/questions (6..13); the real monster HP
+  // is scaled by the hero's weapon damage so all six words in the level still appear.
   // Boss HP is the number of questions: every correct flip deals exactly 1 damage in boss fights.
   const LEVELS = [
     {
@@ -304,7 +306,7 @@
     {
       tag: "Chapter 2 · The Neon Dungeon",
       title: "Enter the Wordrunner.",
-      text: "You are a Wordrunner: a hero with a blade and a deck of living flashcards. Every Russian rune you flip becomes a spell — and every word you learn becomes a weapon.",
+      text: "You are a Wordrunner: a hero with a weapon and a deck of living flashcards. Every Russian rune you flip becomes a spell — and every word you learn becomes a weapon.",
       glyph: "⚔"
     },
     {
@@ -326,7 +328,7 @@
     { id: "collector_25", icon: "🔮", name: "Rune Scholar", desc: "Answer 25 different Russian words correctly." },
     { id: "collector_all", icon: "🌌", name: "Living Lexicon", desc: "Answer all 96 Russian words correctly at least once." },
     { id: "armed", icon: "🎁", name: "Armed & Ready", desc: "Win a bonus fight and claim a reward." },
-    { id: "blade_3", icon: "🗡", name: "Neon Blade Master", desc: "Upgrade your sword to level 3." },
+    { id: "blade_3", icon: "🗡", name: "Weapon Master", desc: "Upgrade your weapon to level 3." },
     { id: "aegis_3", icon: "🛡", name: "Iron Will", desc: "Upgrade your armor to level 3." },
     { id: "star_gazer", icon: "🌟", name: "Star Gazer", desc: "Earn 3 stars on 5 different levels." },
     { id: "void_breaker", icon: "👑", name: "Void Breaker", desc: "Defeat the Void Emperor and clear Act III." },
