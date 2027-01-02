@@ -21,7 +21,7 @@ Make learning Russian words feel like a tiny dungeon adventure:
 | Step | Screen | What happens |
 | --- | --- | --- |
 | 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps to hero select. Skippable; shown once on first launch. |
-| 2 | **Choose hero** (`#screen-hero`) | 3 heroes with different weapons: **Kai** (Neon Ronin, sword), **Mira** (Violet Arcanist, mage staff), **Rook** (Solar Ranger, longbow). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
+| 2 | **Choose hero** (`#screen-hero`) | 6 heroes with different roles/weapons: **Kai** (Neon Ronin, sword), **Mira** (Violet Arcanist, mage staff), **Rook** (Solar Ranger, longbow), **Bastion** (Iron Tank, hammer), **Lumen** (Dawn Healer, tome), **Vex** (Shadow Assassin, daggers). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
 | 3 | **Weapon awakening** (`#screen-blade`) | The chosen hero raises their weapon; rings and sparks. Enter the Glitch Dungeon → map. |
 | 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Players button. **Acts I–IV** with 20 nodes ordered by level number (l1–l16 + b1–b4). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
 | 5 | **Briefing** overlay | Level title, story line, monster info, word list preview, reward hints, **Fight / Replay battle** button. |
@@ -54,7 +54,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - **Chinese pack later:** add `data-zh.js` (or swap `data.js`) with the same shape: `WORDS` using e.g. `ru` → `hanzi`, `tr` → `pinyin`, `ex`/`exEn` Chinese sentences, and translated `LEVELS`/`STORY`/`ACHIEVEMENTS` text. Keep ids stable (`l1…b4`) so `state` keys still work. The data helpers already avoid hard-coding Russian content (study order uses `D.WORDS`/`lvl`, battle uses the active pack). Language note is shown on the story screen, footer and in `title`/`meta`.
 
 ## 5. Art & sound (all code-generated)
-- `art.js` → `window.SLOVO_ART`: `HEROES` (3 palettes/roles/quotes/weapon types) + `heroById(id)`, `heroSVG(id, { sword, armor })` (procedural neon hero; weapons differ by hero — Kai sword, Mira mage staff with orb, Rook longbow with arrow — weapon grows/blazes with upgrade level, armor adds pauldrons/plates), `monsterSVG(type, palette, { boss, label })` for 11 monster types (slime, drone, mimic, golem, wraith, imp, jelly, stalker, dragon, serpent, emperor — used across levels/bosses and the bonus Treasure Specter), `icon(name)` for heart, sword, shield, star, lock, crown, bolt, book, trophy.
+- `art.js` → `window.SLOVO_ART`: `HEROES` (6 palettes/roles/quotes/weapon types) + `heroById(id)`, `heroSVG(id, { sword, armor })` (procedural neon hero; weapons differ by hero — Kai sword, Mira mage staff with orb, Rook longbow with arrow, Bastion hammer with pauldrons, Lumen tome with glowing pages, Vex daggers with crossed blades — weapon grows/blazes with upgrade level, armor adds pauldrons/plates), `monsterSVG(type, palette, { boss, label })` for 11 monster types (slime, drone, mimic, golem, wraith, imp, jelly, stalker, dragon, serpent, emperor — used across levels/bosses and the bonus Treasure Specter), `icon(name)` for heart, sword, shield, star, lock, crown, bolt, book, trophy.
 - `slovo.js` FX: `spawnSlash()` uses the hero's weapon type — sword picks a random slash variant (upper / rising / side / back / cross), Mira's staff casts an arcane bolt + rune ring, Rook's bow fires a flying arrow; `burstFX()` spawns damage pop, slash word (`WORD!`), shock ring, sparks; `startMonsterDeath()` spawns double death ring + big spark burst; `spawnHurtBurst()` red sparks on hero hit. CSS keyframes in `slovo.css` handle slash draw, sparks, dmg pop, shake, hit, lunge, defeat, victory.
 - `initAmbient()` on `<canvas id="ambient">`: twinkling stars (~170), drifting wind streaks, shooting stars every ~7.5–13 s (first after ~3.2 s), butterflies and birds crossing every ~5–10 s (first after ~1.9 s), plus a polar glow. Runs on `requestAnimationFrame`, pauses when the tab is hidden; `prefers-reduced-motion` reduces it to a static starfield.
 - Sound uses shared `js/sfx.js` (no audio files): click, swap, nope, whoosh, intro, go, shoot, hit, combo, spark, boom, win, lose, rewind, danger, power. Sound toggle is bound with `SFX.bindButton`.
@@ -78,7 +78,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - If sharing is wanted later, add optional cloud save under a rules-safe path (e.g. a `slovoProfiles/<code>` or `*Rooms` path) — do not put private data in the repo.
 
 ## 8. Assets & todo list
-- [x] Procedural SVG heroes (3), monsters (11 types incl. boss variants), icons — no image files.
+- [x] Procedural SVG heroes (6 with roles — Tank, Healer, Assassin-style), monsters (11 types incl. boss variants), icons — no image files.
 - [x] Code-drawn ambient sky (stars, shooting stars, butterflies/birds, wind) on canvas.
 - [x] Shared synth SFX from `js/sfx.js`; speech synthesis for Study pronunciation.
 - [x] Flashcard controls: `←`/`→` + `Space`, click/tap, on-screen buttons; no self-report buttons.
@@ -174,6 +174,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Bumped service-worker cache to `saraapp-shell-v29`.
 
 ### 2027-01-02 — Step 14: Online Word Duel + romanized words setting
+### 2027-01-02 — Step 15: Hero role expansion (6 heroes) + Quick Play & Lobby multiplayer
 - Added turn-based online **Word Duel** (`⚔ Duels` on the map toolbar; Firebase `slovoDuelRooms/<CODE>`, rules-compatible 4-char `*Rooms`): create/join room, share/copy code, presence + `sessionStorage` rejoin, host picks any of the 20 levels (boss HP capped at 14 for duel length), both players get 5 hearts. On each turn the active player flips a card: correct flip = 1 damage and turn passes; wrong flip = lose a heart and turn passes. Monster defeated or hearts at 0 ends the duel; more hits wins, final hit breaks a tie. Host is authoritative; guest sends move requests removed after processing; rematch/change level/leave; disconnected opponent notice and host disconnect wait hint.
 - Reused `#screen-battle` with a duel scoreboard strip (both players' name, hearts, hits, active-turn highlight); local progress/words/achievements are not modified by duels.
 - Added Settings toggle **Romanized words** (persisted `state.romanize`, preserved by Reset): shows capitalized transliteration (`слово` → “Slovo”) on card fronts (Study/battle) and in briefing/death word chips.
