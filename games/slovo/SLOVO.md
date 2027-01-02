@@ -189,3 +189,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 ### 2027-01-02 — Step 17: Remove card footer label
 - Removed the `Russian · Level N` footer from all flip/answer cards (front face) and made the Study meta tag show only the level number.
 - Bumped `APP_VERSION` to `1.1.3`, `APP_UPDATED` to `2 Jan 2027, 5:23AM`, service-worker cache to `saraapp-shell-v32`.
+
+### 2027-01-02 — Step 18: Top-bar Roman toggle
+- Added a rightmost top-bar **Aa Roman** pill button (`#btn-romanize`) that toggles the persisted `state.romanize` setting and lights up when active (synced with the Settings checkbox).
+- Bumped `APP_VERSION` to `1.1.4`, `APP_UPDATED` to `2 Jan 2027, 5:24AM`, service-worker cache to `saraapp-shell-v33`.

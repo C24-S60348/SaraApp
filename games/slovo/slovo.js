@@ -3130,8 +3130,14 @@
   const RESET_PHRASE = "I agree to delete";
 
   function syncRomanizeToggle() {
+    const on = !!state.romanize;
     const tog = $("toggle-romanize");
-    if (tog) tog.checked = !!state.romanize;
+    if (tog) tog.checked = on;
+    const btn = $("btn-romanize");
+    if (btn) {
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.title = on ? "Romanized words: on" : "Romanized words: off";
+    }
   }
 
   function setRomanize(on) {
@@ -3317,6 +3323,11 @@
     $("toggle-romanize").addEventListener("change", e => {
       SFX.play("click");
       setRomanize(e.target.checked);
+    });
+    const btnRomanize = $("btn-romanize");
+    if (btnRomanize) btnRomanize.addEventListener("click", () => {
+      SFX.play("click");
+      setRomanize(!state.romanize);
     });
     $("btn-settings-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
     $("btn-reset").addEventListener("click", openResetFlow);
@@ -3526,6 +3537,7 @@
     if (versionEl) versionEl.textContent = `Слово v${D.APP_VERSION} · Last updated ${D.APP_UPDATED}`;
     initSoundButton();
     initDisplayControls();
+    syncRomanizeToggle();
     initAmbient();
     bindEvents();
     renderAchCount();
