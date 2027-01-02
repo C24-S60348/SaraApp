@@ -202,3 +202,8 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 ### 2027-01-02 — Step 20: Center Study header
 - Made `.study-head` a full-width centered flex column (`margin: 0 auto`, centered eyebrow / title / description) so the Study header is centered on all screen sizes.
 - Bumped `APP_VERSION` to `1.1.6`, `APP_UPDATED` to `2 Jan 2027, 5:30AM`, service-worker cache to `saraapp-shell-v35`.
+
+### 2027-01-02 — Step 21: Brand refresh + colorful logo
+- Clicking the Слово brand/title now hard-refreshes the page: it clears caches and unregisters the service worker when online, then reloads so GitHub Pages updates are picked up immediately.
+- Made the circular brand mark a multi-color neon gradient (pink → gold → cyan → violet) and gave the «СЛОВО» wordmark a matching gradient.
+- Bumped `APP_VERSION` to `1.1.7`, `APP_UPDATED` to `2 Jan 2027, 5:33AM`, service-worker cache to `saraapp-shell-v36`.

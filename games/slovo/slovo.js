@@ -3252,14 +3252,21 @@
       if (clearedCount() === 0) toast("Pick a glowing node to begin your first fight.");
     });
 
-    $("btn-brand").addEventListener("click", () => {
+    $("btn-brand").addEventListener("click", async () => {
       SFX.play("click");
-      if (currentScreen === "battle" && battle) { requestLeaveBattle(); return; }
-      if (state.hero) { enterMap(); return; }
-      heroFlowMode = "new";
-      heroChoice = null;
-      renderHeroSelect();
-      showScreen("hero");
+      try {
+        if (navigator.onLine) {
+          if (window.caches) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+        }
+      } catch (e) { /* ignore */ }
+      window.location.reload();
     });
     const btnPlay = $("btn-dungeonplay");
     if (btnPlay) btnPlay.addEventListener("click", () => {
