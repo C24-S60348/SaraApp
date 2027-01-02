@@ -90,10 +90,13 @@
         <p class="sub">Pages follow the four acts. Open a node, read the monster's demand, and flip the right Russian card to strike. Bosses pull words from every level before them — and every right flip is one hit.</p>
       </div>
       <div class="map-tools">
-        <button class="btn primary" id="btn-study" type="button">📖 Study</button>
+        <button class="btn primary" id="btn-dungeonplay" type="button">Dungeon/Play</button>
+        <button class="btn ghost" id="btn-study" type="button">📖 Study</button>
         <button class="btn ghost" id="btn-online" type="button">⚔ Duels</button>
-        <button class="btn ghost" id="btn-ach" type="button">🏆 <span id="ach-count">0/15</span></button>
-        <button class="btn ghost" id="btn-leaders" type="button">🌍 Players</button>
+        <div class="map-tools-right">
+          <button class="btn ghost" id="btn-ach" type="button">🏆 Achievements</button>
+          <button class="btn ghost" id="btn-players" type="button">🌍 Players</button>
+        </div>
       </div>
     </div>
     <div class="map-layout">
@@ -189,7 +192,7 @@
       <div class="study-card-wrap" id="study-card-wrap"></div>
       <button type="button" class="study-arrow" id="study-next" aria-label="Next card">▶</button>
     </div>
-    <div class="study-meta"><span id="study-count">1 / 96</span><span class="dot">·</span><span id="study-level-tag">Level 1 · Привет</span></div>
+    <div class="study-meta"><span id="study-count">1 / 96</span><span class="dot">·</span><span id="study-level-tag">1</span></div>
     <div class="study-actions">
       <button type="button" class="btn primary" id="study-flip">Flip card <kbd>Space</kbd></button>
       <button type="button" class="btn ghost" id="study-speak" hidden>🔊 Hear it</button>

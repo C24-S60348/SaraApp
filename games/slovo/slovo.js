@@ -17,6 +17,8 @@
   const URL_DB = "https://saraapp-7afca-default-rtdb.asia-southeast1.firebasedatabase.app";
   const LEADER_ROOT = "slovoRooms/RANK/players";
   const DUEL_ROOT = "slovoDuelRooms";
+  const DUEL_LOBBY = DUEL_ROOT + "/LOBB/rooms";
+  const DUEL_LOBBY_TTL = 20 * 60 * 1000;
   const DUEL_SAVE_KEY = "saraapp-slovo-duel-room";
   const DUEL_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const HAND_HINT_DEFAULT = '<kbd>◀</kbd> <kbd>▶</kbd> choose card <span>·</span> <kbd>Space</kbd> flip &amp; cast';
@@ -43,6 +45,10 @@
   let duelMenuMsg = "";
   let duelMenuBad = false;
   let duelWorking = false;
+  let duelView = "menu"; // menu | lobby | searching
+  let duelLobbyEntries = {};
+  let duelLobbyLoading = false;
+  let duelLobbyErr = "";
   const LOW_POWER = (() => {
     try {
       if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
@@ -1221,7 +1227,63 @@
   function cleanDuelCode(v) {
     return String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
   }
-  function validDuelCode(code) { return /^[A-Z0-9]{4}$/.test(code); }
+  function validDuelCode(code) { return /^[A-Z0-9]{4}$/.test(code) && code !== "LOBB"; }
+  function duelAgeLabel(ts) {
+    if (!ts) return "just now";
+    const secs = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (secs < 10) return "just now";
+    if (secs < 60) return secs + "s ago";
+    return Math.floor(secs / 60) + "m ago";
+  }
+  function validDuelLobbyEntries(raw) {
+    const now = Date.now();
+    return Object.keys(raw || {})
+      .filter(code => validDuelCode(code))
+      .map(code => {
+        const e = raw[code] || {};
+        return {
+          code,
+          hostName: cleanName(e.hostName) || "Host",
+          hero: ART.HEROES.some(h => h.id === e.hero) ? e.hero : ART.HEROES[0].id,
+          levelId: D.levelById(e.levelId) ? e.levelId : sortedLevels()[0].id,
+          createdAt: Number(e.createdAt) || 0,
+          updatedAt: Number(e.updatedAt || e.createdAt) || 0
+        };
+      })
+      .filter(e => e.updatedAt && now - e.updatedAt < DUEL_LOBBY_TTL)
+      .sort((a, b) => (a.createdAt - b.createdAt) || a.code.localeCompare(b.code));
+  }
+  function removeDuelLobbyEntry(db, code) {
+    if (!db || !validDuelCode(code)) return Promise.resolve();
+    try {
+      return db.ref(DUEL_LOBBY + "/" + code).remove().catch(() => {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  function syncDuelLobbyEntry(force) {
+    const o = online;
+    if (!o || o.role !== "host" || !o.public || !o.lobbyRef) return;
+    const room = o.room || {};
+    const host = room.host || {};
+    const waiting = !room.game && !(room.guest && room.guest.here);
+    let sig = "", entry = null;
+    if (waiting) {
+      const hostName = cleanName(host.name) || state.name || "Host";
+      const hero = ART.HEROES.some(h => h.id === host.hero) ? host.hero : (state.hero || ART.HEROES[0].id);
+      const levelId = D.levelById(room.levelId) ? room.levelId : "l1";
+      if (!o.lobbyCreatedAt) o.lobbyCreatedAt = Number(room.created) || Date.now();
+      entry = { hostName, hero, levelId, createdAt: o.lobbyCreatedAt, updatedAt: Date.now() };
+      sig = [hostName, hero, levelId].join("|");
+    }
+    if (!force && sig === o.lobbySig) return;
+    o.lobbySig = sig;
+    if (!entry) {
+      try { o.lobbyRef.remove().catch(() => {}); } catch (e) { /* ignore */ }
+      return;
+    }
+    try {
+      o.lobbyRef.set(entry).catch(() => { o.lobbySig = ""; });
+    } catch (e) { o.lobbySig = ""; }
+  }
   function savedDuelRoom() {
     try {
       const v = JSON.parse(sessionStorage.getItem(DUEL_SAVE_KEY) || "null");
@@ -2429,8 +2491,17 @@
     renderHand();
   }
 
+  function ensureSoundReady() {
+    // The SFX AudioContext unlocks on first user interaction (pointerdown/keydown).
+    // This function ensures it's running before level sounds play.
+    // If already unlocked, this is a no-op.
+    try { if (SFX && SFX.isMuted() !== true) SFX.play("click"); } catch (e) { /* ignore */ }
+  }
+
   function startBattle(level, opts) {
     if (!level || !state.hero) return;
+    // Ensure sound system is unlocked/ready before level starts
+    ensureSoundReady();
     const o = opts || {};
     closeOverlays();
     resetDuelChrome();

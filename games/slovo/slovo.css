@@ -456,8 +456,10 @@ kbd {
 }
 .map-head > div:first-child { min-width: 0; flex: 1 1 420px; }
 .map-head .sub { color: var(--muted); font-size: .9rem; line-height: 1.6; max-width: 660px; margin: 8px 0 0; }
-.map-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.map-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
 .map-tools .btn { padding: 9px 14px; font-size: .8rem; }
+.map-tools .map-tools-right { display: flex; gap: 8px; align-items: center; }
+.map-tools .map-tools-right .btn { padding: 6px 10px; font-size: .7rem; }
 .map-layout {
   width: min(1120px, 100%);
   display: grid;
@@ -1596,6 +1598,27 @@ kbd {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, .06);
 }
+.player-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04);
+  color: var(--ink);
+  font-size: .74rem;
+  transition: background .15s;
+}
+.player-line.is-online {
+  background: rgba(95, 240, 255, .12);
+  border-color: rgba(95, 240, 255, .4);
+}
+.player-line .player-name { flex: 1; font-weight: 700; }
+.player-line .player-level { color: var(--muted); font-size: .62rem; }
+.player-line .player-status { font-size: .56rem; }
+.player-line.is-online .player-status { color: var(--mint); }
+.player-empty { padding: 16px 10px; text-align: center; color: var(--muted); font-size: .82rem; }
 .leader-row.is-self {
   border-color: rgba(99, 242, 255, .64);
   background: #25405e;

@@ -1,4 +1,4 @@
-// SLOVO — procedural SVG art: three Wordrunner heroes, eleven dungeon monsters, UI icons.
+// SLOVO — procedural SVG art: six Wordrunner heroes, eleven dungeon monsters, UI icons.
 // No image files: every hero, sword, armor tier and monster is drawn in code.
 (function () {
   let uid = 0;
@@ -31,6 +31,24 @@
       quote: "Steady aim. Strong steel. No retreat.",
       desc: "A broad-shouldered solar archer with a golden longbow. Built to take a hit and strike from a distance.",
       pal: { a: "#ffd166", b: "#ff7a3d", dark: "#4a220f", c: "#8dffb0", cape: "#6b2c12", ink: "#22100a" }
+    },
+    {
+      id: "bastion", name: "Bastion", role: "Iron Tank", blade: "Aegis Warhammer", weapon: "hammer", weaponWord: "hammer", icon: "🛡",
+      quote: "Plant your feet. Weather the storm.",
+      desc: "A walking fortress in rune-forged plate. His tower shield and thunderous warhammer make him the dungeon's anchor — slow to fall, impossible to ignore.",
+      pal: { a: "#8dffca", b: "#22b98c", dark: "#0f4438", c: "#ffd166", cape: "#16584a", ink: "#071f1b" }
+    },
+    {
+      id: "lumen", name: "Lumen", role: "Dawn Healer", blade: "Dawnlight Tome", weapon: "tome", weaponWord: "tome", icon: "✚",
+      quote: "A kind word mends more than steel.",
+      desc: "A radiant cleric whose living spellbook glows with dawnlight. Her sigils and golden wards keep hope burning when the dungeon turns dark.",
+      pal: { a: "#ffd1dc", b: "#ff6f9c", dark: "#5b1f38", c: "#ffe08a", cape: "#7a2b4c", ink: "#2a0c1a" }
+    },
+    {
+      id: "vex", name: "Vex", role: "Shadow Assassin", blade: "Nightglass Daggers", weapon: "daggers", weaponWord: "daggers", icon: "🗡",
+      quote: "Two quick strikes. Zero wasted words.",
+      desc: "A crimson-cloaked nightblade with curved nightglass daggers. Strikes in a blur of crossing blades — for runners who love speed and precision.",
+      pal: { a: "#ff6b86", b: "#c21d43", dark: "#3c0a1a", c: "#a6ff6b", cape: "#560d24", ink: "#1d050d" }
     }
   ];
   function heroById(id) { return HEROES.find(h => h.id === id) || HEROES[0]; }
@@ -73,6 +91,42 @@
           <path d="M92 96 Q116 108 142 96 L138 106 Q116 114 96 106 Z" fill="${p.ink}"/>
         `;
       }
+      if (h.id === "bastion") {
+        return `
+          <path d="M88 106 Q84 56 116 44 Q148 56 144 106 Q132 114 116 110 Q100 114 88 106 Z" fill="url(#${u}armor)" stroke="${p.a}" stroke-opacity=".6" stroke-width="1.8"/>
+          <rect x="97" y="74" width="38" height="16" rx="5" fill="${p.ink}"/>
+          <rect x="102" y="79" width="12" height="5" rx="2.5" fill="${p.c}"/>
+          <rect x="118" y="79" width="12" height="5" rx="2.5" fill="${p.c}"/>
+          <rect x="112" y="88" width="8" height="20" rx="3" fill="${p.ink}" opacity=".85"/>
+          <path d="M104 52 Q116 38 128 52 L124 62 L116 54 L108 62 Z" fill="${p.b}"/>
+          <path d="M116 30 Q108 41 116 50 Q124 41 116 30 Z" fill="${p.c}"/>
+          <circle cx="92" cy="94" r="2.5" fill="${p.a}"/>
+          <circle cx="140" cy="94" r="2.5" fill="${p.a}"/>
+        `;
+      }
+      if (h.id === "lumen") {
+        return `
+          <circle cx="116" cy="62" r="44" fill="none" stroke="${p.c}" stroke-width="2.6" opacity=".6"/>
+          <circle cx="116" cy="62" r="36" fill="none" stroke="${p.a}" stroke-width="1.2" opacity=".5" stroke-dasharray="4 6"/>
+          <path d="M82 106 Q76 58 116 38 Q156 58 150 106 Q134 98 116 98 Q98 98 82 106 Z" fill="url(#${u}armor)" stroke="${p.a}" stroke-opacity=".55" stroke-width="1.6"/>
+          <path d="M95 102 Q92 70 116 54 Q140 70 137 102 Q126 97 116 97 Q106 97 95 102 Z" fill="${p.ink}"/>
+          <path d="M102 82 Q108 76 116 82 Q124 76 130 82 L130 90 Q124 96 116 90 Q108 96 102 90 Z" fill="${p.c}" opacity=".92"/>
+          <path d="M107 84 l5 -2 2 4 -5 2 z M125 82 l-5 2 2 4 5 -2 z" fill="#ffffff" opacity=".85"/>
+          <path d="M116 14 l5 9 10 1 -8 7 2 10 -9 -6 -9 6 2 -10 -8 -7 10 -1 z" fill="${p.c}" opacity=".9"/>
+          <path d="M88 100 Q74 126 66 156 Q84 148 96 118 Z" fill="url(#${u}cape)" opacity=".9"/>
+        `;
+      }
+      if (h.id === "vex") {
+        return `
+          <path d="M86 106 Q82 58 118 40 Q152 58 144 108 Q128 114 112 104 Q98 112 86 106 Z" fill="url(#${u}armor)" stroke="${p.a}" stroke-opacity=".55" stroke-width="1.6"/>
+          <path d="M95 86 Q116 72 137 86 L134 100 Q116 90 98 100 Z" fill="${p.ink}"/>
+          <path d="M101 87 L122 81 L126 87 L105 94 Z" fill="${p.c}"/>
+          <path d="M129 92 Q148 108 152 136 L138 130 Q132 114 122 104 Z" fill="url(#${u}cape)"/>
+          <path d="M98 58 L116 40 L134 58 L129 68 L116 58 L103 68 Z" fill="${p.b}"/>
+          <circle cx="116" cy="58" r="3.5" fill="${p.c}"/>
+          <path d="M88 96 L74 84 L82 104 Z" fill="${p.b}"/>
+        `;
+      }
       return `
         <path d="M94 102 Q90 62 116 50 Q142 62 138 102 Q127 108 116 100 Q105 108 94 102 Z" fill="url(#${u}armor)" stroke="${p.a}" stroke-opacity=".55" stroke-width="1.4"/>
         <path d="M101 88 Q116 80 131 88 L129 98 Q116 108 103 98 Z" fill="${p.ink}"/>
@@ -106,6 +160,13 @@
     const swordAura = sword >= 3 ? `
       <path d="M10 ${-bladeW * 0.9} L${16 + bladeLen} -8 L${16 + bladeLen + 10} 0 L${16 + bladeLen} 8 L10 ${bladeW * 0.9} Z" fill="${p.c}" opacity=".22"/>` : "";
     const armorCore = armor >= 1 ? `<circle cx="116" cy="136" r="${coreR + 6}" fill="none" stroke="${p.c}" stroke-width="1.6"opacity=".75"/>` : "";
+    const offhandMarkup = h.id === "bastion" ? `
+      <g class="hero-weapon hero-shield" transform="translate(62 160) rotate(-8)">
+        <path d="M-26 -42 L26 -42 L26 10 Q26 34 0 46 Q-26 34 -26 10 Z" fill="url(#${u}armor)" stroke="${p.a}" stroke-width="2.2"/>
+        <path d="M-17 -32 L17 -32 L17 8 Q17 25 0 34 Q-17 25 -17 8 Z" fill="${p.ink}" opacity=".5" stroke="${p.c}" stroke-width="1.4"/>
+        <path d="M0 -24 L7 -4 L0 22 L-7 -4 Z" fill="${p.c}"/>
+        <circle cx="0" cy="-4" r="5" fill="#ffffff" opacity=".85"/>
+      </g>` : "";
 
     const backLeg = `
       <g class="hero-leg back">
@@ -125,6 +186,64 @@
       </g>`;
 
     const weaponMarkup = (() => {
+      if (h.weapon === "hammer") {
+        const len = 64 + sword * 5;
+        const headW = 30 + sword * 2;
+        return `
+          <g class="hero-weapon hero-weapon-hammer" transform="translate(160 148) rotate(-50)">
+            ${sword >= 3 ? `<path d="M-14 0 L${len + 34} 0" stroke="${p.c}" stroke-width="22" stroke-linecap="round" opacity=".22"/>` : ""}
+            <path d="M-30 0 L${len + 4} 0" stroke="${p.ink}" stroke-width="10" stroke-linecap="round"/>
+            <path d="M-30 0 L${len + 4} 0" stroke="${p.a}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+            <rect x="-36" y="-7" width="20" height="14" rx="4" fill="${p.b}" stroke="${p.a}" stroke-width="1.4"/>
+            <circle cx="0" cy="0" r="6" fill="${p.c}" opacity=".85"/>
+            <g transform="translate(${len + 12} 0)">
+              <rect x="${-headW / 2}" y="-32" width="${headW}" height="64" rx="8" fill="url(#${u}armor)" stroke="${p.a}" stroke-width="2.2"/>
+              <rect x="${-headW / 2 - 8}" y="-25" width="10" height="50" rx="4" fill="url(#${u}blade)" stroke="${p.a}" stroke-width="1.4"/>
+              <rect x="${headW / 2 - 2}" y="-25" width="10" height="50" rx="4" fill="url(#${u}blade)" stroke="${p.a}" stroke-width="1.4"/>
+              <path d="M0 -21 L8 -5 L0 23 L-8 -5 Z" fill="${p.c}" opacity=".92"/>
+              <circle cx="0" cy="-4" r="4.5" fill="#ffffff" opacity=".9"/>
+              ${sword >= 1 ? `<path d="M-12 -14 L12 -14 M-12 14 L12 14" stroke="${p.c}" stroke-width="2" opacity=".8"/>` : ""}
+              ${sword >= 2 ? `<circle cx="0" cy="-4" r="12" fill="none" stroke="${p.c}" stroke-width="1.6" opacity=".7"/>` : ""}
+              ${sword >= 3 ? `<path d="M${-headW / 2 - 18} -32 Q0 -48 ${headW / 2 + 18} -32" fill="none" stroke="${p.c}" stroke-width="3" opacity=".7"/>` : ""}
+            </g>
+          </g>`;
+      }
+      if (h.weapon === "tome") {
+        const lift = 4 + sword * 2;
+        return `
+          <g class="hero-weapon hero-weapon-tome" transform="translate(166 ${132 - lift}) rotate(-10)">
+            ${sword >= 3 ? `<circle cx="0" cy="6" r="58" fill="${p.c}" opacity=".16"/>` : ""}
+            <circle cx="0" cy="6" r="${34 + sword * 2}" fill="none" stroke="${p.c}" stroke-width="1.6" opacity=".5" stroke-dasharray="5 7"/>
+            <path d="M-36 0 Q-18 -12 0 -2 Q18 -12 36 0 L36 40 Q18 30 0 40 Q-18 30 -36 40 Z" fill="url(#${u}blade)" stroke="${p.a}" stroke-width="2"/>
+            <path d="M-29 5 Q-15 -3 -3 4 L-3 33 Q-15 26 -29 34 Z" fill="#fff8e8" opacity=".92"/>
+            <path d="M29 5 Q15 -3 3 4 L3 33 Q15 26 29 34 Z" fill="#fff8e8" opacity=".92"/>
+            <path d="M-22 12 Q-13 8 -6 12 M-22 19 Q-13 15 -6 19 M-22 26 Q-13 22 -6 26" fill="none" stroke="${p.b}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+            <path d="M22 12 Q13 8 6 12 M22 19 Q13 15 6 19 M22 26 Q13 22 6 26" fill="none" stroke="${p.b}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+            <path d="M0 -2 L0 40" stroke="${p.a}" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M0 9 l4 7 8 1 -6 5 2 8 -8 -4 -8 4 2 -8 -6 -5 8 -1 z" fill="${p.c}"/>
+            ${sword >= 1 ? `<path d="M-44 -18 L-30 -10 M44 -18 L30 -10 M-34 46 L-20 38 M34 46 L20 38" stroke="${p.c}" stroke-width="2" stroke-linecap="round" opacity=".75"/>` : ""}
+            ${sword >= 2 ? `<circle cx="44" cy="-14" r="5" fill="${p.c}" opacity=".85"/><circle cx="-44" cy="48" r="4" fill="${p.a}" opacity=".8"/>` : ""}
+            ${sword >= 3 ? `<path d="M0 -22 l6 11 12 2 -9 8 3 12 -12 -7 -12 7 3 -12 -9 -8 12 -2 z" fill="${p.c}" opacity=".65"/>` : ""}
+          </g>`;
+      }
+      if (h.weapon === "daggers") {
+        const len = 54 + sword * 5;
+        const dagger = `<g>
+          <rect x="-24" y="-4" width="22" height="8" rx="4" fill="${p.ink}" stroke="${p.b}" stroke-width="1.2"/>
+          <circle cx="-25" cy="0" r="4.5" fill="${p.b}"/>
+          <path d="M-4 -9 Q8 -12 12 -2 L12 2 Q8 12 -4 9 Z" fill="${p.b}" stroke="${p.a}" stroke-width="1.2"/>
+          <path d="M12 -2 Q${len * 0.55} -14 ${len + 8} 0 Q${len * 0.55} 5 12 2 Z" fill="url(#${u}blade)" stroke="#ffffff" stroke-opacity=".75" stroke-width="1"/>
+          <path d="M20 -2 Q${len * 0.55} -7 ${len - 4} -1" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.3" stroke-linecap="round"/>
+          ${sword >= 1 ? `<path d="M22 3 Q${len * 0.55} 6 ${len - 6} 1" fill="none" stroke="${p.c}" stroke-width="2" opacity=".8"/>` : ""}
+          ${sword >= 2 ? `<circle cx="${18 + len * 0.52}" cy="-3" r="3" fill="#ffffff" opacity=".9"/>` : ""}
+        </g>`;
+        return `
+          <g class="hero-weapon hero-weapon-daggers" transform="translate(160 148) rotate(-50)">
+            ${sword >= 3 ? `<path d="M-8 0 L${len + 20} 0" stroke="${p.c}" stroke-width="18" stroke-linecap="round" opacity=".22"/>` : ""}
+            <g transform="rotate(28) translate(2 8) scale(.86)" opacity=".9">${dagger}</g>
+            <g transform="rotate(-24)">${dagger}</g>
+          </g>`;
+      }
       if (h.weapon === "staff") {
         const len = 74 + sword * 6;
         const orbR = 12 + sword * 2.2;
@@ -219,6 +338,7 @@
         <path d="M88 108 Q70 124 68 156 L80 160 Q84 134 98 118 Z" fill="${p.ink}"/>
         <circle cx="73" cy="160" r="8" fill="url(#${u}metal)" stroke="${p.a}" stroke-opacity=".5" stroke-width="1.4"/>
       </g>
+      ${offhandMarkup}
       ${padSpike}
       <g class="hero-shoulders">
         <ellipse cx="84" cy="106" rx="${padR}" ry="${padR * 0.82}" fill="url(#${u}armor)" stroke="${p.a}" stroke-width="1.8"/>
