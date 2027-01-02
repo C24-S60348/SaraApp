@@ -1,6 +1,6 @@
 // App-shell service worker: the installed PWA opens immediately and works offline
 // after the first visit. Pages still update from the network when online.
-const CACHE = "saraapp-shell-v30";
+const CACHE = "saraapp-shell-v31";
 const CORE = [
   "./",
   "./index.html",

@@ -8,7 +8,7 @@
 Make learning Russian words feel like a tiny dungeon adventure:
 - **Simple flashcard controls everywhere:** `←` / `→` change card, `Space` flips. No "I know this / I didn't know this" buttons. Touch buttons and click/tap the card also work.
 - **Sorted by level:** cards and dungeon levels are ordered easiest → hardest (level 1 → 16, bosses in between).
-- **Adventure flow:** story intro → choose hero → sword awakening → dungeon map → fight monsters → next level → final boss. Dying on level 1 is fine — falling teaches the words, then you retry right away.
+- **Adventure flow:** choose hero → sword awakening → dungeon map → Dungeon/Play (first time: story intro) → fight monsters → next level → final boss. Dying on level 1 is fine — falling teaches the words, then you retry right away.
 - **Battles like a word-dungeon:** the monster demands an English meaning; your hand is a small hand of Russian flashcards. Select the matching card and flip it to cast. Right = slash animation + damage; wrong = the card stays flipped showing its meaning, the monster hits you and you lose a heart.
 - **Boss levels** draw from **all words learned up to that point** (pool of previous levels).
 - **Bonus fights:** clearing a level flawlessly (3 stars) unlocks a Treasure Specter bonus fight; winning it forges a **sword** (+1 damage) or **armor** (+1 heart) upgrade, whichever is lower (random on ties). Each level's bonus can be claimed once.
@@ -20,7 +20,7 @@ Make learning Russian words feel like a tiny dungeon adventure:
 ## 2. Screens & flow
 | Step | Screen | What happens |
 | --- | --- | --- |
-| 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps to hero select. Skippable; shown once on first launch. |
+| 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps ahead. Skippable; shown once on first **Dungeon/Play** press (not on launch). |
 | 2 | **Choose hero** (`#screen-hero`) | 6 heroes with different roles/weapons: **Kai** (Neon Ronin, sword), **Mira** (Violet Arcanist, mage staff), **Rook** (Solar Ranger, longbow), **Bastion** (Iron Tank, hammer), **Lumen** (Dawn Healer, tome), **Vex** (Shadow Assassin, daggers). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
 | 3 | **Weapon awakening** (`#screen-blade`) | The chosen hero raises their weapon; rings and sparks. Enter the Glitch Dungeon → map. |
 | 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Players button. **Acts I–IV** with 20 nodes ordered by level number (l1–l16 + b1–b4). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
@@ -179,3 +179,9 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Reused `#screen-battle` with a duel scoreboard strip (both players' name, hearts, hits, active-turn highlight); local progress/words/achievements are not modified by duels.
 - Added Settings toggle **Romanized words** (persisted `state.romanize`, preserved by Reset): shows capitalized transliteration (`слово` → “Slovo”) on card fronts (Study/battle) and in briefing/death word chips.
 - Help modal mentions Duels; bumped `APP_VERSION` to `1.1.0`, `APP_UPDATED` to `2 Jan 2027, 11:27AM`, service-worker cache to `saraapp-shell-v30`; updated `GUIDE.md` and `data/todos.js`.
+
+### 2027-01-02 — Step 16: Fix blank launch, wire Players / Dungeon-Play, tutorial at Play
+- Fixed blank-screen launch: `bindEvents` crashed on missing `#btn-leaders` (renamed to `#btn-players`), aborting all later bindings (including Settings). Players button now opens the leaderboard, and Settings/reset buttons bind again.
+- Wired the **Dungeon/Play** map button to open the briefing for the next level (or the last level for replay).
+- Story intro is no longer shown on launch; it opens once from the first **Dungeon/Play** press (reset returns to hero select). Launch goes straight to the map (or hero select on a fresh/reset state).
+- Bumped `APP_VERSION` to `1.1.2`, `APP_UPDATED` to `2 Jan 2027, 5:10AM`, service-worker cache to `saraapp-shell-v31`.

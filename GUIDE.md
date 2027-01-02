@@ -97,7 +97,7 @@ Read `LARI3D.md` before editing and update its progress log afterward.
 ### Слово (Slovo) — Russian flashcard dungeon
 Files are in `games/slovo/` (`index.html`, `slovo.css`, `data.js`, `art.js`, `slovo.js`, `manifest.webmanifest` and the project plan/hint file **`SLOVO.md`**). A single-player flashcard dungeon adventure (Bookworm-style) for learning Russian; a Chinese pack is planned next.
 - **Controls:** `←` / `→` change card, `Space` flips (also click/tap cards and on-screen buttons). No "I know / I didn't know" buttons.
-- **Flow:** story intro → choose hero (Kai sword — Neon Ronin, Mira mage staff — Violet Arcanist, Rook longbow — Solar Ranger, Bastion hammer — Iron Tank, Lumen tome — Dawn Healer, Vex daggers — Shadow Assassin) → weapon awakening → dungeon map → battle → next level. Normal monster HP scales with weapon damage so every level still asks all 6 words. **16 word levels (greetings, numbers, food, people, world, actions, colors, travel, animals, school, weather, feelings + 4 more) with 6 words each + 4 bosses in between. Bosses pull words from all earlier levels.**
+- **Flow:** choose hero (Kai sword — Neon Ronin, Mira mage staff — Violet Arcanist, Rook longbow — Solar Ranger, Bastion hammer — Iron Tank, Lumen tome — Dawn Healer, Vex daggers — Shadow Assassin) → weapon awakening → dungeon map → Dungeon/Play (first time: story intro) → battle → next level. Normal monster HP scales with weapon damage so every level still asks all 6 words. **16 word levels (greetings, numbers, food, people, world, actions, colors, travel, animals, school, weather, feelings + 4 more) with 6 words each + 4 bosses in between. Bosses pull words from all earlier levels.**
 - **Battle:** the monster demands an English meaning; flip the matching Russian card from your hand to cast. Correct = random slash FX + damage; wrong = the card stays revealed, the monster hits you and you lose a heart. Dying is okay — the game encourages a retry and lists words to remember.
 - **Stars & bonus fights:** 0 hearts lost = 3 stars. A flawless clear unlocks a Treasure Specter bonus fight; winning it upgrades your sword (+1 damage) or armor (+1 heart), whichever is lower. **15 small achievements unlock along the way.**
 - **Study / Word Codex:** free flashcard browser sorted by level with filter chips, flip and a "Hear it" speech button.
@@ -151,6 +151,7 @@ See `online.html` (also on the website) for what is needed.
 
 ## Git commits / pushing
 - `C24-S60348` is the **pusher / author**.
+- **Always `git push` after committing changes.** Local commits do not update the live site — every task must end with the commits pushed to `main`.
 - Commit author: `C24-S60348 <71675063+C24-S60348@users.noreply.github.com>`. The committer and the `Co-authored-by:` trailer must match the AI tool actually doing the work (not always OpenCode), using that tool's name and email.
 
 ## Firebase (use for every project)

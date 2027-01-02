@@ -587,6 +587,7 @@
   // ===================================================================
   let heroFlowMode = "new";
   let storyReplay = false;
+  let pendingPlayAfterStory = false;
 
   function renderStory(i) {
     storyIndex = clamp(i, 0, D.STORY.length - 1);
@@ -647,14 +648,37 @@
     SFX.play("click");
     state.seenIntro = true;
     saveState();
+    const playAfter = pendingPlayAfterStory;
+    pendingPlayAfterStory = false;
     if (state.hero) {
       enterMap();
+      if (playAfter) playNextLevel();
     } else {
       heroFlowMode = "new";
       heroChoice = null;
       renderHeroSelect();
       showScreen("hero");
     }
+  }
+
+  function playNextLevel() {
+    if (!state.hero) {
+      heroFlowMode = "new";
+      heroChoice = null;
+      renderHeroSelect();
+      showScreen("hero");
+      return;
+    }
+    if (!state.seenIntro) {
+      pendingPlayAfterStory = true;
+      storyReplay = true;
+      renderStory(0);
+      showScreen("story");
+      return;
+    }
+    const id = nextLevelId() || (SORTED_LEVELS[SORTED_LEVELS.length - 1] || {}).id;
+    const lv = id ? D.levelById(id) : null;
+    if (lv) openBrief(lv);
   }
 
   function renderHeroSelect() {
@@ -3180,10 +3204,11 @@
     heroFlowMode = "new";
     heroChoice = null;
     storyReplay = false;
+    pendingPlayAfterStory = false;
     heroPanelSig = "";
     closeOverlays();
-    renderStory(0);
-    showScreen("story");
+    renderHeroSelect();
+    showScreen("hero");
     SFX.play("rewind");
   }
 
@@ -3220,8 +3245,15 @@
       SFX.play("click");
       if (currentScreen === "battle" && battle) { requestLeaveBattle(); return; }
       if (state.hero) { enterMap(); return; }
-      if (!state.seenIntro) { storyReplay = false; renderStory(0); showScreen("story"); }
-      else { heroFlowMode = "new"; heroChoice = null; renderHeroSelect(); showScreen("hero"); }
+      heroFlowMode = "new";
+      heroChoice = null;
+      renderHeroSelect();
+      showScreen("hero");
+    });
+    const btnPlay = $("btn-dungeonplay");
+    if (btnPlay) btnPlay.addEventListener("click", () => {
+      SFX.play("click");
+      playNextLevel();
     });
     $("btn-map").addEventListener("click", () => {
       if (currentScreen === "battle") { requestLeaveBattle(); return; }
@@ -3273,7 +3305,8 @@
     }
     $("btn-ach").addEventListener("click", () => { SFX.play("click"); renderAchList(); openOverlay("overlay-ach"); });
     $("btn-ach-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
-    $("btn-leaders").addEventListener("click", () => openLeaderboard(false));
+    const btnPlayers = $("btn-players") || $("btn-leaders");
+    if (btnPlayers) btnPlayers.addEventListener("click", () => openLeaderboard(false));
     $("btn-leaders-refresh").addEventListener("click", () => { SFX.play("click"); loadLeaderboard(false); });
     $("btn-leaders-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
     $("btn-save-name").addEventListener("click", saveLeaderName);
@@ -3498,11 +3531,8 @@
     bindEvents();
     renderAchCount();
     checkAchievements();
-    if (!state.seenIntro || !state.name) {
-      storyReplay = !!state.hero;
-      renderStory(0);
-      showScreen("story");
-    } else if (!state.hero) {
+    pendingPlayAfterStory = false;
+    if (!state.hero) {
       heroFlowMode = "new";
       heroChoice = null;
       renderHeroSelect();
