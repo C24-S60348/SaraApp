@@ -88,7 +88,7 @@
       <div>
         <p class="eyebrow">The Glitch Dungeon</p>
         <h1>Wordrunner's Path</h1>
-        <p class="sub">Pages follow the four acts. Open a node, read the monster's demand, and flip the right Russian card to strike. Bosses pull words from every level before them — and every right flip is one hit.</p>
+        <p class="sub">Pages follow the six acts. Each level has its own title — open a node, read the monster's demand, and flip the right Russian card to strike. Bosses pull words from every level before them, and every right flip is one hit.</p>
       </div>
       <div class="map-tools">
         <button class="btn primary" id="btn-dungeonplay" type="button">Dungeon/Play</button>
@@ -184,9 +184,9 @@
   <section class="screen screen-study" id="screen-study" hidden>
     <div class="map-head study-head">
       <div>
-        <p class="eyebrow">Flashcards · Русский</p>
+        <p class="eyebrow">Flashcards · Русский · Слово = Word</p>
         <h1>Word Codex</h1>
-        <p class="sub">Sorted by level. <kbd>◀</kbd> <kbd>▶</kbd> change card, <kbd>Space</kbd> flip. No quizzes, no pressure — just flip and remember.</p>
+        <p class="sub">Sorted by level, with each level's title. <kbd>◀</kbd> <kbd>▶</kbd> change card, <kbd>Space</kbd> flip. No quizzes, no pressure — just flip and remember.</p>
       </div>
     </div>
     <div class="study-chips" id="study-chips"></div>
@@ -195,7 +195,7 @@
       <div class="study-card-wrap" id="study-card-wrap"></div>
       <button type="button" class="study-arrow" id="study-next" aria-label="Next card">▶</button>
     </div>
-    <div class="study-meta"><span id="study-count">1 / 96</span><span class="dot">·</span><span id="study-level-tag">1</span></div>
+    <div class="study-meta"><span id="study-count">1 / 144</span><span class="dot">·</span><span id="study-level-tag">Lv 1 · Echo Gate · Привет</span></div>
     <div class="study-actions">
       <button type="button" class="btn primary" id="study-flip">Flip card <kbd>Space</kbd></button>
       <button type="button" class="btn ghost" id="study-speak" hidden>🔊 Hear it</button>
@@ -274,7 +274,7 @@
           <p class="eyebrow">Little victories</p>
           <h2 id="ach-title">Achievements</h2>
         </div>
-        <span class="ach-summary" id="ach-summary">0 / 15</span>
+        <span class="ach-summary" id="ach-summary">0 / 17</span>
       </div>
       <div class="ach-grid" id="ach-grid"></div>
       <div class="modal-actions">
@@ -287,6 +287,7 @@
     <div class="modal glass how-card" role="dialog" aria-modal="true" aria-labelledby="how-title">
       <p class="eyebrow">How to play</p>
       <h2 id="how-title">Flip words. Slash monsters.</h2>
+      <p class="how-controls">💡 <b>Слово</b> (Slovo) means <b>“word”</b> in Russian — the whole dungeon is built around winning every word back.</p>
       <div class="how-steps">
         <div class="how-step"><span>1</span><div><b>The monster demands a word</b><p>It shows an English meaning, like “Bread”. Your hand holds Russian flashcards — one of them is <i>Хлеб</i>.</p></div></div>
         <div class="how-step"><span>2</span><div><b>◀ ▶ choose a card, Space flips it</b><p>Flipping a card casts it. Match the right Russian word to slash the monster. Wrong card? It flips to show what it meant, and the monster hits back for one heart.</p></div></div>

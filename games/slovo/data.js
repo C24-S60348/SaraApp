@@ -109,7 +109,7 @@
 
     // ---------- Level 17 · Школа · School & work ----------
     { id: "kniga", lvl: 17, ru: "Книга", tr: "kniga", en: "Book", emoji: "📖", ex: "Книга на столе.", exEn: "The book is on the table.", note: "Книга = book." },
-    { id: "slovo", lvl: 17, ru: "Слово", tr: "slovo", en: "Word", emoji: "💬", ex: "Новое слово.", exEn: "A new word.", note: "Слово = word; plural слова." },
+    { id: "slovo", lvl: 17, ru: "Слово", tr: "slovo", en: "Word", emoji: "💬", ex: "Новое слово.", exEn: "A new word.", note: "Слово = word — the game is named after it! Plural: слова." },
     { id: "urok", lvl: 17, ru: "Урок", tr: "urok", en: "Lesson", emoji: "🎓", ex: "Урок начинается.", exEn: "The lesson begins.", note: "Урок = lesson / class." },
     { id: "rabota", lvl: 17, ru: "Работа", tr: "rabota", en: "Work / Job", emoji: "💼", ex: "Работа важна.", exEn: "Work is important.", note: "Работа = work or job." },
     { id: "uchitel", lvl: 17, ru: "Учитель", tr: "uchitel'", en: "Teacher", emoji: "👩‍🏫", ex: "Учитель добрый.", exEn: "The teacher is kind.", note: "Учитель = teacher; учительница = female teacher." },
@@ -129,7 +129,71 @@
     { id: "vesyolyy", lvl: 19, ru: "Весёлый", tr: "vesyolyy", en: "Cheerful", emoji: "😄", ex: "Весёлый друг.", exEn: "A cheerful friend.", note: "Ё sounds like 'yo'." },
     { id: "ustalyy", lvl: 19, ru: "Усталый", tr: "ustalyy", en: "Tired", emoji: "😴", ex: "Я усталый.", exEn: "I am tired.", note: "Усталый = tired; устал = (I am) tired." },
     { id: "strakh", lvl: 19, ru: "Страх", tr: "strakh", en: "Fear", emoji: "😨", ex: "Без страха.", exEn: "Without fear.", note: "Х sounds like a throaty 'h'." },
-    { id: "mechta", lvl: 19, ru: "Мечта", tr: "mechta", en: "Dream", emoji: "💭", ex: "Моя мечта.", exEn: "My dream.", note: "Мечта = dream / wish." }
+    { id: "mechta", lvl: 19, ru: "Мечта", tr: "mechta", en: "Dream", emoji: "💭", ex: "Моя мечта.", exEn: "My dream.", note: "Мечта = dream / wish." },
+
+    // ---------- Level 21 · Технологии · Technology (Act V) ----------
+    { id: "kompyuter", lvl: 21, ru: "Компьютер", tr: "komp'yuter", en: "Computer", emoji: "💻", ex: "Мой компьютер новый.", exEn: "My computer is new.", note: "Компьютер = computer; sounds like the English word." },
+    { id: "telefon", lvl: 21, ru: "Телефон", tr: "telefon", en: "Phone", emoji: "📱", ex: "Телефон звонит.", exEn: "The phone is ringing.", note: "Телефон = phone / telephone." },
+    { id: "internet", lvl: 21, ru: "Интернет", tr: "internet", en: "Internet", emoji: "🌐", ex: "Интернет быстрый.", exEn: "The internet is fast.", note: "Интернет = internet." },
+    { id: "ekran", lvl: 21, ru: "Экран", tr: "ekran", en: "Screen", emoji: "🖥️", ex: "Экран яркий.", exEn: "The screen is bright.", note: "Экран = screen." },
+    { id: "knopka", lvl: 21, ru: "Кнопка", tr: "knopka", en: "Button", emoji: "🔘", ex: "Нажми кнопку.", exEn: "Press the button.", note: "Кнопка = button." },
+    { id: "parol", lvl: 21, ru: "Пароль", tr: "parol'", en: "Password", emoji: "🔐", ex: "Забудь пароль?", exEn: "Forgot your password?", note: "Пароль = password; masculine, soft final l." },
+
+    // ---------- Level 22 · Распорядок · Daily routine (Act V) ----------
+    { id: "vstavat", lvl: 22, ru: "Вставать", tr: "vstavat'", en: "To get up", emoji: "🌅", ex: "Я встаю рано.", exEn: "I get up early.", note: "Вставать = to get up; я встаю = I get up." },
+    { id: "umyvatsya", lvl: 22, ru: "Умываться", tr: "umyvat'sya", en: "To wash up", emoji: "🧼", ex: "Я умываюсь утром.", exEn: "I wash up in the morning.", note: "Умываться = to wash oneself." },
+    { id: "zavtrakat", lvl: 22, ru: "Завтракать", tr: "zavtrakat'", en: "To have breakfast", emoji: "🥣", ex: "Мы завтракаем вместе.", exEn: "We have breakfast together.", note: "Завтракать = to have breakfast." },
+    { id: "speshit", lvl: 22, ru: "Спешить", tr: "speshit'", en: "To hurry", emoji: "🏃", ex: "Я спешу на работу.", exEn: "I am hurrying to work.", note: "Спешить = to hurry / be in a hurry." },
+    { id: "otdykhat", lvl: 22, ru: "Отдыхать", tr: "otdykhat'", en: "To rest", emoji: "😌", ex: "Мы отдыхаем дома.", exEn: "We rest at home.", note: "Отдыхать = to rest / relax." },
+    { id: "lozhitsya", lvl: 22, ru: "Ложиться", tr: "lozhit'sya", en: "To go to bed", emoji: "🛏️", ex: "Пора ложиться спать.", exEn: "It is time to go to bed.", note: "Ложиться спать = to go to bed." },
+
+    // ---------- Level 23 · Природа · Nature (Act V) ----------
+    { id: "derevo", lvl: 23, ru: "Дерево", tr: "derevo", en: "Tree", emoji: "🌳", ex: "Дерево высокое.", exEn: "The tree is tall.", note: "Дерево = tree; plural деревья." },
+    { id: "tsvetok", lvl: 23, ru: "Цветок", tr: "tsvetok", en: "Flower", emoji: "🌸", ex: "Цветок красивый.", exEn: "The flower is beautiful.", note: "Цветок = flower; plural цветы." },
+    { id: "trava", lvl: 23, ru: "Трава", tr: "trava", en: "Grass", emoji: "🌿", ex: "Трава зелёная.", exEn: "The grass is green.", note: "Трава = grass." },
+    { id: "reka", lvl: 23, ru: "Река", tr: "reka", en: "River", emoji: "🏞️", ex: "Река широкая.", exEn: "The river is wide.", note: "Река = river." },
+    { id: "gora", lvl: 23, ru: "Гора", tr: "gora", en: "Mountain", emoji: "⛰️", ex: "Гора высокая.", exEn: "The mountain is high.", note: "Гора = mountain." },
+    { id: "les", lvl: 23, ru: "Лес", tr: "les", en: "Forest", emoji: "🌲", ex: "Лес шумит.", exEn: "The forest rustles.", note: "Лес = forest / woods." },
+
+    // ---------- Level 24 · Профессии · Jobs (Act V) ----------
+    { id: "vrach", lvl: 24, ru: "Врач", tr: "vrach", en: "Doctor", emoji: "🩺", ex: "Врач помогает людям.", exEn: "The doctor helps people.", note: "Врач = doctor; ends with a 'ch' sound." },
+    { id: "povar", lvl: 24, ru: "Повар", tr: "povar", en: "Cook", emoji: "👨‍🍳", ex: "Повар готовит суп.", exEn: "The cook is making soup.", note: "Повар = cook / chef." },
+    { id: "voditel", lvl: 24, ru: "Водитель", tr: "voditel'", en: "Driver", emoji: "🚗", ex: "Водитель ведёт автобус.", exEn: "The driver drives the bus.", note: "Водитель = driver." },
+    { id: "inzhener", lvl: 24, ru: "Инженер", tr: "inzhener", en: "Engineer", emoji: "👷", ex: "Инженер строит мост.", exEn: "The engineer builds a bridge.", note: "Инженер = engineer." },
+    { id: "khudozhnik", lvl: 24, ru: "Художник", tr: "khudozhnik", en: "Artist", emoji: "🎨", ex: "Художник рисует море.", exEn: "The artist paints the sea.", note: "Художник = artist / painter." },
+    { id: "prodavets", lvl: 24, ru: "Продавец", tr: "prodavets", en: "Seller", emoji: "🛒", ex: "Продавец продаёт хлеб.", exEn: "The seller sells bread.", note: "Продавец = seller / shop assistant." },
+
+    // ---------- Level 26 · Вкусы · Tastes (Act VI) ----------
+    { id: "sladkiy", lvl: 26, ru: "Сладкий", tr: "sladkiy", en: "Sweet", emoji: "🍬", ex: "Сладкий шоколад.", exEn: "Sweet chocolate.", note: "Сладкий = sweet." },
+    { id: "solyonyy", lvl: 26, ru: "Солёный", tr: "solyonyy", en: "Salty", emoji: "🧂", ex: "Солёный суп.", exEn: "Salty soup.", note: "Солёный = salty; ё sounds like 'yo'." },
+    { id: "ostryy", lvl: 26, ru: "Острый", tr: "ostryy", en: "Spicy", emoji: "🌶️", ex: "Острый перец.", exEn: "A hot pepper.", note: "Острый = spicy / sharp." },
+    { id: "svezhiy", lvl: 26, ru: "Свежий", tr: "svezhiy", en: "Fresh", emoji: "🥬", ex: "Свежий хлеб.", exEn: "Fresh bread.", note: "Свежий = fresh." },
+    { id: "vkusnyy", lvl: 26, ru: "Вкусный", tr: "vkusnyy", en: "Tasty", emoji: "😋", ex: "Вкусный обед.", exEn: "A tasty lunch.", note: "Вкусный = tasty / delicious." },
+    { id: "goryachiy", lvl: 26, ru: "Горячий", tr: "goryachiy", en: "Hot (temperature)", emoji: "♨️", ex: "Горячий чай.", exEn: "Hot tea.", note: "Горячий = hot to the touch; spicy is острый." },
+
+    // ---------- Level 27 · Транспорт · Transport (Act VI) ----------
+    { id: "mashina", lvl: 27, ru: "Машина", tr: "mashina", en: "Car", emoji: "🚙", ex: "Машина едет быстро.", exEn: "The car goes fast.", note: "Машина = car; also means machine." },
+    { id: "avtobus", lvl: 27, ru: "Автобус", tr: "avtobus", en: "Bus", emoji: "🚌", ex: "Автобус ждёт нас.", exEn: "The bus is waiting for us.", note: "Автобус = bus." },
+    { id: "poyezd", lvl: 27, ru: "Поезд", tr: "poyezd", en: "Train", emoji: "🚆", ex: "Поезд прибывает.", exEn: "The train is arriving.", note: "Поезд = train; 'е' after 'о' sounds like 'ye'." },
+    { id: "samolyot", lvl: 27, ru: "Самолёт", tr: "samolyot", en: "Airplane", emoji: "✈️", ex: "Самолёт летит высоко.", exEn: "The plane flies high.", note: "Самолёт = airplane; literally 'self-flyer'." },
+    { id: "velosiped", lvl: 27, ru: "Велосипед", tr: "velosiped", en: "Bicycle", emoji: "🚲", ex: "Я еду на велосипеде.", exEn: "I ride a bicycle.", note: "Велосипед = bicycle." },
+    { id: "metro", lvl: 27, ru: "Метро", tr: "metro", en: "Metro", emoji: "🚇", ex: "Метро в центре города.", exEn: "The metro is in the city centre.", note: "Метро = metro / subway; never changes form." },
+
+    // ---------- Level 28 · Общение · Communication (Act VI) ----------
+    { id: "izvinite", lvl: 28, ru: "Извините", tr: "izvinite", en: "Excuse me", emoji: "🙇", ex: "Извините, где метро?", exEn: "Excuse me, where is the metro?", note: "Извините = excuse me / sorry (formal or plural)." },
+    { id: "konechno", lvl: 28, ru: "Конечно", tr: "konechno", en: "Of course", emoji: "👌", ex: "Конечно, помогу!", exEn: "Of course, I'll help!", note: "Конечно = of course; 'ч' sounds like 'sh' here." },
+    { id: "soglasen", lvl: 28, ru: "Согласен", tr: "soglasen", en: "I agree", emoji: "✅", ex: "Я согласен с тобой.", exEn: "I agree with you.", note: "Согласен = I agree (said by a man); согласна = by a woman." },
+    { id: "vopros", lvl: 28, ru: "Вопрос", tr: "vopros", en: "Question", emoji: "❓", ex: "У меня вопрос.", exEn: "I have a question.", note: "Вопрос = question." },
+    { id: "otvet", lvl: 28, ru: "Ответ", tr: "otvet", en: "Answer", emoji: "💡", ex: "Это правильный ответ.", exEn: "That is the right answer.", note: "Ответ = answer." },
+    { id: "pravda", lvl: 28, ru: "Правда", tr: "pravda", en: "Truth / Really", emoji: "📰", ex: "Это правда?", exEn: "Is that true?", note: "Правда = truth; also 'really?' in conversation." },
+
+    // ---------- Level 29 · Время · Time (Act VI) ----------
+    { id: "chas", lvl: 29, ru: "Час", tr: "chas", en: "Hour", emoji: "🕐", ex: "Один час.", exEn: "One hour.", note: "Час = hour; plural часы can also mean a clock." },
+    { id: "minuta", lvl: 29, ru: "Минута", tr: "minuta", en: "Minute", emoji: "⏱️", ex: "Подожди минуту.", exEn: "Wait a minute.", note: "Минута = minute." },
+    { id: "nedelya", lvl: 29, ru: "Неделя", tr: "nedelya", en: "Week", emoji: "🗓️", ex: "На следующей неделе.", exEn: "Next week.", note: "Неделя = week." },
+    { id: "mesyats", lvl: 29, ru: "Месяц", tr: "mesyats", en: "Month", emoji: "🌙", ex: "Месяц прошёл быстро.", exEn: "The month passed quickly.", note: "Месяц = month; also means moon." },
+    { id: "god", lvl: 29, ru: "Год", tr: "god", en: "Year", emoji: "🎆", ex: "С Новым годом!", exEn: "Happy New Year!", note: "Год = year; plural годы." },
+    { id: "seychas", lvl: 29, ru: "Сейчас", tr: "seychas", en: "Now", emoji: "⏳", ex: "Сделай это сейчас.", exEn: "Do it now.", note: "Сейчас = now / right now." }
   ];
 
   const WORD_BY_ID = {};
@@ -139,7 +203,9 @@
     { id: 1, name: "Act I · Gate of Echoes", sub: "Where the first words wake up." },
     { id: 2, name: "Act II · Prism Caverns", sub: "Deeper in, the words start to glow." },
     { id: 3, name: "Act III · Void Spire", sub: "The Void Emperor waits at the top." },
-    { id: 4, name: "Act IV · Silent Citadel", sub: "Above the storm, the last words are waiting." }
+    { id: 4, name: "Act IV · Silent Citadel", sub: "Above the storm, the last words are waiting." },
+    { id: 5, name: "Act V · Aurora Heights", sub: "Higher still, the words of the waking world shine." },
+    { id: 6, name: "Act VI · Lexicon Core", sub: "At the summit, every word leads to the First Word." }
   ];
 
   // Levels are strictly sorted by `n` (level number). Boss levels use all words learned so far.
@@ -283,9 +349,79 @@
     {
       id: "b4", n: 20, act: 4, kind: "boss", ru: "Король Тишины", en: "The Silent King", title: "Boss · The Silent King",
       tagline: "The last silence at the top of the Citadel. Every word you have learned answers the call — 24 HP means 24 questions.",
-      clearLine: "The Silent King falls and every word rings out at once. The Lexicon Core is whole — Novaya Zarya will speak again, thanks to you, Wordrunner!",
+      clearLine: "The Silent King falls and every word rings out at once. The Citadel is clear — but above it, the Lexicon Core still waits.",
       pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16"], bossHp: 24, hand: 5,
       monster: { type: "emperor", name: "The Silent King", palette: { a: "#d7ecff", b: "#4a6cff", glow: "#ffffff", eye: "#040a20" } }
+    },
+    {
+      id: "l17", n: 21, act: 5, kind: "level", ru: "Технологии", en: "Technology", title: "Circuit Bazaar",
+      tagline: "Neon cables hum in the market stalls. Name the gadgets to power the gate.",
+      clearLine: "The Circuit Bazaar lights up. Every screen and button answers your call.",
+      words: ["kompyuter", "telefon", "internet", "ekran", "knopka", "parol"], hp: 14, hand: 4,
+      monster: { type: "drone", name: "Circuit Drone", palette: { a: "#7ff5ff", b: "#5b6cff", glow: "#e6fbff", eye: "#080b2e" } }
+    },
+    {
+      id: "l18", n: 22, act: 5, kind: "level", ru: "Распорядок", en: "Daily routine", title: "Clockwork Lane",
+      tagline: "A clockwork imp races the hands around the lane. Keep pace with the day.",
+      clearLine: "The Clockwork Lane clicks into rhythm. Your day is yours to command.",
+      words: ["vstavat", "umyvatsya", "zavtrakat", "speshit", "otdykhat", "lozhitsya"], hp: 14, hand: 4,
+      monster: { type: "imp", name: "Clockwork Imp", palette: { a: "#ffd166", b: "#ff7a3d", glow: "#fff1c4", eye: "#2a1204" } }
+    },
+    {
+      id: "l19", n: 23, act: 5, kind: "level", ru: "Природа", en: "Nature", title: "Mosslight Grove",
+      tagline: "Roots shift and flowers glow in the dark. A moss golem guards the grove.",
+      clearLine: "The Mosslight Grove breathes easy again. Trees, river and mountain stand in harmony.",
+      words: ["derevo", "tsvetok", "trava", "reka", "gora", "les"], hp: 15, hand: 4,
+      monster: { type: "golem", name: "Moss Golem", palette: { a: "#8dffb0", b: "#2f9e6b", glow: "#e2ffe9", eye: "#061a10" } }
+    },
+    {
+      id: "l20", n: 24, act: 5, kind: "level", ru: "Профессии", en: "Jobs", title: "Guild of Makers",
+      tagline: "The guild hall is loud with hammers and orders. A mimic has taken the workshop.",
+      clearLine: "The Guild of Makers cheers. Every craftsman gets back to work.",
+      words: ["vrach", "povar", "voditel", "inzhener", "khudozhnik", "prodavets"], hp: 15, hand: 4,
+      monster: { type: "mimic", name: "Guild Mimic", palette: { a: "#ffb86b", b: "#b85cff", glow: "#ffe6d6", eye: "#1b0b2a" } }
+    },
+    {
+      id: "b5", n: 25, act: 5, kind: "boss", ru: "Небесный Страж", en: "Sky Warden", title: "Boss · Sky Warden",
+      tagline: "The warden of Aurora Heights spreads wings of crackling light. Every word from the first 20 levels is your weapon — 28 HP means 28 questions.",
+      clearLine: "The Sky Warden's wings dissolve into a curtain of aurora. Act V is clear!",
+      pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20"], bossHp: 28, hand: 5,
+      monster: { type: "dragon", name: "Sky Warden", palette: { a: "#7ff5ff", b: "#ffd166", glow: "#fff7cc", eye: "#0b1a2e" } }
+    },
+    {
+      id: "l21", n: 26, act: 6, kind: "level", ru: "Вкусы", en: "Tastes", title: "Flavour Foundry",
+      tagline: "Vats of salt, sugar and spice bubble around a hungry slime. Get the tastes right.",
+      clearLine: "The Flavour Foundry settles. Sweet, salty, spicy, fresh — every taste has a name.",
+      words: ["sladkiy", "solyonyy", "ostryy", "svezhiy", "vkusnyy", "goryachiy"], hp: 16, hand: 4,
+      monster: { type: "slime", name: "Flavour Slime", palette: { a: "#ff9f6b", b: "#ff5c8a", glow: "#ffe0cc", eye: "#2b0714" } }
+    },
+    {
+      id: "l22", n: 27, act: 6, kind: "level", ru: "Транспорт", en: "Transport", title: "Magnetic Rails",
+      tagline: "Cars, trains and planes loop along glowing rails. A stalker races you through the junction.",
+      clearLine: "The Magnetic Rails spark and hum. Every route out of the Core is open.",
+      words: ["mashina", "avtobus", "poyezd", "samolyot", "velosiped", "metro"], hp: 16, hand: 4,
+      monster: { type: "stalker", name: "Rail Stalker", palette: { a: "#6be8ff", b: "#ff7ad9", glow: "#e9fbff", eye: "#0c0b2c" } }
+    },
+    {
+      id: "l23", n: 28, act: 6, kind: "level", ru: "Общение", en: "Communication", title: "Signal Spire",
+      tagline: "A phantom jelly echoes every question with static. Answer clearly to break through.",
+      clearLine: "The Signal Spire clears and the echoes turn into friendly voices.",
+      words: ["izvinite", "konechno", "soglasen", "vopros", "otvet", "pravda"], hp: 17, hand: 4,
+      monster: { type: "jelly", name: "Echo Jelly", palette: { a: "#b79cff", b: "#5cffc8", glow: "#efe6ff", eye: "#10092e" } }
+    },
+    {
+      id: "l24", n: 29, act: 6, kind: "level", ru: "Время", en: "Time", title: "Chrono Crown",
+      tagline: "Hours, weeks and years spiral around a wraith made of ticking clocks.",
+      clearLine: "The Chrono Crown stops spinning and the final door opens. Only the First Word remains.",
+      words: ["chas", "minuta", "nedelya", "mesyats", "god", "seychas"], hp: 17, hand: 4,
+      monster: { type: "wraith", name: "Chrono Wraith", palette: { a: "#ffd98a", b: "#6f6cff", glow: "#fff4d6", eye: "#120e30" } }
+    },
+    {
+      id: "b6", n: 30, act: 6, kind: "boss", ru: "Первое Слово", en: "The First Word", title: "Boss · The First Word",
+      tagline: "The source of every word in the Lexicon Core. All 144 words answer your call — 30 HP means 30 questions.",
+      clearLine: "The First Word falls — and the whole city speaks again. Слово means “word”, and every word in the Lexicon Core is yours, Wordrunner!",
+      pool: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "l22", "l23", "l24"], bossHp: 30, hand: 5,
+      monster: { type: "emperor", name: "The First Word", palette: { a: "#ffe680", b: "#5ff0ff", glow: "#ffffff", eye: "#0a0f2a" } }
     }
   ];
 
@@ -300,7 +436,7 @@
     {
       tag: "Chapter 1 · The Shattered Core",
       title: "Words are power.",
-      text: "In the neon city of Novaya Zarya, the Lexicon Core kept every word alive. Tonight the Void Emperor shattered it — and the city is losing its voice.",
+      text: "In the neon city of Novaya Zarya, the Lexicon Core kept every word alive. Its name, Слово (Slovo), simply means “word”. Tonight the Void Emperor shattered it — and the city is losing its voice.",
       glyph: "✦"
     },
     {
@@ -312,7 +448,7 @@
     {
       tag: "Chapter 3 · Learn. Slash. Rise.",
       title: "Fall, learn, return.",
-      text: "Match the Russian card to the monster's demand and strike. A wrong flip costs a heart. Lose them all and you fall — but the words stay with you. Four acts, four bosses, and a silent king await at the top of the Citadel.",
+      text: "Match the Russian card to the monster's demand and strike. A wrong flip costs a heart. Lose them all and you fall — but the words stay with you. Six acts, six bosses, and the First Word await at the top of the Lexicon Core.",
       glyph: "✧"
     }
   ];
@@ -326,20 +462,22 @@
     { id: "boss_slayer", icon: "🐉", name: "Dragon Slayer", desc: "Defeat the Glitch Dragon." },
     { id: "collector_10", icon: "📚", name: "Word Collector", desc: "Answer 10 different Russian words correctly." },
     { id: "collector_25", icon: "🔮", name: "Rune Scholar", desc: "Answer 25 different Russian words correctly." },
-    { id: "collector_all", icon: "🌌", name: "Living Lexicon", desc: "Answer all 96 Russian words correctly at least once." },
+    { id: "collector_all", icon: "🌌", name: "Living Lexicon", desc: "Answer all 144 Russian words correctly at least once." },
     { id: "armed", icon: "🎁", name: "Armed & Ready", desc: "Win a bonus fight and claim a reward." },
     { id: "blade_3", icon: "🗡", name: "Weapon Master", desc: "Upgrade your weapon to level 3." },
     { id: "aegis_3", icon: "🛡", name: "Iron Will", desc: "Upgrade your armor to level 3." },
     { id: "star_gazer", icon: "🌟", name: "Star Gazer", desc: "Earn 3 stars on 5 different levels." },
     { id: "void_breaker", icon: "👑", name: "Void Breaker", desc: "Defeat the Void Emperor and clear Act III." },
-    { id: "silent_breaker", icon: "🏆", name: "Silence Broken", desc: "Defeat the Silent King and clear the Citadel." }
+    { id: "silent_breaker", icon: "🏆", name: "Silence Broken", desc: "Defeat the Silent King and clear the Citadel." },
+    { id: "sky_breaker", icon: "🌤", name: "Sky Breaker", desc: "Defeat the Sky Warden and clear Act V." },
+    { id: "first_word", icon: "📜", name: "The First Word", desc: "Defeat the First Word and clear the Lexicon Core." }
   ];
 
   window.SLOVO_DATA = {
     lang: "ru",
     langLabel: "Russian",
-    APP_VERSION: "1.2.0",
-    APP_UPDATED: "2 Jan 2027, 5:44AM",
+    APP_VERSION: "1.3.0",
+    APP_UPDATED: "2 Jan 2027, 5:57AM",
     futureNote: "Russian pack active. A Chinese (zh) pack can be added later with the same data shape.",
     WORDS, WORD_BY_ID, ACTS, LEVELS, BONUS_MONSTER, BONUS_HP, BONUS_HAND,
     MAX_SWORD, MAX_ARMOR, BASE_HP, STORY, ACHIEVEMENTS,

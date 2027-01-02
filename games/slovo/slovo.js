@@ -258,7 +258,9 @@
     aegis_3: () => state.armor >= D.MAX_ARMOR,
     star_gazer: () => Object.values(state.cleared).filter(rec => rec.stars === 3).length >= 5,
     void_breaker: () => !!state.cleared.b3,
-    silent_breaker: () => !!state.cleared.b4
+    silent_breaker: () => !!state.cleared.b4,
+    sky_breaker: () => !!state.cleared.b5,
+    first_word: () => !!state.cleared.b6
   };
 
   function checkAchievements() {
@@ -746,7 +748,7 @@
   // ===================================================================
   // Dungeon map
   // ===================================================================
-  const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV" };
+  const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" };
 
   function pipsHTML(level, armor) {
     let out = "";
@@ -968,8 +970,12 @@
     STUDY_COUNTS[w.lvl]++;
   });
 
+  function levelForWordLevel(lvl) {
+    return D.LEVELS.find(l => l.kind === "level" && l.n === lvl) || null;
+  }
+
   function ruForWordLevel(lvl) {
-    const lv = D.LEVELS.find(l => l.kind === "level" && l.n === lvl);
+    const lv = levelForWordLevel(lvl);
     return lv ? lv.ru : "Words";
   }
 
@@ -1032,7 +1038,10 @@
   function renderStudyChips() {
     let html = `<button type="button" class="chip${study.filter === "all" ? " is-active" : ""}" data-filter="all">All · ${STUDY_ORDER.length}</button>`;
     STUDY_LEVELS.forEach(lvl => {
-      html += `<button type="button" class="chip${String(study.filter) === String(lvl) ? " is-active" : ""}" data-filter="${lvl}">Lv ${lvl} · ${esc(ruForWordLevel(lvl))} <span aria-hidden="true">(${STUDY_COUNTS[lvl]})</span></button>`;
+      const lv = levelForWordLevel(lvl);
+      const title = lv ? lv.title : ruForWordLevel(lvl);
+      const tip = lv ? `${lv.ru} · ${lv.en}` : "";
+      html += `<button type="button" class="chip${String(study.filter) === String(lvl) ? " is-active" : ""}" data-filter="${lvl}" title="${esc(tip)}">Lv ${lvl} · ${esc(title)} <span aria-hidden="true">(${STUDY_COUNTS[lvl]})</span></button>`;
     });
     $("study-chips").innerHTML = html;
   }
@@ -1047,7 +1056,8 @@
     const card = $("study-card");
     if (card) card.addEventListener("click", toggleStudyFlip);
     $("study-count").textContent = `${study.index + 1} / ${list.length}`;
-    $("study-level-tag").textContent = String(w.lvl);
+    const wLv = levelForWordLevel(w.lvl);
+    $("study-level-tag").textContent = wLv ? `Lv ${w.lvl} · ${wLv.title} · ${wLv.ru}` : `Lv ${w.lvl}`;
     const speak = $("study-speak");
     if (speak) {
       speak.hidden = !canSpeak;

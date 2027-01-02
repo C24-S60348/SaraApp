@@ -7,12 +7,13 @@
 ## 1. Goal
 Make learning Russian words feel like a tiny dungeon adventure:
 - **Simple flashcard controls everywhere:** `←` / `→` change card, `Space` flips. No "I know this / I didn't know this" buttons. Touch buttons and click/tap the card also work.
-- **Sorted by level:** cards and dungeon levels are ordered easiest → hardest (level 1 → 16, bosses in between).
+- **Sorted by level:** cards and dungeon levels are ordered easiest → hardest (level 1 → 24 word levels with 6 bosses in between, 6 acts, 30 nodes total); every level has its own title shown on the map, briefing, battle HUD and Study filters/meta.
 - **Adventure flow:** choose hero → sword awakening → dungeon map → Dungeon/Play (first time: story intro) → fight monsters → next level → final boss. Dying on level 1 is fine — falling teaches the words, then you retry right away.
 - **Battles like a word-dungeon:** the monster demands an English meaning; your hand is a small hand of Russian flashcards. Select the matching card and flip it to cast. Right = slash animation + damage; wrong = the card stays flipped showing its meaning, the monster hits you and you lose a heart.
 - **Boss levels** draw from **all words learned up to that point** (pool of previous levels).
 - **Bonus fights:** clearing a level flawlessly (3 stars) unlocks a Treasure Specter bonus fight; winning it forges a **sword** (+1 damage) or **armor** (+1 heart) upgrade, whichever is lower (random on ties). Each level's bonus can be claimed once.
-- **Little achievements** (15) with unlock toasts, shown in a "Little Victories" overlay and counted on the map.
+- **Little achievements** (17) with unlock toasts, shown in a "Little Victories" overlay and counted on the map.
+- **Name meaning:** «Слово» (Slovo) means "word" in Russian — stated in the story intro, Study header, Help modal, the `Слово` word card and the final boss "The First Word".
 - **Lively random background:** twinkling stars, wind streaks, shooting stars about every 7.5–13 s, passing butterflies/birds about every 5–10 s (first ones appear early), behind glassy neon UI. Respects `prefers-reduced-motion`.
 - **Futuristic wow UI:** deep-space indigo/violet semi-transparent panels (sky shows through), flat neon cyan/gold accents, big display type, buttons with only a subtle inset top reflection, random slash variants (upper, rising, side, back, cross) with sparks, shock rings, damage pops, slash words and death bursts.
 - **Language packs:** Russian (`ru`) now; a Chinese (`zh`, 中文 / pinyin) pack later. The data shape is designed to accept another pack file.
@@ -23,7 +24,7 @@ Make learning Russian words feel like a tiny dungeon adventure:
 | 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps ahead. Skippable; shown once on first **Dungeon/Play** press (not on launch). |
 | 2 | **Choose hero** (`#screen-hero`) | 6 heroes with different roles/weapons: **Kai** (Neon Ronin, sword), **Mira** (Violet Arcanist, mage staff), **Rook** (Solar Ranger, longbow), **Bastion** (Iron Tank, hammer), **Lumen** (Dawn Healer, tome), **Vex** (Shadow Assassin, daggers). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
 | 3 | **Weapon awakening** (`#screen-blade`) | The chosen hero raises their weapon; rings and sparks. Enter the Glitch Dungeon → map. |
-| 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Players button. **Acts I–IV** with 20 nodes ordered by level number (l1–l16 + b1–b4). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
+| 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Players button. **Acts I–VI** with 30 nodes ordered by level number (l1–l24 + b1–b6). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
 | 5 | **Briefing** overlay | Level title, story line, monster info, word list preview, reward hints, **Fight / Replay battle** button. |
 | 6 | **Battle** (`#screen-battle`) | HUD (act, level title, hearts, sword damage, armor, combo), arena with hero + monster + demand bubble + monster HP bar, hand of cards, controls (◀ Flip & Cast ▶). |
 | 7 | **Victory** overlay | Kicker/title/clear line, 1–3 stars (0 hearts lost = 3, 1–2 lost = 2, else 1), stats (stars, best combo, correct flips, hearts left), bonus box when eligible, Next level → (opens the next briefing too), Map. |
@@ -31,13 +32,13 @@ Make learning Russian words feel like a tiny dungeon adventure:
 | 9 | **Reward** overlay | Upgraded hero art, reward icon, title/text. Next level → / Map. |
 | 10 | **Death** overlay | Encouraging copy (first death: "You fell — and that's okay."), stats, "Words to remember" chips (missed words + the unanswered demand), Retry / Map. |
 | — | **Study / Word Codex** (`#screen-study`) | Free flashcard browser sorted by level with filter chips, flip and a "Hear it" speech button. |
-| — | Overlays | Achievements ("Little Victories", 0/15 unlocked, grid of all 15), How to play (with `⚙ Settings` link), Settings (collapsed Danger zone with reset), typed reset confirmation (`I agree to delete`) plus final confirm, Confirm dialog (leave battle), toasts (locked level, unmastered message, achievements). |
+| — | Overlays | Achievements ("Little Victories", 0/17 unlocked, grid of all 17), How to play (with `⚙ Settings` link), Settings (collapsed Danger zone with reset), typed reset confirmation (`I agree to delete`) plus final confirm, Confirm dialog (leave battle), toasts (locked level, unmastered message, achievements). |
 
 Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a battle asks for confirmation), **? Help**, **Fullscreen**, **Install** (shown when installable / iOS hint) and **Sound** (shared `js/sfx.js`).
 
 ## 3. Battle rules & balance
 - Hearts per fight = `BASE_HP (5) + armorLevel`, full heal every fight. Sword damage per correct flip = `1 + swordLevel` in normal fights; bonus fights always deal 1.
-- Monster HP: for regular levels `hp` in data is the number of correct flips/questions (6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13); actual battle HP = `hp × (1 + swordLevel)` so a stronger weapon never reduces how many questions/words a level asks (e.g. 6 questions with x3 damage = 18 HP). `bossHp` for bosses (10, 14, 18, 24) is fixed 1 damage per flip. Hand size from data (3–5); bonus hand = 4. Bosses use the previous levels' words as their pool (b1 = l1–l4, b2 = l1–l8, b3 = l1–l12, b4 = all 16 word levels = 96 words). The b1/b2/b3/b4 node ids are `l1,l2,l3,l4,b1,l5,l6,l7,l8,b2,l9,l10,l11,b3,l12,l13,l14,b4` (sorted by `n`).
+- Monster HP: for regular levels `hp` in data is the number of correct flips/questions (6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17); actual battle HP = `hp × (1 + swordLevel)` so a stronger weapon never reduces how many questions/words a level asks (e.g. 6 questions with x3 damage = 18 HP). `bossHp` for bosses (10, 14, 18, 24, 28, 30) is fixed 1 damage per flip. Hand size from data (3–5); bonus hand = 4. Bosses use the previous levels' words as their pool (b1 = l1–l4, b2 = l1–l8, b3 = l1–l12, b4 = l1–l16 = 96 words, b5 = l1–l20 = 120 words, b6 = all 24 word levels = 144 words). Nodes are in `n` order: Act I `l1–l4,b1` (n 1–5), Act II `l5–l8,b2` (n 6–10), Act III `l9–l12,b3` (n 11–15), Act IV `l13–l16,b4` (n 16–20), Act V `l17–l20,b5` (n 21–25), Act VI `l21–l24,b6` (n 26–30).
 - **Correct flip:** card flips to its back (example sentence), shows the word, combo +1, word marked mastered in `state.correctWords`, random slash variant plays (5 variants), damage pop, sparks, shock ring; monster HP drops. If HP reaches 0, the monster dissolves (ring + sparks + `is-dead`) and the battle ends in victory. Achievements are evaluated on each hit and on results.
 - **Wrong flip:** the chosen card flips to its back and dims (red, stays revealed — the correct card stays face-down for you to find), combo resets to 0, the monster lunges, you lose 1 heart (a heart breaks), the arena flashes danger. At 0 hearts the hero falls (`is-defeated`) and the death overlay opens. The missed word is listed under "Words to remember".
 - **Wrong cards cannot be flipped again** that round; once flipped they are skipped by selection (`←`/`→` cycle idle cards).
@@ -46,11 +47,18 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - **Mobile / small screens:** single-column map, compact battle arena, hand cards 146px wide in a horizontally scrollable strip, controls under the hand. Portrait 390–500 px and desktop 1280 px layouts were checked with no horizontal overflow.
 
 ## 4. Data: words, levels, story, achievements
-- `data.js` → `window.SLOVO_DATA`: `lang`, `langLabel`, `futureNote`, `WORDS` (96 Russian words × 16 level groups of 6), `WORD_BY_ID`, `ACTS` (4 acts), `LEVELS` (20: 16 word levels + 4 bosses), `BONUS_MONSTER`, `BONUS_HP`, `BONUS_HAND`, `MAX_SWORD` (3), `MAX_ARMOR` (3), `BASE_HP` (5), `STORY` (3 chapters), `ACHIEVEMENTS` (15), `levelById(id)`.
-- Word shape: `{ id, lvl, ru, tr, en, emoji, ex, exEn, note }`.
-- Level shape: regular `{ id, lvl, n, act, kind: "level", ru, en, title, tagline, clearLine, words: [wordIds], hp (question count before weapon multiplier), hand, monster: { type, name, palette } }`; boss `{ id, n, act, kind: "boss", ru, en, title, tagline, clearLine, pool: [levelIds], bossHp, hand, monster }`.
-- Word levels: 1 Привет Greetings (Echo Gate), 2 Числа Numbers (Cipher Vault), 3 Еда Food (Hunger Halls), 4 Семья People (Kin Crypt), 5 Мир World (Starfall Bay), 6 Действия Actions (Pulse Foundry), 7 Цвета Colors (Prism Chasm), 8 Путешествие Travel (Rift Road), 9 Животные Animals (Wild Wood), 10 Школа School (Learning Hall), 11 Погода Weather (Skyview), 12 Чувства Feelings (Heartlands), 13 ... (continue sequence). Bosses: b1 Glitch Dragon, b2 Echo Devourer, b3 Void Emperor, b4 The Silent King.
-- Achievements (`data.js` ACHIEVEMENTS; derived in `slovo.js` `ACH_RULES`, persisted in `state.achievements`): first_strike, chain_5, chain_10, untouched, fallen, boss_slayer, collector_10, collector_25, collector_all, armed, blade_3, aegis_3, star_gazer (3 stars on 5 levels), silent_breaker (clears b4), word_master (learn all 96 words).
+- `data.js` → `window.SLOVO_DATA`: `lang`, `langLabel`, `futureNote`, `WORDS` (144 Russian words × 24 level groups of 6), `WORD_BY_ID`, `ACTS` (6 acts), `LEVELS` (30: 24 word levels + 6 bosses), `BONUS_MONSTER`, `BONUS_HP`, `BONUS_HAND`, `MAX_SWORD` (3), `MAX_ARMOR` (3), `BASE_HP` (5), `STORY` (3 chapters), `ACHIEVEMENTS` (17), `levelById(id)`.
+- Word shape: `{ id, lvl, ru, tr, en, emoji, ex, exEn, note }`; `lvl` matches the regular level's `n`.
+- Level shape: regular `{ id, n, act, kind: "level", ru, en, title, tagline, clearLine, words: [wordIds], hp (question count before weapon multiplier), hand, monster: { type, name, palette } }`; boss `{ id, n, act, kind: "boss", ru, en, title, tagline, clearLine, pool: [levelIds], bossHp, hand, monster }`.
+- Word levels (`n` · id · topic · title):
+  1 `l1` Привет Greetings · Echo Gate; 2 `l2` Числа Numbers · Cipher Vault; 3 `l3` Еда Food · Hunger Halls; 4 `l4` Дом Home · Hall of Keys;
+  6 `l5` Семья People · Kin Crypt; 7 `l6` Мир World · Starfall Bay; 8 `l7` Действия Actions · Pulse Foundry; 9 `l8` Вопросы Questions · Riddle Array;
+  11 `l9` Цвета Colors · Prism Chasm; 12 `l10` Путешествие Travel · Rift Road; 13 `l11` Тело Body · Bone Cloister; 14 `l12` Одежда Clothes · Thread Wraith's Wardrobe;
+  16 `l13` Животные Animals · Wild Warren; 17 `l14` Школа School & work · Ink Library; 18 `l15` Погода Weather · Storm Terrace; 19 `l16` Чувства Feelings · Hall of Hearts;
+  21 `l17` Технологии Technology · Circuit Bazaar; 22 `l18` Распорядок Daily routine · Clockwork Lane; 23 `l19` Природа Nature · Mosslight Grove; 24 `l20` Профессии Jobs · Guild of Makers;
+  26 `l21` Вкусы Tastes · Flavour Foundry; 27 `l22` Транспорт Transport · Magnetic Rails; 28 `l23` Общение Communication · Signal Spire; 29 `l24` Время Time · Chrono Crown.
+  Bosses: `b1` Glitch Dragon (n 5), `b2` Echo Devourer (10), `b3` Void Emperor (15), `b4` The Silent King (20), `b5` Sky Warden (25), `b6` The First Word (30).
+- Achievements (`data.js` ACHIEVEMENTS; derived in `slovo.js` `ACH_RULES`, persisted in `state.achievements`): first_strike, chain_5, chain_10, untouched, fallen, boss_slayer, collector_10, collector_25, collector_all (144 words), armed, blade_3, aegis_3, star_gazer (3 stars on 5 levels), void_breaker (b3), silent_breaker (b4), sky_breaker (b5), first_word (b6).
 - **Chinese pack later:** add `data-zh.js` (or swap `data.js`) with the same shape: `WORDS` using e.g. `ru` → `hanzi`, `tr` → `pinyin`, `ex`/`exEn` Chinese sentences, and translated `LEVELS`/`STORY`/`ACHIEVEMENTS` text. Keep ids stable (`l1…b4`) so `state` keys still work. The data helpers already avoid hard-coding Russian content (study order uses `D.WORDS`/`lvl`, battle uses the active pack). Language note is shown on the story screen, footer and in `title`/`meta`.
 
 ## 5. Art & sound (all code-generated)
@@ -82,9 +90,9 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - [x] Code-drawn ambient sky (stars, shooting stars, butterflies/birds, wind) on canvas.
 - [x] Shared synth SFX from `js/sfx.js`; speech synthesis for Study pronunciation.
 - [x] Flashcard controls: `←`/`→` + `Space`, click/tap, on-screen buttons; no self-report buttons.
-- [x] Star ratings, bonus fights, sword/armor upgrades, 15 achievements, reset.
-- [x] Study / Word Codex sorted by level with level filter chips and mastered markers.
-- [x] Russian pack (96 words, 16 levels, 4 bosses, 4 acts, story, achievements).
+- [x] Star ratings, bonus fights, sword/armor upgrades, 17 achievements, reset.
+- [x] Study / Word Codex sorted by level with titled level filter chips, level-title meta line and mastered markers.
+- [x] Russian pack (144 words, 24 word levels, 6 bosses, 6 acts, titled levels, story, achievements); «Слово» = Word explained in story/Study/Help.
 - [ ] Chinese (中文 / pinyin) language pack (`data-zh.js` or pack switch) — planned next.
 - [ ] Optional: more word levels (gaps filled, more packs: verbs, phrases) and a word-pack switcher.
 - [ ] Optional: background music loop, recorded Russian pronunciation.
@@ -95,8 +103,8 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 ## 9. Test checklist
 - [x] `node --check` on `slovo.js`, `data.js`, `art.js`; no page errors in Firefox (headless, 1280×900).
 - [x] Story → hero → blade → map flow; skip intro; skip/next; confirm disabled until hero picked; `seenIntro` persists.
-- [x] Map: 20 nodes in level order (`l1,l2,l3,l4,b1,l5,l6,l7,l8,b2,l9,l10,l11,b3,l12,l13,l14,b4`), locked nodes show toast, only next node unlocked; acts and boss tags; mobile layout no horizontal overflow.
-- [x] Study: sorted by level (`Привет` first), filter chips (All 96, Lv 1 6 … Lv 16 6), `←`/`→`, `Space`/click flip, next card auto-unflips, mastered markers, map return.
+- [x] Map: 30 nodes in level order across Acts I–VI (bosses at n 5, 10, 15, 20, 25, 30), locked nodes show toast, only next node unlocked; acts and boss tags; mobile layout no horizontal overflow; pager has 6 act dots.
+- [x] Study: sorted by level (`Привет` first), filter chips (All 144, titled levels `Lv 1 · Echo Gate` … `Lv 29 · Chrono Crown`), meta shows level number/title/topic, `←`/`→`, `Space`/click flip, next card auto-unflips, mastered markers, map return.
 - [x] Battle (l1): intro card, 3-card hand, hearts 5, monster HP 6 at weapon Lv 0; correct selection via click + Space, Flip & Cast button, slash FX screenshot, victory 2 stars with 1 wrong (heart lost), `first_strike` unlocked, no bonus offer with 2 stars.
 - [x] Wrong flip: card stays flipped/dimmed and unclickable, heart breaks, combo resets, feedback revealed.
 - [x] Death run (l2): hearts hit 0, hero defeated, encouraging first-death copy, stats, missed words list, `fallen` unlocked; Retry resets fight; Esc/Map leave confirmation (cancel stays, confirm returns to map, level not marked cleared).
@@ -108,7 +116,7 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - [x] Phone viewport lock: all screens fit `100dvh` with no page scroll; compact story/hero/blade layouts; safe-area padding.
 - [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
-- [ ] Optional follow-up: play through all 20 levels including all 4 bosses and reach 96/96 mastered words (loop/boss pool verified by code, not by a full playthrough test).
+- [ ] Optional follow-up: play through all 30 levels including all 6 bosses and reach 144/144 mastered words (loop/boss pool verified by code, not by a full playthrough test).
 - [ ] Online Word Duel manual two-device check: create/join 4-char room, host level picker, alternating turns, heart loss, disconnect/rejoin, rematch, leave (code + `node --check` only; not browser-tested here).
 - [ ] GitHub Pages push to `main` + live URL check.
 
@@ -213,3 +221,9 @@ Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a
 - Added **⚡ Quick Play** to the Duels menu: searches the public `LOBB` index for a random waiting player, joins if available, otherwise opens a public quick room and waits 8s while watching for another quick room (older room wins simultaneous matches). If nobody is found, shows **"No player found — Do you want to play with a bot?"** with **Play with bot** / **No, back**.
 - Added a local **Byte Bot** duel: reuses the host-authoritative turn-based duel engine (same level, hearts, monster HP, flips and result UI), with a ~58% accurate bot that takes its turns after a short delay; supports rematch and leaving. Quick rooms auto-start after the guest joins.
 - Updated GUIDE.md (Study header + Quick Play/bot flow), bumped `APP_VERSION` to `1.2.0`, `APP_UPDATED` to `2 Jan 2027, 5:44AM`, service-worker cache to `saraapp-shell-v37`.
+
+### 2027-01-02 — Step 23: 2 new acts (more levels), level titles, "Slovo = Word"
+- Extended the Russian pack from 96 → **144 words** (8 new 6-word levels) and from 4 → **6 acts / 30 nodes**: Act V · Aurora Heights (`l17` Technology · Circuit Bazaar, `l18` Daily routine · Clockwork Lane, `l19` Nature · Mosslight Grove, `l20` Jobs · Guild of Makers, boss `b5` Sky Warden, 28 HP) and Act VI · Lexicon Core (`l21` Tastes · Flavour Foundry, `l22` Transport · Magnetic Rails, `l23` Communication · Signal Spire, `l24` Time · Chrono Crown, final boss `b6` The First Word, 30 HP, pool all 24 word levels). Extended HP sequence to 14–17 and map HUD Roman numerals to V/VI.
+- Level titles are now shown more clearly: Study filter chips use each level's title (`Lv 21 · Circuit Bazaar`, tooltip shows topic + English), Study meta line shows `Lv · Title · Topic`, alongside existing map/briefing/battle titles. Every new level has its own title and story line.
+- Explained the app name: «Слово» (Slovo) = "word" in Russian — added to Story Chapter 1, Study header eyebrow, Help modal, the `Слово` word card note, Act VI/boss copy and final clear line. Added 2 achievements (`sky_breaker`, `first_word`, total 17) and updated Living Lexicon to 144 words.
+- Bumped `APP_VERSION` to `1.3.0`, `APP_UPDATED` to `2 Jan 2027, 5:57AM`, service-worker cache to `saraapp-shell-v39`; updated GUIDE.md and `data/todos.js`.
