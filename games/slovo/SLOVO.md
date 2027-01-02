@@ -14,18 +14,19 @@ Project hint file. Read with `AGENTS.md` before editing. Step history is in `doc
 
 ## Progression
 
-- **Boss-gated map.**
+- **Boss-gated + sequential map.**
   - Level 1 (`l1`) and Boss 5 (`b1`) are open from a fresh start.
+  - Clearing a regular level opens the next regular level in line (`Level 1 → 2 → 3 → 4`, `Level 6 → 7 → 8 → 9`, etc.) via the previous regular level (`prevRegularLevel`).
   - Bosses unlock in order: Boss 5 → Boss 10 → 15 → 20 → 25 → 30 → 35 → 40.
   - Beating a boss unlocks all regular levels below it, the regular level right after it, and the next boss.
   - Boss 5 (`b1`) → Levels 2-4 (`l2-l4`), Level 6 (`l5`) and Boss 10 (`b2`).
   - Boss 10 (`b2`) → Levels 6-9 (`l5-l8`), Level 11 (`l9`) and Boss 15 (`b3`).
   - Boss 30 (`b6`) → Level 31 (`l25`) and Boss 35 (`b7`); Boss 35 (`b7`) → Levels 31-34 (`l25-l28`), Level 36 (`l29`) and Boss 40 (`b8`); Boss 40 (`b8`) → Levels 36-39 (`l29-l32`).
-- `gateBossFor(level)` and `isUnlocked(level)` in `slovo.js` hold these rules.
+- `gateBossFor(level)`, `prevRegularLevel(level)` and `isUnlocked(level)` in `slovo.js` hold these rules.
   - Bosses need the previous boss cleared.
-  - A regular level unlocks if the boss right before it (`b.n === level.n - 1`) is cleared, or if the next higher-numbered boss (`b.n > level.n`) is cleared.
+  - A regular level unlocks if the previous regular level (`n - 1`) is cleared, or if the boss right before it (`b.n === level.n - 1`) is cleared, or if the next higher-numbered boss (`b.n > level.n`) is cleared.
   - Level 1 is always open.
-- Locked nodes show a toast naming the gate boss.
+- Locked nodes show a toast naming the gate boss / previous level.
 - `nextLevel(level)` returns the next unlocked node after a level (skips locked nodes). Used by victory/reward "Next level".
 - `nextLevelId()` returns the next unlocked uncleared node after the furthest cleared node. Used by map highlight, Dungeon/Play and duel defaults.
 - Stars save at the best result: `cleared[levelId] = { stars, bestCombo }`.
@@ -97,7 +98,7 @@ Project hint file. Read with `AGENTS.md` before editing. Step history is in `doc
 - `games/slovo/manifest.webmanifest` — PWA manifest.
 - `games/slovo/SLOVO.md` — this hint file.
 - `games/slovo/AGENTS.md` — short agent rules.
-- `games/slovo/docs/PROGRESS.md` — step history (Steps 1-28).
+- `games/slovo/docs/PROGRESS.md` — step history (Steps 1-29).
 - Repo wiring: `data/todos.js` Slovo card; `sw.js` CORE includes Slovo files + manifest and tracks shell cache; `GUIDE.md` has a Slovo section.
 - Page registers root `sw.js` (cache-first shell + background refresh). Version/date in Help footer from `APP_VERSION` / `APP_UPDATED`.
 
@@ -132,7 +133,7 @@ Project hint file. Read with `AGENTS.md` before editing. Step history is in `doc
 - [x] `node --check games/slovo/slovo.js games/slovo/data.js games/slovo/art.js`; no page errors in headless Firefox.
 - [x] Story → hero → blade → map flow; confirm disabled until hero picked; intro persists.
 - [x] Map: 40 nodes in act/level order across 8 act pages; boss tags; pager; no mobile horizontal overflow.
-- [x] Boss gate fresh state: only Level 1 and Boss 5 open; locked nodes show gate-boss toast; after Boss 5 cleared Levels 2-4, 6 and Boss 10 open; after Boss 10 cleared Levels 6-9, 11 and Boss 15 open; after Boss 30 cleared Level 31 and Boss 35 open; after Boss 35 cleared Levels 31-34, 36 and Boss 40 open; after Boss 40 cleared Levels 36-39 open; all bosses → all 40 open. Victory Next from Boss 5 opens Level 6. Tested in headless Firefox at 1280×900, 390×640, 500×759, 760×430.
+- [x] Boss gate fresh state: only Level 1 and Boss 5 open; locked nodes show gate toast; clearing Level 1 opens Level 2, clearing Level 2 opens Level 3, clearing Level 3 opens Level 4 (Boss 5 stays open); after Boss 5 cleared Levels 2-4, 6 and Boss 10 open; clearing Level 6/7/8 opens the next level in Act II; after Boss 10 cleared Levels 6-9, 11 and Boss 15 open; after Boss 30 cleared Level 31 and Boss 35 open; after Boss 35 cleared Levels 31-34, 36 and Boss 40 open; after Boss 40 cleared Levels 36-39 open; all bosses → all 40 open. Victory Next from Boss 5 opens Level 6. Tested in headless Firefox at 1280×900, 390×640, 500×759, 760×430.
 - [x] Study popup: open/close/Esc, chips, flip, keys, speech, card tap; fits desktop + phone.
 - [x] Battle l1: intro, hand, hearts, monster HP, right/wrong flip, combo, slash FX, victory stars, bonus offer.
 - [x] Death flow: defeat, encouraging copy, missed words, Retry, leave confirmation.

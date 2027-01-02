@@ -171,6 +171,8 @@
   function isCleared(id) { return !!state.cleared[id]; }
   // Boss-gated progression:
   // - Level 1 and Boss 5 are open from a fresh start.
+  // - Clearing a regular level also opens the next regular level in line
+  //   (Level 1 -> Level 2 -> Level 3 -> Level 4, Level 6 -> Level 7 -> ...).
   // - Bosses unlock in order (Boss 5 -> Boss 10 -> ... -> Boss 40).
   // - Beating a boss unlocks every regular level below it, the regular level
   //   immediately after it, and the next boss.
@@ -179,6 +181,10 @@
   const BOSS_LEVELS = SORTED_LEVELS.filter(lv => lv.kind === "boss");
   const BOSS_INDEX = {};
   BOSS_LEVELS.forEach((lv, i) => { BOSS_INDEX[lv.id] = i; });
+  function prevRegularLevel(level) {
+    if (!level || level.kind !== "level" || level.n <= 1) return null;
+    return SORTED_LEVELS.find(lv => lv.kind === "level" && lv.n === level.n - 1) || null;
+  }
   function gateBossFor(level) {
     if (!level) return null;
     if (level.kind === "boss") {
@@ -197,6 +203,8 @@
       return bi == null || bi <= 0 || isCleared(BOSS_LEVELS[bi - 1].id);
     }
     if (level.n <= 1) return true;
+    const prevLv = prevRegularLevel(level);
+    if (prevLv && isCleared(prevLv.id)) return true;
     const prevBoss = BOSS_LEVELS.find(b => b.n === level.n - 1);
     if (prevBoss && isCleared(prevBoss.id)) return true;
     const higherBoss = BOSS_LEVELS.find(b => b.n > level.n);
@@ -948,7 +956,10 @@
     if (!level) return;
     if (!isUnlocked(level)) {
       const gate = gateBossFor(level);
-      toast(gate ? `Locked — defeat ${gate.title} first.` : "Locked for now.");
+      const prev = prevRegularLevel(level);
+      if (prev && gate) toast(`Locked — clear Level ${prev.n} or defeat ${gate.title} first.`);
+      else if (prev) toast(`Locked — clear Level ${prev.n} first.`);
+      else toast(gate ? `Locked — defeat ${gate.title} first.` : "Locked for now.");
       SFX.play("nope");
       return;
     }
