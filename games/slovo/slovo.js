@@ -837,12 +837,6 @@
     renderMap();
   }
 
-  function replayStory() {
-    storyReplay = true;
-    renderStory(0);
-    showScreen("story");
-  }
-
   function openBrief(level) {
     if (!level) return;
     if (!isUnlocked(level)) {
@@ -1856,6 +1850,14 @@
       if (isEsc) { e.preventDefault(); $("btn-confirm-no").click(); }
       return;
     }
+    if (overlayVisible("overlay-reset")) {
+      if (isEsc) { e.preventDefault(); cancelResetFlow(); }
+      return;
+    }
+    if (overlayVisible("overlay-settings")) {
+      if (isEsc) { e.preventDefault(); $("btn-settings-close").click(); }
+      return;
+    }
     if (overlayVisible("overlay-how")) {
       if (isEsc) { e.preventDefault(); $("btn-how-close").click(); }
       return;
@@ -1902,6 +1904,66 @@
     }
   }
 
+  const RESET_PHRASE = "I agree to delete";
+
+  function openSettings() {
+    const zone = $("danger-zone");
+    if (zone) zone.open = false;
+    openOverlay("overlay-settings");
+  }
+
+  function syncResetPhrase() {
+    const input = $("reset-phrase");
+    const next = $("btn-reset-next");
+    const status = $("reset-error");
+    if (!input || !next) return;
+    const raw = input.value.trim();
+    const ok = raw === RESET_PHRASE;
+    next.disabled = !ok;
+    if (status) {
+      status.classList.toggle("is-ok", ok);
+      status.textContent = !raw ? "" : ok ? "Phrase matched. Continue to the final confirmation." : "Phrase does not match yet.";
+    }
+  }
+
+  function openResetFlow() {
+    SFX.play("click");
+    const input = $("reset-phrase");
+    if (input) input.value = "";
+    syncResetPhrase();
+    openOverlay("overlay-reset");
+    if (input) {
+      try { input.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function cancelResetFlow() {
+    SFX.play("click");
+    openSettings();
+  }
+
+  function resetAllProgress() {
+    const keepName = state.name, keepKey = state.playerKey;
+    state = defaultState();
+    state.name = keepName;
+    state.playerKey = keepKey;
+    saveState();
+    publishScore();
+    battleToken++;
+    battle = null;
+    victoryContext = null;
+    rewardContext = null;
+    retryPlan = null;
+    heroFlowMode = "new";
+    heroChoice = null;
+    storyReplay = false;
+    heroPanelSig = "";
+    closeOverlays();
+    renderStory(0);
+    showScreen("story");
+    SFX.play("rewind");
+  }
+
   function bindEvents() {
     $("story-next").addEventListener("click", advanceStory);
     $("story-skip").addEventListener("click", finishStory);
@@ -1932,10 +1994,11 @@
     });
 
     $("btn-brand").addEventListener("click", () => {
+      SFX.play("click");
       if (currentScreen === "battle" && battle) { requestLeaveBattle(); return; }
       if (state.hero) { enterMap(); return; }
-      if (!state.seenIntro) { storyReplay = false; renderStory(0); showScreen("story"); SFX.play("click"); }
-      else { heroFlowMode = "new"; heroChoice = null; renderHeroSelect(); showScreen("hero"); SFX.play("click"); }
+      if (!state.seenIntro) { storyReplay = false; renderStory(0); showScreen("story"); }
+      else { heroFlowMode = "new"; heroChoice = null; renderHeroSelect(); showScreen("hero"); }
     });
     $("btn-map").addEventListener("click", () => {
       if (currentScreen === "battle") { requestLeaveBattle(); return; }
@@ -1955,30 +2018,21 @@
     if (leaderName) leaderName.addEventListener("keydown", e => {
       if (e.key === "Enter") { e.preventDefault(); saveLeaderName(); }
     });
-    $("btn-story-replay").addEventListener("click", () => { SFX.play("click"); replayStory(); });
-    $("btn-reset").addEventListener("click", () => {
+    $("btn-open-settings").addEventListener("click", () => { SFX.play("click"); openSettings(); });
+    $("btn-settings-close").addEventListener("click", () => { SFX.play("click"); closeOverlays(); });
+    $("btn-reset").addEventListener("click", openResetFlow);
+    $("btn-reset-cancel").addEventListener("click", cancelResetFlow);
+    $("reset-phrase").addEventListener("input", syncResetPhrase);
+    $("reset-phrase").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!$("btn-reset-next").disabled) $("btn-reset-next").click();
+      }
+    });
+    $("btn-reset-next").addEventListener("click", () => {
+      if ($("reset-phrase").value.trim() !== RESET_PHRASE) return;
       SFX.play("click");
-      openConfirm("Reset all progress?", "This clears your hero, weapon, armor, stars, achievements and mastered words on this device. Your name stays. It cannot be undone.", "Reset everything", () => {
-        const keepName = state.name, keepKey = state.playerKey;
-        state = defaultState();
-        state.name = keepName;
-        state.playerKey = keepKey;
-        saveState();
-        publishScore();
-        battleToken++;
-        battle = null;
-        victoryContext = null;
-        rewardContext = null;
-        retryPlan = null;
-        heroFlowMode = "new";
-        heroChoice = null;
-        storyReplay = false;
-        heroPanelSig = "";
-        closeOverlays();
-        renderStory(0);
-        showScreen("story");
-        SFX.play("rewind");
-      });
+      openConfirm("Final confirmation", "Last chance: this permanently deletes all progress on this device.", "Yes, delete everything", resetAllProgress);
     });
 
     $("btn-confirm-yes").addEventListener("click", () => {

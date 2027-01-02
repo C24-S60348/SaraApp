@@ -16,7 +16,7 @@
 
   <header class="topbar">
     <div class="top-left">
-      <button class="brand" id="btn-brand" type="button" title="Go to the dungeon map">
+      <button class="brand" id="btn-brand" type="button" title="Refresh / go to the dungeon map" aria-label="Refresh and go to the dungeon map">
         <span class="brand-mark" aria-hidden="true">С</span>
         <span class="brand-text"><b>СЛОВО</b><small>Russian Word Dungeon</small></span>
       </button>
@@ -93,8 +93,6 @@
         <button class="btn primary" id="btn-study" type="button">📖 Study</button>
         <button class="btn ghost" id="btn-ach" type="button">🏆 <span id="ach-count">0/15</span></button>
         <button class="btn ghost" id="btn-leaders" type="button">🌍 Players</button>
-        <button class="btn ghost" id="btn-story-replay" type="button">✦ Story</button>
-        <button class="btn ghost subtle" id="btn-reset" type="button">Reset</button>
       </div>
     </div>
     <div class="map-layout">
@@ -292,7 +290,10 @@
       <div class="modal-actions">
         <button class="btn primary" id="btn-how-close" type="button">Got it!</button>
       </div>
-      <p class="app-version" id="how-version"></p>
+      <div class="how-footer">
+        <button class="link-btn" id="btn-open-settings" type="button">⚙ Settings</button>
+        <p class="app-version" id="how-version"></p>
+      </div>
     </div>
   </div>
 
@@ -314,6 +315,37 @@
       <div class="leaders-list" id="leaders-list"></div>
       <div class="modal-actions">
         <button class="btn primary" id="btn-leaders-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-settings" hidden>
+    <div class="modal glass settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <p class="eyebrow">Preferences</p>
+      <h2 id="settings-title">Settings</h2>
+      <p class="modal-line">Progress and sound settings live on this device. Sound can be toggled from the top bar.</p>
+      <details class="danger-zone" id="danger-zone">
+        <summary>Danger zone</summary>
+        <p>Deleting progress cannot be undone.</p>
+        <button class="btn ghost danger-outline" id="btn-reset" type="button">Delete all progress…</button>
+      </details>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-settings-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-reset" hidden>
+    <div class="modal glass confirm-card reset-card" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+      <p class="eyebrow">Final check</p>
+      <h2 id="reset-title">Delete all progress?</h2>
+      <p class="modal-line" id="reset-text">This clears your hero, weapon, armor, stars, achievements and mastered words on this device. Your name stays. It cannot be undone.</p>
+      <label class="reset-label" for="reset-phrase">Type <b>I agree to delete</b> to continue</label>
+      <input id="reset-phrase" class="name-input reset-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="I agree to delete">
+      <p class="reset-error" id="reset-error" role="status"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-reset-cancel" type="button">Cancel</button>
+        <button class="btn danger" id="btn-reset-next" type="button" disabled>Continue</button>
       </div>
     </div>
   </div>

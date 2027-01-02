@@ -14,16 +14,16 @@ Make learning Russian words feel like a tiny dungeon adventure:
 - **Bonus fights:** clearing a level flawlessly (3 stars) unlocks a Treasure Specter bonus fight; winning it forges a **sword** (+1 damage) or **armor** (+1 heart) upgrade, whichever is lower (random on ties). Each level's bonus can be claimed once.
 - **Little achievements** (15) with unlock toasts, shown in a "Little Victories" overlay and counted on the map.
 - **Lively random background:** twinkling stars, wind streaks, shooting stars about every 7.5–13 s, passing butterflies/birds about every 5–10 s (first ones appear early), behind glassy neon UI. Respects `prefers-reduced-motion`.
-- **Futuristic wow UI:** deep-space indigo/violet glass panels, neon cyan/gold accents, big display type, glassy pill buttons (inspired by the Puzzle Puzzle pill-button reference screenshot in `reference/`), random slash variants (upper, rising, side, back, cross) with sparks, shock rings, damage pops, slash words and death bursts.
+- **Futuristic wow UI:** deep-space indigo/violet semi-transparent panels (sky shows through), flat neon cyan/gold accents, big display type, buttons with only a subtle inset top reflection, random slash variants (upper, rising, side, back, cross) with sparks, shock rings, damage pops, slash words and death bursts.
 - **Language packs:** Russian (`ru`) now; a Chinese (`zh`, 中文 / pinyin) pack later. The data shape is designed to accept another pack file.
 
 ## 2. Screens & flow
 | Step | Screen | What happens |
 | --- | --- | --- |
-| 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps to hero select. Skippable, replayable from the map (Story button). |
+| 1 | **Story** (`#screen-story`) | 3 story cards; `→`/Continue advances, Skip intro jumps to hero select. Skippable; shown once on first launch. |
 | 2 | **Choose hero** (`#screen-hero`) | 3 heroes with different weapons: **Kai** (Neon Ronin, sword), **Mira** (Violet Arcanist, mage staff), **Rook** (Solar Ranger, longbow). Confirm is disabled until a hero is picked. Re-openable from the map (Change hero). |
 | 3 | **Weapon awakening** (`#screen-blade`) | The chosen hero raises their weapon; rings and sparks. Enter the Glitch Dungeon → map. |
-| 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Story replay, Reset. **Acts I–IV** with 20 nodes ordered by level number (l1–l16 + b1–b4). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
+| 4 | **Dungeon map** (`#screen-map`) | Hero panel (hero art with current sword/armor, gear pips, stats), Study cards button, Achievements button + count, Players button. **Acts I–IV** with 20 nodes ordered by level number (l1–l16 + b1–b4). Locked nodes show a lock; the next node glows. Clicking an unlocked node opens the briefing. |
 | 5 | **Briefing** overlay | Level title, story line, monster info, word list preview, reward hints, **Fight / Replay battle** button. |
 | 6 | **Battle** (`#screen-battle`) | HUD (act, level title, hearts, sword damage, armor, combo), arena with hero + monster + demand bubble + monster HP bar, hand of cards, controls (◀ Flip & Cast ▶). |
 | 7 | **Victory** overlay | Kicker/title/clear line, 1–3 stars (0 hearts lost = 3, 1–2 lost = 2, else 1), stats (stars, best combo, correct flips, hearts left), bonus box when eligible, Next level → (opens the next briefing too), Map. |
@@ -31,9 +31,9 @@ Make learning Russian words feel like a tiny dungeon adventure:
 | 9 | **Reward** overlay | Upgraded hero art, reward icon, title/text. Next level → / Map. |
 | 10 | **Death** overlay | Encouraging copy (first death: "You fell — and that's okay."), stats, "Words to remember" chips (missed words + the unanswered demand), Retry / Map. |
 | — | **Study / Word Codex** (`#screen-study`) | Free flashcard browser sorted by level with filter chips, flip and a "Hear it" speech button. |
-| — | Overlays | Achievements ("Little Victories", 0/15 unlocked, grid of all 15), How to play, Confirm dialog (leave battle / reset progress), toasts (locked level, unmastered message, achievements). |
+| — | Overlays | Achievements ("Little Victories", 0/15 unlocked, grid of all 15), How to play (with `⚙ Settings` link), Settings (collapsed Danger zone with reset), typed reset confirmation (`I agree to delete`) plus final confirm, Confirm dialog (leave battle), toasts (locked level, unmastered message, achievements). |
 
-Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle asks for confirmation), **? Help**, **Fullscreen**, **Install** (shown when installable / iOS hint) and **Sound** (shared `js/sfx.js`).
+Top bar: brand (refresh / → map), **Map** (only visible outside map; leaving a battle asks for confirmation), **? Help**, **Fullscreen**, **Install** (shown when installable / iOS hint) and **Sound** (shared `js/sfx.js`).
 
 ## 3. Battle rules & balance
 - Hearts per fight = `BASE_HP (5) + armorLevel`, full heal every fight. Sword damage per correct flip = `1 + swordLevel` in normal fights; bonus fights always deal 1.
@@ -67,9 +67,9 @@ Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle as
 - `games/slovo/art.js` — procedural hero/monster/icon SVG art.
 - `games/slovo/slovo.js` — state, achievements, ambient canvas, rendering, battle engine, FX, events, keyboard.
 - `games/slovo/SLOVO.md` — this file.
-- **Storage:** `localStorage["saraapp-slovo-v1"]` = `{ version, hero, sword, armor, cleared, bonusClaimed, correctWords, achievements, stats: { fightsWon, deaths, maxCombo, totalCorrect, totalWrong, totalWords }, seenIntro }`. Reset button clears it and replays the intro. No Firebase usage yet (single-player, offline-friendly PWA), but player name stored in `state.name` and progress can be synced to Firebase at `slovoRooms/RANK/players/<playerKey>` (4-char uppercase `RANK` child, rules-compatible: `*Rooms` collection). Record contains name, highest cleared level, cleared count, stars, words learned, hero, sword, armor, updated.
+- **Storage:** `localStorage["saraapp-slovo-v1"]` = `{ version, hero, sword, armor, cleared, bonusClaimed, correctWords, achievements, stats: { fightsWon, deaths, maxCombo, totalCorrect, totalWrong, totalWords }, seenIntro }`. Reset lives in Help → Settings → Danger zone, requires typing `I agree to delete` and a final confirmation, then clears it and replays the intro. No Firebase usage yet (single-player, offline-friendly PWA), but player name stored in `state.name` and progress can be synced to Firebase at `slovoRooms/RANK/players/<playerKey>` (4-char uppercase `RANK` child, rules-compatible: `*Rooms` collection). Record contains name, highest cleared level, cleared count, stars, words learned, hero, sword, armor, updated.
 - **Version:** `data.js` holds `APP_VERSION` and `APP_UPDATED`; the Help (`?`) modal shows `Слово v1.0.0 · Last updated 2 Jan 2027, 11:02AM` at the bottom. Bump both values when shipping changes.
-- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v28`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
+- **Repo wiring:** `data/todos.js` app card `slovo`; `sw.js` CORE includes the Slovo files + manifest (cache `saraapp-shell-v29`); `GUIDE.md` has a Slovo section; card sits right after Lari Lari 3D.
 - **Keyboard:** `←`/`→` move/change, `Space` flip/cast (ignores key repeat), `Esc` back/close/leave (with confirm in battle), `→` advances story. Overlays capture keys first.
 
 ## 7. Firebase?
@@ -104,7 +104,7 @@ Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle as
 - [x] Next level → map + briefing for next level (both from victory and reward).
 - [x] Achievements overlay: 15 items, unlocked states match saved state, count chip `n/15`; how-to overlay; change hero flow keeps progress.
 - [x] Mobile layouts: 500×759 map stacked/no overflow, battle arena/hand/controls inside viewport, study card fits.
-- [x] `sw.js` precache includes Slovo files + manifest + cache `v28`; `data/todos.js` card added; docs updated.
+- [x] `sw.js` precache includes Slovo files + manifest + cache `v29`; `data/todos.js` card added; docs updated.
 - [x] Phone viewport lock: all screens fit `100dvh` with no page scroll; compact story/hero/blade layouts; safe-area padding.
 - [x] Fullscreen toggle + PWA install button (`manifest.webmanifest`, root `sw.js` registration, iOS Add to Home Screen hint).
 - [x] Browser-tested 2D Lari limb-loss (local + online) — see `games/lari/LARI.md`.
@@ -165,3 +165,9 @@ Top bar: brand (→ map), **Map** (only visible outside map; leaving a battle as
 
 ### 2027-01-02 — Step 12: Version date format
 - Changed the Help footer timestamp format to `2 Jan 2027, 11:02AM`; bumped service-worker cache to `saraapp-shell-v28`.
+
+### 2027-01-02 — Step 13: Hidden reset, cleaner map, transparent cards
+- Removed **Reset** and **Story** buttons from the map toolbar. Reset now lives in Help → ⚙ Settings → Danger zone, requires typing `I agree to delete` and then a final confirmation; Story intro remains on first launch.
+- Slovo title acts as refresh / return-to-map with click feedback.
+- Made glass panels, hero/map cards, level nodes and flip cards semi-transparent so the starry sky shows through instead of flat blank fills.
+- Bumped service-worker cache to `saraapp-shell-v29`.
