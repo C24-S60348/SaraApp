@@ -138,7 +138,7 @@ Files are in `games/zuma/` (`index.html`, `zuma.css`, `zuma.js`, `zuma-online.js
 `games/puzzlecar/` (`index.html`, `puzzlecar.css`, `puzzlecar.js`, `engine.js`, `assets.js`): slide the cars out of the way and free the red car. Play alone or race a friend on the same puzzle.
 
 ### ENPA
-`apps/enpa/index.html` (plus `apps/enpa/html/` and `apps/enpa/enpa-html.zip`): learn Non-Profit Organization accounts with the Chess Club example; editable HTML edition with Mix & Match games for Subscription, Trading, Income & Expenditure and Statement of Financial Position. Its card comes from `data/todos.js` like the other apps (so it can be sorted and given a card image on the Our Apps page), and `main.html` still has a hardcoded ENPA fallback tile.
+`apps/enpa/index.html` (plus `apps/enpa/html/` and `apps/enpa/enpa-html.zip`): learn Non-Profit Organization accounts with the Chess Club example; editable HTML edition with Mix & Match games for Subscription, Trading, Income & Expenditure and Statement of Financial Position. Its card comes from `data/todos.js` like the other apps (so it can be sorted and given a card image on the Our Apps page); `main.html` no longer has a hardcoded ENPA fallback tile.
 
 ### My Ikhtiar
 `ikhtiar/` (`index.html`, `app.js`, `core.js`, `data.js`, `store.js`, `labs.js`, `chart.js`, `sound.js`, `view-*.js`, own `manifest.webmanifest` and `sw.js`): standalone mobile-first personal health tracker PWA ("Ikhtiar, then tawakkal"). It has its own service worker and is not listed in `data/todos.js` or in the curated home page tiles.
